@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 on one Windows 11 computer. **Verdict: not ready to release.** Ten of eleven gates pass. The last one, a green run on GitHub, needs a push, which the product owner has not approved yet.
+Measured on 2026-12-14 on one Windows 11 computer. **Verdict: not ready to release.** Nine of eleven gates pass. Gate 8 fails because of two findings that give a wrong number without a warning. Gate 10 waits for the first run on GitHub.
 
 ## Gates
 
@@ -13,7 +13,7 @@ Measured on 2026-12-14 on one Windows 11 computer. **Verdict: not ready to relea
 | 5 | Mutation score of non-equivalent mutants is at least 85% | 99.71%; raw 98.99% | Pass |
 | 6 | All critical statistical faults are detected | 52 of 52 hand-picked faults | Pass |
 | 7 | Cross-checks against independent libraries pass | Largest difference 3.3e-15; limit 1e-12 | Pass |
-| 8 | No silent incorrect calculation on supported inputs | None found. Number formats outside the documented one can be misread, see below | Pass, with a documented limit |
+| 8 | No silent incorrect calculation on supported inputs | Two found. IDs that differ only in letter case count as different customers (F-13), and `1.234` meant as 1,234 is misread (F-19). An earlier version of this table rated the gate as passed, which was too generous | **Not passed.** See the [risk assessment](release-risk-assessment.md) |
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. 0 of 20 pilot runs with v0.2.0 requested one | Pass |
 | 10 | CI is green on GitHub | Every command passes locally. The new workflow has never run on GitHub | **Open** |
 | 11 | Installation and execution are reproducible | Two builds of one commit are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
@@ -64,7 +64,7 @@ A/B comparisons are tested up to 100,000,000 units in total. Larger totals are r
 - **Linux, and Python 3.10, 3.11 and 3.13.** Only the CI file covers them.
 - **Number formats (F-19).** An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234. The method notes define the supported format and tell Claude to ask.
 - **IDs that differ only in letter case (F-13)** count as different customers without a warning.
-- **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small to say, and shows no gain over Claude without the skill.
+- **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small and too easy to say, and does not establish a gain over Claude without the skill.
 - **Whether the new version of the skill starts by itself.** Arms B and C of the pilot were told to use it.
 
 ## How to repeat the measurements
@@ -73,10 +73,10 @@ See the [development guide](development.md). The mutation run took about 90 seco
 
 ## To release
 
-1. Product owner approves pushing the branches and opening a pull request.
+1. Product owner decides on the findings in the [release risk assessment](release-risk-assessment.md).
 2. CI passes on GitHub.
-3. Product owner reviews the pull request and tests the package in claude.ai.
+3. Product owner reviews and merges the pull requests and tests the package in claude.ai.
 4. Version changes from `0.2.0-rc.1` to `0.2.0`, and the packages are rebuilt.
 5. Product owner approves the tag, the GitHub release and the new GitHub description.
 
-Suggested GitHub description: "A textbook-referenced statistical analysis skill with a verified Python calculation engine, reproducible evaluations, and evidence-based business analytics."
+Suggested GitHub description: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."

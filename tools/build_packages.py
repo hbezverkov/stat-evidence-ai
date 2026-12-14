@@ -26,6 +26,7 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SKILL_FOLDER = '.claude/skills/statistical-evidence/'
 VERSION_FILE = SKILL_FOLDER + 'scripts/statevidence/__init__.py'
+ALLOWED_HEADER_FIELDS = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
 PUBLISHED_EXAMPLES = {
     'examples/campaign_report.json': ['audit', 'examples/synthetic_campaign.csv'],
     'examples/ab_report.json': ['ab', '--a-success', '20', '--a-total', '100', '--b-success', '30',
@@ -83,6 +84,7 @@ def verify(repository_zip, skill_zip):
         repository = Path(workspace) / 'stat-evidence-ai'
         skill = Path(workspace) / 'statistical-evidence'
         verify_same_skill(repository / SKILL_FOLDER, skill)
+        verify_skill_header(skill)
         verify_examples(repository, skill / 'scripts/analyze.py')
         tests = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'],
                                cwd=repository, capture_output=True, text=True)
@@ -97,6 +99,17 @@ def verify_same_skill(in_repository, standalone):
     actual = contents(standalone)
     require(actual.pop('LICENSE.txt', None), 'the skill package has no licence')
     require(actual == expected, 'skill files differ between the packages')
+
+
+def verify_skill_header(skill):
+    """The published limits for a skill's name and description."""
+    header = re.match(r'---\n(.+?)\n---\n', (skill / 'SKILL.md').read_text(encoding='utf-8'), re.DOTALL)
+    require(header, 'SKILL.md has no header')
+    fields = dict(re.findall(r'^([\w-]+): *(.*)$', header.group(1), re.MULTILINE))
+    require(fields.keys() <= ALLOWED_HEADER_FIELDS, 'SKILL.md has an unknown header field')
+    require(fields.get('name') == skill.name and re.fullmatch(r'[a-z0-9-]{1,64}', skill.name),
+            'the skill name is invalid or differs from its folder')
+    require(re.fullmatch(r'[^<>]{1,1024}', fields.get('description', '')), 'the skill description is invalid')
 
 
 def verify_examples(repository, calculator):

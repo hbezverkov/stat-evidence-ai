@@ -10,10 +10,11 @@ The skill and its unit tests need only Python 3.10 or newer. The checks below us
 | Hand-picked faults | Nothing | `python docs/validation/check_test_strength.py` |
 | Branch coverage | `requirements/validation.txt` | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report` |
 | SciPy, Statsmodels and exact arithmetic | `requirements/validation.txt` | `python docs/validation/validate_engine.py` |
+| Documents and pilot data | Nothing | `python docs/validation/check_documents.py`, `python evaluation/pilot/check_key.py` and `python evaluation/pilot/score.py` |
 | Source links and section titles | Internet | `python docs/validation/check_sources.py` |
 | Mutation score | `requirements/mutation.txt` | `python docs/validation/run_mutation_tests.py` |
 
-Each command exits with a non-zero status if its check fails. GitHub Actions runs the same commands, with the unit tests on Python 3.10 to 3.14 on Linux and Windows. The source links are checked once a week, so that an outage of another website does not block a change here.
+Each command exits with a non-zero status if its check fails. GitHub Actions runs the same commands on Linux and Windows: the unit tests on Python 3.10 to 3.14, the cross-checks on 3.12 and 3.14. It also builds the packages on both systems and compares the checksums. The source links are checked once a week, so that an outage of another website does not block a change here.
 
 ## Install the tools
 

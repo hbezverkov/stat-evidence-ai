@@ -105,6 +105,10 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 | Finding | Planned in | Effect until then |
 |---|---|---|
 | F-13 Monthly data and IDs that differ in letter case | SE-14 | Monthly data is blocked, not miscounted. `c1` and `C1` count as two customers without a warning |
-| F-14 Number formats | SE-14 | `$60` and `1,200` are reported as invalid |
+| F-14 Number formats | SE-14 | `$60` and `1,200` are left out with a general warning. Leaving out only the large amounts lowers the mean |
 | F-16 Rounding noise | SE-14 | Cosmetic, such as 9.999999999999998 |
 | F-19 Decimal commas | SE-14 | `1.234` is read as 1.234 without a warning. The method notes tell Claude to ask |
+| F-20 Relative lift without a unit | SE-14 | Claude can misread 2.913 as "2.9 times" instead of 3.9 times |
+
+The [release risk assessment](release-risk-assessment.md) rates each of them and recommends which ones should block the release.
+

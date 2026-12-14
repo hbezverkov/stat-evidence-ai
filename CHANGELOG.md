@@ -22,12 +22,13 @@ Release candidate for review. It has not been published.
 - `--version`.
 - Cross-checks, branch coverage and mutation testing in CI, with locked tools (SE-07).
 - A script that builds and verifies the release packages (SE-13).
-- A pilot with 20 cases and three arms, published with its failures and limits. It does not show an accuracy gain (SE-12).
+- A pilot with 20 cases and three arms, published with its failures and limits. It does not establish an accuracy gain (SE-12).
 - Requirements, traceability matrix, release criteria, risk register and decision log.
 
 ### Known limits
 - Amounts must use a decimal point. `1.234` is read as 1.234 without a warning, even if the file means 1,234. v0.1.0 does the same (F-19).
-- Customer IDs that differ only in letter case count as different customers (F-13).
+- Customer IDs that differ only in letter case count as different customers, without a warning (F-13).
+- `relative_lift` is a fraction: 2.913 means 291% more, or 3.9 times (F-20).
 
 ### Changed
 - The engine is split into modules under `scripts/statevidence`. `scripts/analyze.py` keeps its commands (SE-11).

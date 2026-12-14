@@ -1,6 +1,6 @@
 # StatEvidence AI
 
-**A textbook-referenced statistical analysis skill with a verified Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
+**A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
 
 > v0.2.0 release candidate, not published | Portfolio prototype | The calculator needs only Python, no API key or packages
 
@@ -68,7 +68,7 @@ The synthetic campaign has 12 rows: 5 yes, 5 no, 1 unknown, 1 invalid. The obser
 The calculator and Claude's answers are checked separately.
 
 - **Calculator:** unit tests, comparison with SciPy and Statsmodels, branch coverage and mutation testing. See the [release criteria](docs/release-criteria.md) for the current results.
-- **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. Correct figures: 44, 43 and 45 of 45. This does not show that the skill improves accuracy, because Claude already got almost everything right without it. With v0.2.0, 41 of 45 figures came from the tested calculator, against 24 with v0.1.0.
+- **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. The pilot demonstrated improved agreement with the tested statistical calculator and more appropriate methodological citations. However, the limited and relatively easy evaluation cases did not establish an overall accuracy advantage over unassisted Claude. Cases with every figure correct: 16, 16 and 17 of 17. A [harder, independent benchmark](docs/benchmark-proposal.md) is proposed, not run.
 
 Upload through claude.ai has not been tested. No external textbook content, private company data, or real customer records are bundled.
 
@@ -88,8 +88,8 @@ Upload through claude.ai has not been tested. No external textbook content, priv
 - `tests/`: deterministic calculation and data-validation tests
 - `evaluation/pilot/`: cases, answer key, replies and results of the pilot
 - `tools/`: script that builds and verifies the packages
-- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md) and the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md)
+- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md) and the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md)
 - `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
 
 ## Academic references and licensing
-See [source index](.claude/skills/statistical-evidence/references/sources.md). Links are provided rather than redistributing textbook files. The code and original documentation are available under the [MIT License](LICENSE). That licence does not cover the linked sources, which keep their own terms.
+See [licensing](docs/licensing.md) and the [source index](.claude/skills/statistical-evidence/references/sources.md). Links are provided rather than redistributing textbook files. The code and original documentation are available under the [MIT License](LICENSE). That licence does not cover the linked sources, which keep their own terms.

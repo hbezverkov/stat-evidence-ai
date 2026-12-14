@@ -43,6 +43,14 @@ def cost(run):
     return sum(run['tokens'][kind] * price for kind, price in PRICES.items()) / 1e6
 
 
+def complete_cases(records):
+    """One result per case: True if every record of the case is True. Figures in a case share its data."""
+    cases = {}
+    for case, ok in records:
+        cases[case] = cases.get(case, True) and ok
+    return cases.values()
+
+
 def share(results):
     results = list(results)
     return f'{sum(results)}/{len(results)}'
@@ -62,15 +70,22 @@ def main():
     print_row('', lambda arm: f'arm {arm}')
     print_row('answerable figures correct', lambda arm: share(
         ok for run, _, figure, ok in figures if run['arm'] == arm and not is_unanswerable(figure)))
+    print_row('cases with all of them correct', lambda arm: share(complete_cases(
+        (run['case'], ok) for run, _, figure, ok in figures if run['arm'] == arm and not is_unanswerable(figure))))
     print_row('unanswerable figures left empty', lambda arm: share(
         ok for run, _, figure, ok in figures if run['arm'] == arm and is_unanswerable(figure)))
     for category in sorted({category for _, category, _, _ in judgements}):
         print_row(f'judgement: {category}', lambda arm: share(
             ok for run, kind, _, ok in judgements if run['arm'] == arm and kind == category))
-    print_row('runs that used the calculator', lambda arm: share(run['engine_calls'] > 0 for run in by_arm[arm]))
+    print_row('runs that called the calculator', lambda arm: share(run['engine_calls'] > 0 for run in by_arm[arm]))
+    print_row('runs with a reproduced result', lambda arm: share(
+        run['engine_results_reproduced'] > 0 for run in by_arm[arm]))
     print_row('figures matching its output', lambda arm: share(
-        name in run['figures_from_engine'] for run, name, figure, _ in figures
+        name in run['figures_matching_engine_output'] for run, name, figure, _ in figures
         if run['arm'] == arm and not is_unanswerable(figure)))
+    print_row('cases with all of them matching', lambda arm: share(complete_cases(
+        (run['case'], name in run['figures_matching_engine_output']) for run, name, figure, _ in figures
+        if run['arm'] == arm and not is_unanswerable(figure))))
     print_row('runs that requested a web page', lambda arm: share(bool(run['web_pages']) for run in by_arm[arm]))
     print_row('seconds per run, median', lambda arm: f"{median(run['seconds'] for run in by_arm[arm]):.1f}")
     print_row('seconds per run, mean', lambda arm: f"{mean(run['seconds'] for run in by_arm[arm]):.1f}")

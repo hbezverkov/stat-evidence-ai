@@ -10,13 +10,15 @@ The calculator and Claude's answers are different things and are evaluated separ
 ## Current state of the evidence
 
 - The calculator agrees with SciPy, Statsmodels and exact fractions within 1e-12 on every compared table.
-- The pilot does **not** show that the skill makes Claude more accurate. Claude without the skill got 44 of 45 figures right, with v0.1.0 43, and with v0.2.0 45, with one run per case.
-- With v0.2.0, more figures come from the tested calculator (41 of 45, against 24 with v0.1.0).
+- The pilot demonstrated improved agreement with the tested statistical calculator and more appropriate methodological citations. However, the limited and relatively easy evaluation cases did not establish an overall accuracy advantage over unassisted Claude.
+- Cases with every figure correct: 16 of 17 without the skill, 16 with v0.1.0, 17 with v0.2.0, with one run per case.
+- Cases in which every figure agrees with the calculator's output: 8 of 17 with v0.1.0, 14 with v0.2.0. Agreement does not prove that Claude took the number from there.
+- Four statements in the text of the replies are wrong, all in the arms with the skill. The scoring did not cover them.
 - No accuracy rate is claimed for Claude, with or without the skill. No users have been interviewed or tested.
 
 ## Next
 
-A benchmark of 100 or more cases that are harder than the pilot, written by someone outside the project, with at least three runs per case. See [what the pilot means for the full benchmark](../evaluation/pilot/results.md#what-this-means-for-the-full-benchmark).
+The [benchmark proposal](benchmark-proposal.md) describes a harder test with independent authors, hidden cases and repeated runs. It needs budget approval and has not been run.
 
 ## Original v0.1.0 report
 

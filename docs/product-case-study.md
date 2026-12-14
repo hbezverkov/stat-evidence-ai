@@ -1,7 +1,7 @@
 # Product case study | StatEvidence AI
 
 ## Product hypothesis
-A business analyst or product manager using a structured statistical skill plus deterministic calculations will make fewer denominator and missing-data errors than with an unstructured AI chat alone. This is a hypothesis. The [pilot](../evaluation/pilot/results.md) did not confirm it: Claude without the skill already avoided almost all of these errors on routine questions. The measured benefit so far is that more figures come from a tested calculator and can be recalculated.
+A business analyst or product manager using a structured statistical skill plus deterministic calculations will make fewer denominator and missing-data errors than with an unstructured AI chat alone. This is a hypothesis. The [pilot](../evaluation/pilot/results.md) did not confirm it: Claude without the skill already avoided almost all of these errors on routine questions. The measured benefit so far is that more answers agree with a tested calculator whose output can be recalculated.
 
 ## Users and job to be done
 When I analyze a campaign or product experiment, I want to distinguish credible evidence from missing or inconsistent data so I can recommend an action without overstating the result.

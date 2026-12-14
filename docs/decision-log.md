@@ -13,9 +13,13 @@
 | D-09 | 2026-12-14 | Fix the cases, protocol and a fingerprint of the answer key before the first pilot run | Nobody can adjust them afterwards without it being visible | Publish everything at the end | Engineering, SE-12 |
 | D-10 | 2026-12-14 | Publish the pilot with its neutral result, and do not change the skill in response to it before the release | Tuning the skill to the 20 cases would make them useless for later comparisons | Improve the skill first and report the second run | Engineering, SE-12 |
 | D-11 | 2026-12-14 | Publish nothing without explicit approval | Product owner's instruction | – | Product owner |
+| D-12 | 2026-12-14 | Push both branches and open two pull requests after an audit. No merge and no release | CI can only run on GitHub | Keep the work local | Product owner |
+| D-13 | 2026-12-14 | Use one approved wording for the pilot results, and treat the published cases as development cases only | The pilot is too small and too easy for a claim about accuracy | – | Product owner |
+| D-14 | 2026-12-14 | Keep the v0.2.0-rc.1 packages as built from commit `340851c` | One version must not exist with two checksums. Later commits change documents and checks, not the skill | Rebuild rc.1 from each new commit | Engineering, following the instruction to preserve them |
 
 ## Open decisions
 
-1. Whether to push the branches, so that CI runs on GitHub. The release cannot pass its last gate without it.
-2. Whether to ask OpenStax for permission (D-02).
-3. The budget for a full benchmark. At the pilot's cost, 900 runs (100 cases, three arms, three repeats) would cost about $180 at API list prices.
+1. Whether F-19 and F-13 block the release, as the [release risk assessment](release-risk-assessment.md) recommends, and whether to build v0.2.0-rc.2.
+2. Whether to accept the other open findings as documented limitations.
+3. Whether to approve the design and budget in the [benchmark proposal](benchmark-proposal.md).
+4. Whether to ask OpenStax for permission (D-02).

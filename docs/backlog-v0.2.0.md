@@ -31,7 +31,7 @@ P0 blocks the release. P1 belongs in the release. P2 is included if time allows.
 | 11 | SE-10 | Build the reference index for implemented methods | P1 | M | F-11 | Tested |
 | 12 | SE-13 | Create a repeatable release | P1 | S | F-07 | Tested |
 | 13 | SE-12 | Pilot the benchmark harness | P1 | L | – | Done |
-| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16, F-19 | Planned |
+| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16, F-19, F-20 | Planned. Part of it is proposed for v0.2.0-rc.2 |
 | 15 | SE-15 | Write the remaining product documents | P2 | L | – | Planned |
 | 16 | SE-16 | Calculate the numbers that smoke tests still needed own code for | P2 | S | P0 results | Planned |
 
@@ -112,6 +112,7 @@ The order puts public errors first because they are live now, then tests before 
 - IDs that differ only in letter case are flagged.
 - Currency symbols, thousands separators and decimal commas are either handled by a documented rule or named in a warning. An unsupported file encoding gives a clear message.
 - Displayed values have no rounding noise.
+- The unit of the relative lift is clear to a reader of the report.
 
 ### SE-15 Write the remaining product documents
 - Requirements, strategy, personas, jobs to be done, competitive analysis, risk register and decision log exist. Personas are labelled as assumptions until users have been interviewed.
@@ -153,10 +154,13 @@ None of these was released.
 | ID | Defect | How it was found | Status |
 |---|---|---|---|
 | F-19 | An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234 | Checking risk K-12 against both versions | Open in both versions. The supported format is now documented; detection is part of SE-14 |
+| F-20 | `relative_lift` is a fraction without a unit: 2.913 means 291% more, or 3.9 times. In pilot case C11 Claude wrote "2.9 times" | Recalculating every number in the pilot replies | Open in both versions. Part of SE-14 |
+
+The [release risk assessment](release-risk-assessment.md) recommends warnings for F-19 and F-13 before v0.2.0 is released.
 
 ## P1 results
 
-- **SE-12.** The [pilot](../evaluation/pilot/results.md) ran 60 of 60 times. It does not show an accuracy gain: 44, 43 and 45 of 45 figures were right. More figures come from the calculator in v0.2.0 (41, against 24).
+- **SE-12.** The [pilot](../evaluation/pilot/results.md) ran 60 of 60 times. It does not establish an accuracy gain: every figure was right in 16, 16 and 17 of 17 cases. Every figure agreed with the calculator in 14 of 17 cases with v0.2.0, against 8 with v0.1.0.
 - **SE-11.** The old and the new engine gave identical results on 20,429 tables and 6,000 files.
 - **SE-07.** All CI commands pass locally on Windows with Python 3.12 and 3.14. Linux and Python 3.10, 3.11 and 3.13 are covered only by the CI file, which has not run yet.
 
@@ -173,4 +177,4 @@ None of these was released.
 
 1. **OpenStax.** Recommended: link to the books for human readers only, and build retrieval on NIST and OpenIntro sources. Alternative: ask OpenStax for written permission.
 2. **Release scope.** Recommended: the narrower scope above, instead of adding new statistical methods in v0.2.0.
-3. **Benchmark budget.** The pilot and the full benchmark use paid model calls. 100 problems, three arms and three repeats make 900 runs. The pilot cost about $0.20 per run at API list prices, so the full benchmark would cost about $180.
+3. **Benchmark budget.** The pilot cost about $0.20 per run at API list prices, so 900 runs would cost about $180 if the cases need no more tokens. The [benchmark proposal](benchmark-proposal.md) gives a full budget of about $275 to $550.

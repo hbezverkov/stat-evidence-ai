@@ -71,3 +71,5 @@ No case, key, prompt or tolerance was changed. These points were decided or foun
 3. **Graders.** One grader was Claude Sonnet 5.5, the other Claude Opus 5.5.
 4. **Web use.** The first count of opened pages missed downloads made with shell commands. The published count includes them.
 5. **Unequal access.** In C09 arm A the NIST site refused a script, and Claude Code's permission check blocked the second attempt. C10 arm A reached the same page with a different command.
+6. **Calculator runs.** The first count of "runs that used the calculator" (17 and 17 of 20) included commands that the calculator refused. All commands were run again, and the results now separate calls from returned results (15 and 16).
+7. **Numbers in the text.** The protocol scored only the requested figures. The other numbers in the replies were recalculated later. The errors found are listed in the results and do not change the scores.
