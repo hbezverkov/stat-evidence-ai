@@ -1,12 +1,16 @@
 """Interpret response outcomes and turn them into rates."""
 from collections import Counter
 
+from .proportions import wilson
+from .untrusted_text import display
+
 MEANINGS = ('yes', 'no', 'unknown')
 # Codes that almost certainly mean yes or no. Dropping them would bias the rate,
 # and guessing their meaning is the user's decision, so rates wait for a mapping.
 YES_NO_CODES = frozenset(('y', 'n', 't', 'f', 'true', 'false', '1', '0', '1.0', '0.0'))
 LISTED_VALUES = 10
-LISTED_LENGTH = 40
+# The 95% interval can be wider than 17 points either way below this size.
+SMALL_GROUP_KNOWN_OUTCOMES = 30
 
 
 def classify_outcome(value, outcome_map=None):
@@ -49,12 +53,8 @@ def unmapped_yes_no_codes(unrecognized):
 def list_unrecognized(unrecognized):
     counts = Counter(unrecognized)
     return dict(distinct_values=len(counts),
-                most_common=[dict(value=shorten(value), count=count)
+                most_common=[dict(value=display(value), count=count)
                              for value, count in counts.most_common(LISTED_VALUES)])
-
-
-def shorten(value):
-    return value if len(value) <= LISTED_LENGTH else value[:LISTED_LENGTH] + '…'
 
 
 def rate_summary(outcomes):
@@ -65,4 +65,5 @@ def rate_summary(outcomes):
     total = known + unknown + invalid
     return dict(total=total, yes=yes, no=no, unknown=unknown, invalid=invalid,
                 known_denominator=known, observed_rate=yes / known if known else None,
+                observed_rate_wilson_95=wilson(yes, known) if known else None,
                 all_row_rate_bounds=[yes / total, (yes + unknown + invalid) / total] if total else None)

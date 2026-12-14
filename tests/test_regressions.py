@@ -134,8 +134,18 @@ class CommandLine(unittest.TestCase):
     def test_ab_reproduces_the_published_example(self):
         self.assertEqual(run_cli_json(*self.AB_EXAMPLE), read_json('examples/ab_report.json'))
 
-    def assert_keeps_fields(self, report, earlier_report):
-        self.assertEqual({key: report.get(key) for key in earlier_report}, earlier_report)
+    def assert_keeps_fields(self, current, earlier, where='report'):
+        """New fields are allowed at any depth; every earlier field keeps its value."""
+        if isinstance(earlier, dict):
+            for name, value in earlier.items():
+                self.assertIn(name, current, where)
+                self.assert_keeps_fields(current[name], value, f'{where}.{name}')
+        elif isinstance(earlier, list):
+            self.assertEqual(len(current), len(earlier), where)
+            for number, value in enumerate(earlier):
+                self.assert_keeps_fields(current[number], value, f'{where}[{number}]')
+        else:
+            self.assertEqual(current, earlier, where)
 
     def test_audit_keeps_every_v0_1_0_field_and_value(self):
         self.assert_keeps_fields(run_cli_json('audit', DEMO_CSV),

@@ -52,5 +52,11 @@
     "original": "if options.command == 'audit':",
     "mutant": "if options.command >= 'audit':",
     "reason": "The only other command, ab, sorts before audit."
+  },
+  {
+    "file": "campaign_audit.py",
+    "original": "subject = '1 group has' if small == 1 else f'{small} groups have'",
+    "mutant": "subject = '1 group has' if small <= 1 else f'{small} groups have'",
+    "reason": "The line only runs when small is at least 1."
   }
 ]

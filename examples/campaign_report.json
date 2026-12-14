@@ -41,6 +41,10 @@
     "invalid": 1,
     "known_denominator": 10,
     "observed_rate": 0.5,
+    "observed_rate_wilson_95": [
+      0.236593090512564,
+      0.7634069094874361
+    ],
     "all_row_rate_bounds": [
       0.4166666666666667,
       0.5833333333333334
@@ -57,10 +61,15 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.3333333333333333,
+        "observed_rate_wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
         "all_row_rate_bounds": [
           0.3333333333333333,
           0.3333333333333333
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "email",
@@ -71,10 +80,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.5,
+        "observed_rate_wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "social",
@@ -85,10 +99,15 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.75
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": null,
@@ -99,10 +118,12 @@
         "invalid": 1,
         "known_denominator": 0,
         "observed_rate": null,
+        "observed_rate_wilson_95": null,
         "all_row_rate_bounds": [
           0.0,
           1.0
-        ]
+        ],
+        "small_group": true
       }
     ],
     "offer_type": [
@@ -115,10 +136,15 @@
         "invalid": 1,
         "known_denominator": 6,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.299993315138392,
+          0.9032285888942195
+        ],
         "all_row_rate_bounds": [
           0.5714285714285714,
           0.7142857142857143
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "loyalty",
@@ -129,10 +155,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.25,
+        "observed_rate_wilson_95": [
+          0.04558726080970055,
+          0.6993581574175981
+        ],
         "all_row_rate_bounds": [
           0.2,
           0.4
-        ]
+        ],
+        "small_group": true
       }
     ],
     "campaign_month": [
@@ -145,10 +176,15 @@
         "invalid": 1,
         "known_denominator": 3,
         "observed_rate": 0.3333333333333333,
+        "observed_rate_wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
         "all_row_rate_bounds": [
           0.25,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "January",
@@ -159,10 +195,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.5,
+        "observed_rate_wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "March",
@@ -173,12 +214,25 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.75
-        ]
+        ],
+        "small_group": true
       }
     ]
+  },
+  "group_notes": [
+    "9 groups have fewer than 30 known outcomes (small_group). Those rates are very uncertain; do not rank them.",
+    "Comparing many groups increases false positives. Treat differences between groups as questions for a planned test, not as findings."
+  ],
+  "flagged_text": {
+    "count": 0,
+    "first": []
   },
   "observed_amounts": {
     "n": 5,

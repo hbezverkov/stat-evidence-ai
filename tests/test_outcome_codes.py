@@ -56,7 +56,7 @@ class UnrecognisedOutcomeListing(unittest.TestCase):
         listing = report['unrecognized_outcomes']
         self.assertEqual(listing['distinct_values'], 25)
         self.assertEqual(len(listing['most_common']), 10)
-        self.assertTrue(all(len(item['value']) <= 41 for item in listing['most_common']))
+        self.assertTrue(all(len(item['value']) <= 61 for item in listing['most_common']))
 
 
 class ConfirmedOutcomeMap(unittest.TestCase):

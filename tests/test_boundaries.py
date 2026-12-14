@@ -89,8 +89,8 @@ class AuditBoundaries(unittest.TestCase):
                               for i, amount in enumerate(('-0.5', '0', '0.5'))))
         self.assertEqual(report['negative_amounts'], 1)
 
-    def test_listed_outcomes_keep_forty_characters(self):
-        for length, shown in ((40, 'x'*40), (41, 'x'*40 + '…')):
+    def test_listed_outcomes_keep_sixty_characters(self):
+        for length, shown in ((60, "x"*60), (61, "x"*60 + "…")):
             listed = audit_rows(customer('C1', 'x'*length))['unrecognized_outcomes']['most_common']
             self.assertEqual(listed, [{'value': shown, 'count': 1}])
 
