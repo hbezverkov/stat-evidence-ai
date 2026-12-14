@@ -6,7 +6,7 @@ Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. **Verdict
 
 | # | Gate | Result | Status |
 |---|---|---|---|
-| 1 | All six P0 findings are verified | Each one reproduced in v0.1.0 and checked in v0.2.0-rc.1. See the [traceability matrix](traceability-matrix.md). The GitHub description (part of F-07) is for the product owner to change | Pass, one manual step open |
+| 1 | All six P0 findings are verified | Each one reproduced in v0.1.0 and checked in v0.2.0-rc.1. See the [traceability matrix](traceability-matrix.md). The GitHub description, the last part of F-07, was corrected on 2026-12-14 | Pass |
 | 2 | The original 32 tests pass | 32 of 32, file unchanged | Pass |
 | 3 | All new regression tests pass | 124 of 124 (156 in total) on Python 3.10 to 3.14, on Linux and Windows | Pass |
 | 4 | Branch coverage of the engine is at least 95% | 99% (266 statements, 60 branches) | Pass |
@@ -77,6 +77,6 @@ See the [development guide](development.md). The mutation run took about 90 seco
 2. CI passes on the newest commit.
 3. Product owner reviews and merges the pull requests and tests the package in claude.ai.
 4. Version changes from `0.2.0-rc.1` to `0.2.0`, and the packages are rebuilt.
-5. Product owner approves the tag, the GitHub release and the new GitHub description.
+5. Product owner approves the tag and the GitHub release.
 
-Suggested GitHub description: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."
+GitHub description, approved by the product owner and in use since 2026-12-14: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."

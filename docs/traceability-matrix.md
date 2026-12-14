@@ -78,8 +78,8 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 | Tests | Read against the repository. `test_release.py` `VersionIdentifiers` keeps the version the same everywhere |
 | Expected result | No statement that the repository contradicts |
 | v0.1.0 | Five contradictions, listed in F-07 |
-| v0.2.0-rc.1 | Four corrected. The fifth, the description on GitHub, can only be changed by the product owner; the proposed text is in the [release criteria](release-criteria.md#to-release) |
-| Status | Done, except the GitHub description |
+| v0.2.0-rc.1 | All five corrected. The text of the GitHub description is in the [release criteria](release-criteria.md#to-release) |
+| Status | Done |
 
 ## P1 items
 
