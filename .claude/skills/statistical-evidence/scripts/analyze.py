@@ -29,7 +29,7 @@ def build_parser():
                           help='user-confirmed meaning of other outcome codes, for example Y=yes,N=no')
     campaign.add_argument('--number-format', choices=NUMBER_FORMATS,
                           help='user-confirmed way the file writes amounts: 1234.56, 1234,56 or both')
-    campaign.add_argument('--distinct-ids', metavar='DIFFERENCE,...', type=parse_distinct_ids, default=[],
+    campaign.add_argument('--distinct-ids', metavar='DIFFERENCE,...',
                           help='user-confirmed: IDs that differ only in this way are different customers; '
                                + ', '.join(CONFIRMABLE_DIFFERENCES))
     experiment = commands.add_parser('ab')
@@ -42,7 +42,8 @@ def build_parser():
 def run(options):
     if options.command == 'audit':
         outcome_map = None if options.outcome_map is None else parse_outcome_map(options.outcome_map)
-        return audit(options.csv_path, outcome_map, options.number_format, options.distinct_ids)
+        distinct_ids = () if options.distinct_ids is None else parse_distinct_ids(options.distinct_ids)
+        return audit(options.csv_path, outcome_map, options.number_format, distinct_ids)
     return compare(options.a_success, options.a_total, options.b_success, options.b_total,
                    options.independent_units)
 

@@ -46,7 +46,8 @@ class AmbiguousIds(unittest.TestCase):
 
     def test_either_of_two_differences_explains_the_collision(self):
         """The Kelvin sign equals K by Unicode normalisation and also by letter case."""
-        self.assert_ambiguous(['hidden_characters', 'letter_case'], 'K1', 'K1', 'k1')
+        self.assert_ambiguous(['hidden_characters', 'letter_case'], 'K1', 'K1')
+        self.assert_ambiguous(['letter_case'], 'K1', 'K1', 'k1')
 
     def test_different_customers_are_left_alone(self):
         for pair in (('C1', 'C2'), ('C10', 'C1'), ('C100', 'C1'), ('100', '1'), ('1001', '1001.5'),
