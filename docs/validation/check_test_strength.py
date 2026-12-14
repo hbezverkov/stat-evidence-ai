@@ -5,7 +5,8 @@ runs the unit tests. A fault the tests do not notice marks behaviour that could
 regress silently. The faults were hand-picked as plausible mistakes, so the
 result is a list of gaps, not a general mutation score.
 
-It stops if a code fragment no longer exists in the engine; update FAULTS then.
+It exits with status 1 if a fault goes unnoticed. It also stops if a code fragment no
+longer exists in the engine; update FAULTS then.
 
 Usage, from the repository root (standard library only):
     python docs/validation/check_test_strength.py
@@ -109,6 +110,8 @@ def main():
     print(f'{len(FAULTS) - len(unnoticed)} of {len(FAULTS)} faults noticed. Unnoticed:')
     for description in unnoticed:
         print(f'  - {description}')
+    if unnoticed:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

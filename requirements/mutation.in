@@ -1,0 +1,3 @@
+# Mutation testing only. yattag, a dependency of cosmic-ray, is published as source
+# only; its build script was reviewed on 2026-12-14 (metadata only).
+cosmic-ray==8.9.0

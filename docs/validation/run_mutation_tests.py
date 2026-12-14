@@ -1,0 +1,135 @@
+"""Mutation score of the calculation engine, measured with Cosmic Ray.
+
+Cosmic Ray generates every mutant its operators allow (changed comparisons,
+arithmetic, numbers, boolean logic, loops and so on) and runs the unit tests
+against each one. This is a broad score. check_test_strength.py is different:
+it applies a short list of hand-picked faults.
+
+A surviving mutant counts against the score unless equivalent_mutants.json
+explains why no input can reveal it. Both scores are printed: raw, and without
+the mutants listed there. A listed mutant that no longer exists is an error.
+
+Works on a temporary copy, so the working tree is never mutated.
+
+Usage, from the repository root, with requirements/mutation.txt installed:
+    python docs/validation/run_mutation_tests.py [--workers 4] [--report FILE]
+"""
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = '.claude/skills/statistical-evidence/scripts'
+EQUIVALENT_MUTANTS = Path(__file__).with_name('equivalent_mutants.json')
+MINIMUM_SCORE = 85.0
+TIMEOUT_SECONDS = 30
+COSMIC_RAY = (sys.executable, '-m', 'cosmic_ray.cli')
+# -B: a cached .pyc could hide a mutant written within the same second.
+CONFIG = '''[cosmic-ray]
+module-path = {modules}
+timeout = {timeout}
+excluded-modules = []
+test-command = "{python} -B -m unittest discover -s tests -f"
+[cosmic-ray.distributor]
+name = "local"
+'''
+
+
+def copy_repository(destination):
+    ignored = shutil.ignore_patterns('.git', '__pycache__', '.venv')
+    shutil.copytree(REPOSITORY_ROOT, destination, ignore=ignored)
+    modules = sorted(p.relative_to(destination).as_posix() for p in (destination / SCRIPTS).rglob('*.py'))
+    (destination / 'mutation.toml').write_text(CONFIG.format(
+        modules=json.dumps(modules), timeout=float(TIMEOUT_SECONDS),
+        python=Path(sys.executable).as_posix()), encoding='utf-8')
+
+
+def cosmic_ray(folder, *arguments):
+    run = subprocess.run([*COSMIC_RAY, *arguments], cwd=folder, capture_output=True, text=True,
+                         encoding='utf-8')
+    if run.returncode:
+        raise SystemExit(f'cosmic-ray {arguments[0]} failed:\n{run.stdout}{run.stderr}')
+    return run.stdout
+
+
+def keep_only_share(session, worker, workers):
+    """Leave every n-th mutant in this copy's session, so copies can run side by side."""
+    from cosmic_ray.work_db import WorkDB, use_db
+    with use_db(str(session), WorkDB.Mode.open) as database:
+        items = sorted(database.work_items, key=lambda item: (
+            str(item.mutations[0].module_path), item.mutations[0].operator_name,
+            item.mutations[0].occurrence))
+        database.clear()
+        database.add_work_items(items[worker::workers])
+
+
+def run_share(workspace, worker, workers):
+    folder = Path(workspace) / f'copy{worker}'
+    copy_repository(folder)
+    cosmic_ray(folder, 'init', 'mutation.toml', 'session.sqlite')
+    keep_only_share(folder / 'session.sqlite', worker, workers)
+    if worker == 0:
+        cosmic_ray(folder, 'baseline', 'mutation.toml')
+    cosmic_ray(folder, 'exec', 'mutation.toml', 'session.sqlite')
+    lines = cosmic_ray(folder, 'dump', 'session.sqlite').splitlines()
+    return [describe(*json.loads(line)) for line in lines if line.strip()]
+
+
+def describe(item, result):
+    mutation = item['mutations'][0]
+    if result is None or result['worker_outcome'] != 'normal':
+        raise SystemExit(f'A mutant did not run normally: {mutation} {result}')
+    changed = [line for line in result['diff'].splitlines()
+               if line[:1] in '+-' and line[:3] not in ('+++', '---')]
+    return {'file': Path(mutation['module_path']).name, 'line': mutation['start_pos'][0],
+            'operator': mutation['operator_name'].removeprefix('core/'),
+            'occurrence': mutation['occurrence'], 'outcome': result['test_outcome'],
+            'original': ' '.join(line[1:].strip() for line in changed if line[0] == '-'),
+            'mutant': ' '.join(line[1:].strip() for line in changed if line[0] == '+')}
+
+
+def identity(mutant):
+    return mutant['file'], mutant['original'], mutant['mutant']
+
+
+def summarize(mutants, explained):
+    survivors = [m for m in mutants if m['outcome'] == 'survived']
+    reasons = {identity(entry): entry['reason'] for entry in explained}
+    stale = set(reasons) - {identity(m) for m in survivors}
+    unexplained = [m for m in survivors if identity(m) not in reasons]
+    killed = len(mutants) - len(survivors)
+    return {'mutants': len(mutants), 'killed': killed, 'survived': len(survivors),
+            'documented_equivalent': len(survivors) - len(unexplained),
+            'raw_score_percent': round(100 * killed / len(mutants), 2),
+            'score_without_equivalents_percent': round(100 * killed / (killed + len(unexplained)), 2),
+            'by_file': {name: dict(Counter(m['outcome'] for m in mutants if m['file'] == name))
+                        for name in sorted({m['file'] for m in mutants})},
+            'unexplained_survivors': unexplained, 'stale_explanations': sorted(map(list, stale))}
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Mutation score of the calculation engine')
+    parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--report', type=Path, help='also write the full result to this JSON file')
+    options = parser.parse_args()
+    with tempfile.TemporaryDirectory() as workspace, ThreadPoolExecutor(options.workers) as pool:
+        shares = pool.map(lambda worker: run_share(workspace, worker, options.workers),
+                          range(options.workers))
+        mutants = [mutant for share in shares for mutant in share]
+    explained = json.loads(EQUIVALENT_MUTANTS.read_text(encoding='utf-8'))
+    summary = summarize(mutants, explained)
+    if options.report:
+        options.report.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(summary, indent=2))
+    if summary['stale_explanations'] or summary['score_without_equivalents_percent'] < MINIMUM_SCORE:
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
