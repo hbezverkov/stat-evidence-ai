@@ -31,9 +31,9 @@ P0 blocks the release. P1 belongs in the release. P2 is included if time allows.
 | 11 | SE-10 | Build the reference index for implemented methods | P1 | M | F-11 | Tested |
 | 12 | SE-13 | Create a repeatable release | P1 | S | F-07 | Tested |
 | 13 | SE-12 | Pilot the benchmark harness | P1 | L | – | Done |
-| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16, F-19, F-20 | Planned. Part of it is proposed for v0.2.0-rc.2 |
+| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16, F-19, F-20 | Number formats, similar IDs and the unit of the relative lift: tested in rc.2. The rest: planned |
 | 15 | SE-15 | Write the remaining product documents | P2 | L | – | Planned |
-| 16 | SE-16 | Calculate the numbers that smoke tests still needed own code for | P2 | S | P0 results | Planned |
+| 16 | SE-16 | Calculate the numbers that smoke tests still needed own code for | P2 | S | P0 results | Planned. Accepted as a limitation of v0.2.0 |
 
 The order puts public errors first because they are live now, then tests before any engine change, then correctness before restructuring.
 
@@ -109,10 +109,10 @@ The order puts public errors first because they are live now, then tests before 
 
 ### SE-14 Improve input handling and number formatting
 - Data with one row per customer per month can be audited by choosing that unit explicitly.
-- IDs that differ only in letter case are flagged.
-- Currency symbols, thousands separators and decimal commas are either handled by a documented rule or named in a warning. An unsupported file encoding gives a clear message.
+- IDs that differ only in letter case are flagged. *Done in rc.2, which withholds the results.*
+- Currency symbols, thousands separators and decimal commas are either handled by a documented rule or named in a warning. *Done in rc.2.* An unsupported file encoding gives a clear message.
 - Displayed values have no rounding noise.
-- The unit of the relative lift is clear to a reader of the report.
+- The unit of the relative lift is clear to a reader of the report. *Done in rc.2.*
 
 ### SE-15 Write the remaining product documents
 - Requirements, strategy, personas, jobs to be done, competitive analysis, risk register and decision log exist. Personas are labelled as assumptions until users have been interviewed.
@@ -148,21 +148,29 @@ None of these was released.
 |---|---|---|---|
 | F-17 | The first version of SE-03 took 13 seconds for 1 unit against 1,000,000 and did not finish for larger lopsided samples. An earlier note here gave 5 seconds as the slowest case, which was wrong | Timing check before SE-11 | Fixed. The slowest shape found takes 0.02 s at 1,000,000 units and 3 s at 100,000,000. Larger totals are refused |
 | F-18 | The first version of the CI file was not valid YAML, so GitHub would not have run it | Parsing the file locally | Fixed, with a test |
+| F-21 | The CI jobs named "Python 3.12" for the cross-checks installed Python 3.14, in rc.1 | Reading the workflow before the rc.2 changes | Fixed, with a test |
+| F-22 | The first version of the ID check for rc.2 missed invisible control characters | A mutant that the tests did not notice | Fixed before any package was built, with a test |
 
 ## Found in v0.1.0 after its validation
 
 | ID | Defect | How it was found | Status |
 |---|---|---|---|
-| F-19 | An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234 | Checking risk K-12 against both versions | Open in both versions. The supported format is now documented; detection is part of SE-14 |
-| F-20 | `relative_lift` is a fraction without a unit: 2.913 means 291% more, or 3.9 times. In pilot case C11 Claude wrote "2.9 times" | Recalculating every number in the pilot replies | Open in both versions. Part of SE-14 |
+| F-19 | An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234 | Checking risk K-12 against both versions | Open in v0.1.0 and rc.1. Corrected in rc.2 |
+| F-20 | `relative_lift` is a fraction without a unit: 2.913 means 291% more, or 3.9 times. In pilot case C11 Claude wrote "2.9 times" | Recalculating every number in the pilot replies | Open in v0.1.0 and rc.1. Corrected in rc.2 |
 
-The [release risk assessment](release-risk-assessment.md) recommends warnings for F-19 and F-13 before v0.2.0 is released.
+The product owner made F-19, F-13, K-12 and F-20 conditions for the release. The [before-and-after report](validation/v0.2.0-rc.2-corrections.md) shows the corrections.
 
 ## P1 results
 
 - **SE-12.** The [pilot](../evaluation/pilot/results.md) ran 60 of 60 times. It does not establish an accuracy gain: every figure was right in 16, 16 and 17 of 17 cases. Every figure agreed with the calculator in 14 of 17 cases with v0.2.0, against 8 with v0.1.0.
 - **SE-11.** The old and the new engine gave identical results on 20,429 tables and 6,000 files.
 - **SE-07.** The [first run on GitHub](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49383520379) passed: 19 jobs on Linux and Windows, with Python 3.10 to 3.14.
+
+## Results of v0.2.0-rc.2
+
+- **Corrections.** F-19, K-12, the letter-case part of F-13, and F-20. Each was reproduced in rc.1 and has tests that failed before the change.
+- **Tests.** 224 unit tests, of which 68 are new since rc.1. The [release criteria](release-criteria.md) give all figures.
+- **Claude.** The [targeted evaluation](../evaluation/targeted-rc2/results.md) met all measures in 10 development cases. Three replies also contain wrong or misleading statements, such as a misread p-value. A clearer instruction on p-values and intervals is a candidate for the next version.
 
 ## Not in v0.2.0
 

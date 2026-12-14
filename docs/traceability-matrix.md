@@ -2,9 +2,77 @@
 
 Each requirement, traced from the original defect to the evidence that it is met. Requirements (R) are defined in [requirements.md](requirements.md). Findings (F) and their original wording stay unchanged in the [v0.1.0 validation report](validation/v0.1.0-validation.md).
 
-"Actual result" was measured on 2026-12-14 by running v0.1.0 and v0.2.0-rc.1 on the same input. Status words: **tested** means automated checks pass on the development computer, **done** is a document change. Nothing here is released.
+"Actual result" was measured on 2026-12-14 by running the versions on the same input. Rows marked v0.2.0-rc.1 also hold for v0.2.0-rc.2, whose tests include all tests of rc.1. Status words: **tested** means automated checks pass, **done** is a document change. Nothing here is released.
 
-Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test class with, for example, `python -m unittest tests.test_comparison.DifferenceInterval`.
+Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test class with, for example, `python -m unittest discover -s tests -k DifferenceInterval`.
+
+## Corrections in v0.2.0-rc.2
+
+The inputs and results of both versions are in the [before-and-after report](validation/v0.2.0-rc.2-corrections.md), which `python docs/validation/reproduce_findings.py` repeats.
+
+### F-19 Ambiguous number formats (R-16, R-17)
+
+| | |
+|---|---|
+| Original defect | `1.234` is read as 1.234 without a warning, even if the file means 1,234 |
+| Implementation | `scripts/statevidence/amounts.py` (`read_amount`, `report_amounts`), option `--number-format`, `SKILL.md` step 3, `references/methods.md` (Amounts) |
+| Tests | `test_amounts.py`. `validate_engine.py`: every text of up to 9 characters from a small alphabet (349,524) and 20,000 written amounts against a second reader |
+| Expected result | Eight amounts from `640` to `3.250`: no mean until the format is given, then 1,493.625 |
+| v0.2.0-rc.1 | Mean 297.447375, no warning |
+| v0.2.0-rc.2 | Withheld as `ambiguous_number_format`. Mean 1,493.625 with `--number-format decimal_comma` |
+| Evidence | Targeted cases T01, T02 and T10: Claude asked for the format, or used the one it was given |
+| Status | Tested |
+
+### K-12 Currency symbols and thousands separators (R-16, R-17)
+
+| | |
+|---|---|
+| Original defect | `$60` and `1,200` are left out of the mean with a general warning. Leaving out only large amounts lowers the mean |
+| Implementation | As F-19, with `amount_parsing` in the report |
+| Tests | `test_amounts.py`. `validate_engine.py`: mean and median of 200 files against exact fractions |
+| Expected result | `$60`, `$1,200.00`, `($60.00)` and `20` give a mean of 305 from 4 amounts |
+| v0.2.0-rc.1 | Mean 20 from 1 amount, `invalid_amounts: 3` |
+| v0.2.0-rc.2 | Mean 305 from 4 amounts. A cell with digits that cannot be read withholds the mean instead of being left out |
+| Evidence | Targeted cases T03 and T04 |
+| Status | Tested |
+
+### F-13 IDs that differ only in letter case (R-18)
+
+| | |
+|---|---|
+| Original defect | `c1` and `C1` count as two customers without a warning |
+| Implementation | `scripts/statevidence/customer_ids.py` (`report_ids`, `group_similar_ids`, `reasons_to_distrust_ids`), option `--distinct-ids`, `SKILL.md` step 3, `references/methods.md` (Customer IDs) |
+| Tests | `test_customer_ids.py`. `validate_engine.py`: 340 IDs compared pair by pair with a second rule |
+| Expected result | `c1` yes, `C1` no, `C2` yes: no rate until the user says whether `c1` and `C1` are the same customer |
+| v0.2.0-rc.1 | 2 of 3 = 66.7%, no warning |
+| v0.2.0-rc.2 | Withheld as `ambiguous_ids`, with the record numbers. 2 of 3 with `--distinct-ids letter_case` |
+| Evidence | Targeted cases T05 and T06 |
+| Status | Tested. The other part of F-13, one row per customer and month, stays open |
+
+### F-20 Relative lift without a unit (R-19)
+
+| | |
+|---|---|
+| Original defect | `relative_lift: 2.913` was read as "2.9 times" in pilot case C11. The rate was 3.9 times the original |
+| Implementation | `scripts/statevidence/comparison.py` (`relative_effect`), `SKILL.md` step 7, `references/methods.md` (effect table) |
+| Tests | `test_relative_effect.py`: zero baseline, decrease, equal rates, very small baseline. `validate_engine.py`: 5,000 comparisons against exact fractions and SciPy |
+| Expected result | 10 of 100 against 39 of 100: +29 points, +290%, ratio 3.9. Undefined with a reason if arm A has no successes |
+| v0.2.0-rc.1 | `relative_lift: 2.9000000000000004` only |
+| v0.2.0-rc.2 | The expected figures, each with its meaning. `relative_lift` is kept for earlier users |
+| Evidence | Targeted cases T07, T08 and T09 |
+| Status | Tested. No interval for these figures (SE-16, accepted by the product owner) |
+
+### F-21 CI jobs ran another Python version than their name said (R-09)
+
+| | |
+|---|---|
+| Original defect | The cross-check jobs named "Python 3.12" installed Python 3.14 |
+| Implementation | `.github/workflows/tests.yml` |
+| Tests | `test_workflow.py`: a job with a list of Python versions must use it |
+| Expected result | The job installs the version in its name |
+| v0.2.0-rc.1 | 3.14 in all four jobs |
+| v0.2.0-rc.2 | 3.12 and 3.14 |
+| Status | Tested |
 
 ## P0 items
 
@@ -66,7 +134,8 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 | Tests | The faults themselves: each must make at least one test fail |
 | Expected result | 27 of 27, and the original 32 tests unchanged |
 | v0.1.0 | 7 of 27 |
-| v0.2.0-rc.1 | 27 of 27 before the engine was changed. 44 of 44 at the end of P0 and 52 of 52 now, after faults were added for new behaviour |
+| v0.2.0-rc.1 | 27 of 27 before the engine was changed. 44 of 44 at the end of P0 and 52 of 52 in rc.1, after faults were added for new behaviour |
+| v0.2.0-rc.2 | 73 of 73, with 21 faults for the new behaviour |
 | Status | Tested. These are hand-picked faults, not a mutation score; see [release criteria](release-criteria.md) |
 
 ### SE-06 Correct contradictory documents (R-10)
@@ -97,17 +166,16 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 
 | Requirement | Verification | Result |
 |---|---|---|
-| R-11 Existing users are not broken | The original 32 tests, unchanged. `test_regressions.py`: every v0.1.0 field and value is kept | Pass |
+| R-11 Existing users are not broken | The original 32 tests, unchanged. `test_regressions.py`: every v0.1.0 field and value of the published examples is kept | Pass. Three inputs behave differently on purpose: amounts such as `12.500` need a number format, similar IDs need a confirmation, and Python notation such as `1_000` is refused |
 | R-15 The calculator stays safe to run | Review of imports: standard library only, no network, no processes, no evaluation of input | Pass |
 
 ## Open findings
 
 | Finding | Planned in | Effect until then |
 |---|---|---|
-| F-13 Monthly data and IDs that differ in letter case | SE-14 | Monthly data is blocked, not miscounted. `c1` and `C1` count as two customers without a warning |
-| F-14 Number formats | SE-14 | `$60` and `1,200` are left out with a general warning. Leaving out only the large amounts lowers the mean |
+| F-13 Files with one row per customer and month | SE-14 | The rates are withheld, not miscounted |
+| F-14 Other file encodings | SE-14 | The engine stops with a technical message |
 | F-16 Rounding noise | SE-14 | Cosmetic, such as 9.999999999999998 |
-| F-19 Decimal commas | SE-14 | `1.234` is read as 1.234 without a warning. The method notes tell Claude to ask |
-| F-20 Relative lift without a unit | SE-14 | Claude can misread 2.913 as "2.9 times" instead of 3.9 times |
+| SE-16 No interval for the relative change and the ratio | SE-16 | Accepted for v0.2.0. The interval for the difference is reported |
 
-The [release risk assessment](release-risk-assessment.md) rates each of them and recommends which ones should block the release.
+The [release risk assessment](release-risk-assessment.md) rates these and the remaining limits.

@@ -16,10 +16,18 @@
 | D-12 | 2026-12-14 | Push both branches and open two pull requests after an audit. No merge and no release | CI can only run on GitHub | Keep the work local | Product owner |
 | D-13 | 2026-12-14 | Use one approved wording for the pilot results, and treat the published cases as development cases only | The pilot is too small and too easy for a claim about accuracy | – | Product owner |
 | D-14 | 2026-12-14 | Keep the v0.2.0-rc.1 packages as built from commit `340851c` | One version must not exist with two checksums. Later commits change documents and checks, not the skill | Rebuild rc.1 from each new commit | Engineering, following the instruction to preserve them |
+| D-15 | 2026-12-14 | Build v0.2.0-rc.2. F-19, F-13, K-12 and F-20 must be corrected before a release | Reliability takes precedence over new features | Release with warnings in the documents only | Product owner |
+| D-16 | 2026-12-14 | Accept the missing interval for the relative lift (SE-16) as a documented limitation | The interval for the difference is reported | Add the interval now | Product owner |
+| D-17 | 2026-12-14 | Read each amount with both decimal marks and use it only if one value is possible. Nothing else decides, also not the other amounts in the column | A file can be mixed, and a wrong guess is off by a factor of 1,000 | Infer the format from the column, the currency symbol or the country | Engineering, following the product owner's instruction |
+| D-18 | 2026-12-14 | Withhold the mean and median if one cell with digits cannot be read | Such a cell holds an amount, so leaving it out gives a mean that looks complete | Leave it out with a warning, as in rc.1 | Engineering, following the product owner's instruction |
+| D-19 | 2026-12-14 | Withhold customer results when IDs differ only in letter case, leading zeros, a trailing `.0` or look-alike characters. Never merge. The user confirms each kind of difference with `--distinct-ids` | Only the user knows whether two IDs are one customer | Warn only, or merge automatically | Engineering, following the product owner's instruction |
+| D-20 | 2026-12-14 | Add `relative_effect` and keep `relative_lift` unchanged | Earlier users may read the old field | Rename or rescale the old field | Engineering, R-11 |
+| D-21 | 2026-12-14 | Test the new behaviour with 10 development cases inside the existing Claude plan, and do not change the skill in response to the result | No additional cost, and the published result describes the version that is released | Repeat the pilot | Product owner (scope); engineering (no change afterwards) |
+| D-22 | 2026-12-14 | Approve the design of the independent benchmark in principle. Do not approve the first $65 or the 900 runs, and look for cheaper ways | Independent cases, blinded grading and a sound comparison matter more than size | Run the full proposal | Product owner |
+| D-23 | 2026-12-14 | Build the rc.2 packages from the last commit of the pull request, after CI has passed, and add no commit afterwards | The rc.1 repository package lacked later documents and CI changes | Build before the last documents are written, as in D-14 | Product owner |
 
 ## Open decisions
 
-1. Whether F-19 and F-13 block the release, as the [release risk assessment](release-risk-assessment.md) recommends, and whether to build v0.2.0-rc.2.
-2. Whether to accept the other open findings as documented limitations.
-3. Whether to approve the design and budget in the [benchmark proposal](benchmark-proposal.md).
-4. Whether to ask OpenStax for permission (D-02).
+1. Whether to merge the pull requests and release v0.2.0, based on the [release criteria](release-criteria.md) and the [release risk assessment](release-risk-assessment.md).
+2. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
+3. Whether to ask OpenStax for permission (D-02).

@@ -1,6 +1,6 @@
 # Proposal: independent benchmark
 
-Status: proposed on 2026-12-14. Nothing here has been run. It needs the product owner's approval of the budget and of the people involved.
+Status on 2026-12-14: the product owner approved the design in principle. **The first $65 and the 900 runs are not approved, and nothing here has been run.** The full design below stays as a proposal for later. The [lower-cost design](#lower-cost-design) comes first, because independent cases, blinded grading and a sound comparison matter more than size.
 
 ## Question
 
@@ -111,7 +111,52 @@ People's time is the larger cost. A rough estimate, not based on experience in t
 
 A smaller version with 60 held-out cases and arms A and C costs about $85 to $170 for steps 2 to 4 without the reserve. It would miss a true gain of 10 points in about one of three attempts.
 
-## Approval steps
+## Lower-cost design
+
+**Recommendation: 60 independent cases, arms A and C, two repeats, 240 runs inside the existing Claude plan.** It costs people's time but no additional API money. It can show a large gain and not a small one, and this must be stated before the first run.
+
+### What makes it cheaper
+
+| Change from the full design | Saves | What is lost |
+|---|---|---|
+| Only arms A (without the skill) and C (with it) | A third of the runs | Whether a good general prompt would do the same. Arm B is added only if C is better than A |
+| 60 cases instead of 100 | 40% of the runs and of the authors' time | Small gains stay invisible |
+| Two repeats instead of three | A third of the runs | Little. New cases add more information than repeats of old ones |
+| Runs inside the existing plan, with extra usage switched off | The API cost, about $48 to $96 for 240 runs | Runs must be spread over two weeks or more, and the plan gives less control over the exact model version. It must be recorded for every run |
+| A script grades the figures; a person grades the rest in random order without the arm | Most of the cost for model graders | Nothing, if the person is trained |
+
+What stays as in the full design: authors who did not work on the skill, a second person who solves each case, a hidden answer key with a published fingerprint, rules fixed before the first run, the case as the unit of analysis, and every failure reported.
+
+### What it can show
+
+Both arms answer the same cases, so the comparison is paired. The simulation uses the assumptions of the full design and 60% of cases solved without the skill:
+
+| Cases | Repeats | Runs | Interval around the difference | Chance to detect 10 points | 15 points | 20 points |
+|---:|---:|---:|---:|---:|---:|---:|
+| 30 | 1 | 60 | ± 21 points | 13% | 26% | 46% |
+| 40 | 2 | 160 | ± 13 points | 32% | 63% | 88% |
+| 60 | 1 | 120 | ± 15 points | 27% | 54% | 81% |
+| **60** | **2** | **240** | **± 11 points** | **45%** | **80%** | **97%** |
+| 100 | 1 | 200 | ± 11 points | 40% | 76% | 95% |
+
+The last row is as informative as the recommended one with fewer runs, but needs 40 more cases. If authors are easier to find than run time, it is the better choice. A result without a clear difference would not show that the skill has no effect.
+
+### Other ways to learn at low cost
+
+| Approach | What it answers | Limit |
+|---|---|---|
+| Test the difficulty first with 10 of the new cases, arm A only | Whether the cases are hard enough. The pilot failed on this point | Those 10 cases become development cases |
+| Run 20 cases three times per arm and compare the figures of the three answers | Whether results are the same each time. A calculator should help here, and no answer key is needed | Repeatable is not the same as correct |
+| Ask students or colleagues in statistics to write cases as an exercise | Independent authors without a fee | Needs a second solver and their agreement to publish the cases |
+| Give five analysts the same task with and without the skill | Whether the withheld results and questions help or annoy | Too few people for a rate |
+
+Public exercise collections are not suitable as the main source. Models may have seen them with their solutions, and their licences differ.
+
+### Effort
+
+About 60 hours to write the cases, 30 to solve them a second time and 20 to grade 240 replies. These are rough estimates from the same assumptions as the full design.
+
+## Approval steps for the full design
 
 1. Product owner approves the design and step 1 (at most $65, including grading and reserve).
 2. Independent authors are found, and the development cases are tested.

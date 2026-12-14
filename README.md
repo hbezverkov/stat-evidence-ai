@@ -24,20 +24,22 @@ flowchart LR
 ## What it does today
 **Campaign files (CSV)**
 - Checks the columns, missing values, duplicate customers and invalid numbers.
+- Reads amounts such as `$1,234.56` and `€1.234,56`. `1.234` can mean 1.234 or 1,234, so the mean and median are withheld until you name the format with `--number-format`. The report accounts for every amount that was left out.
+- Never merges customer IDs. If IDs differ only in letter case or leading zeros, such as `c1` and `C1`, customer-level results are withheld until you confirm them with `--distinct-ids`.
 - Reports every response rate with its numerator, denominator and Wilson 95% interval, in total and by channel, offer and month. Small groups are marked.
 - Shows how far missing outcomes could move the rate.
 - Withholds rates instead of guessing when codes such as Y/N or 1/0 are not explained. You confirm them with `--outcome-map Y=yes,N=no`.
 - Shortens and locates unusually long text in labels, because data can contain instructions aimed at an AI.
 
 **A/B tests with a yes/no outcome**
-- Absolute difference with a Newcombe 95% interval, and the relative lift.
+- Difference in percentage points with a Newcombe 95% interval. The percent change and the ratio of the rates are separate figures: 10% to 39% is +29 points, +290%, or 3.9 times.
 - Fisher's exact test, or a pooled z-test for large samples. The report names the test and the reason. Tested up to 100 million units in total.
 - A note when the interval and the test disagree, so that borderline evidence is not oversold.
 
 **Sources**
 - A [reference index](.claude/skills/statistical-evidence/references/methods_index.json) gives each of the four methods a source with section and link, its assumptions and a worked example that the tests recalculate.
 
-The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0 is a release candidate and has not been released.
+The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0-rc.2 is the second release candidate and has not been released.
 
 ## What it is not
 - It is a skill for Claude plus a calculator. A standalone agent that works with several AI providers is planned, not built.
@@ -69,6 +71,9 @@ The calculator and Claude's answers are checked separately.
 
 - **Calculator:** unit tests, comparison with SciPy and Statsmodels, branch coverage and mutation testing. See the [release criteria](docs/release-criteria.md) for the current results.
 - **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. The pilot demonstrated improved agreement with the tested statistical calculator and more appropriate methodological citations. However, the limited and relatively easy evaluation cases did not establish an overall accuracy advantage over unassisted Claude. Cases with every figure correct: 16, 16 and 17 of 17. A [harder, independent benchmark](docs/benchmark-proposal.md) is proposed, not run.
+- **New behaviour in rc.2:** a [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases. Claude withheld, asked or used the confirmed format as instructed in all 10. Three of the replies also contain wrong or misleading statements. This is not evidence of general accuracy.
+
+**Known limits.** The calculator cannot notice one customer under IDs that differ in another way (`A-1`, `A1`) or two currencies that share the symbol `$`. It gives no interval for the percent change or the ratio. Files with one row per customer and month are not supported; their rates are withheld. See the [release risk assessment](docs/release-risk-assessment.md).
 
 Upload through claude.ai has not been tested. No external textbook content, private company data, or real customer records are bundled.
 
@@ -86,9 +91,9 @@ Upload through claude.ai has not been tested. No external textbook content, priv
 - `.claude/skills/statistical-evidence/`: installable instructions, scripts, references
 - `examples/`: synthetic dataset and reproducible output
 - `tests/`: deterministic calculation and data-validation tests
-- `evaluation/pilot/`: cases, answer key, replies and results of the pilot
+- `evaluation/pilot/` and `evaluation/targeted-rc2/`: cases, answer keys, replies and results
 - `tools/`: script that builds and verifies the packages
-- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md) and the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md)
+- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md), the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md) and the [corrections in rc.2](docs/validation/v0.2.0-rc.2-corrections.md)
 - `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
 
 ## Academic references and licensing

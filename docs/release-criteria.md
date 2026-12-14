@@ -1,22 +1,35 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. **Verdict: not ready to release.** Ten of eleven gates pass. Gate 8 fails because of two findings that give a wrong number without a warning.
+Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Actions. **Verdict: gates 1 to 9 and 11 pass; gate 10 waits for GitHub.** v0.2.0 is not released. The product owner decides.
 
 ## Gates
 
 | # | Gate | Result | Status |
 |---|---|---|---|
-| 1 | All six P0 findings are verified | Each one reproduced in v0.1.0 and checked in v0.2.0-rc.1. See the [traceability matrix](traceability-matrix.md). The GitHub description, the last part of F-07, was corrected on 2026-12-14 | Pass |
+| 1 | All six P0 findings and the four mandatory corrections are verified | P0: reproduced in v0.1.0, checked again in rc.2. F-19, K-12, F-13 and F-20: reproduced in rc.1, corrected in rc.2. See the [traceability matrix](traceability-matrix.md) and the [before-and-after report](validation/v0.2.0-rc.2-corrections.md) | Pass |
 | 2 | The original 32 tests pass | 32 of 32, file unchanged | Pass |
-| 3 | All new regression tests pass | 124 of 124 (156 in total) on Python 3.10 to 3.14, on Linux and Windows | Pass |
-| 4 | Branch coverage of the engine is at least 95% | 99% (266 statements, 60 branches) | Pass |
-| 5 | Mutation score of non-equivalent mutants is at least 85% | 99.71%; raw 98.99% | Pass |
-| 6 | All critical statistical faults are detected | 52 of 52 hand-picked faults | Pass |
-| 7 | Cross-checks against independent libraries pass | Largest difference 3.3e-15; limit 1e-12 | Pass |
-| 8 | No silent incorrect calculation on supported inputs | Two found. IDs that differ only in letter case count as different customers (F-13), and `1.234` meant as 1,234 is misread (F-19). An earlier version of this table rated the gate as passed, which was too generous | **Not passed.** See the [risk assessment](release-risk-assessment.md) |
-| 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. 0 of 20 pilot runs with v0.2.0 requested one | Pass |
-| 10 | CI is green on GitHub | [First run](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49383520379), commit `c8bfd0d`: 19 of 19 jobs pass. The newest commit of a pull request must pass too before it is merged | Pass |
+| 3 | All new regression tests pass | 192 of 192 (224 in total) on Python 3.12 and 3.14. CI repeats them on Python 3.10 to 3.14, on Linux and Windows | Pass |
+| 4 | Branch coverage of the engine is at least 95% | 99% (430 statements, 100 branches) | Pass |
+| 5 | Mutation score of non-equivalent mutants is at least 85% | 99.83%; raw 98.87% | Pass |
+| 6 | All critical statistical faults are detected | 73 of 73 hand-picked faults | Pass |
+| 7 | Cross-checks against independent references pass | Largest difference 3.3e-15; limit 1e-12. No mismatch in the checks of numbers, IDs and relative effect | Pass |
+| 8 | No known silent incorrect calculation on supported inputs | The two found in rc.1 (F-19, F-13) are corrected. The supported input is defined [below](#supported-input) | Pass |
+| 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. None of the 10 runs of the targeted evaluation requested a web page | Pass |
+| 10 | CI is green on GitHub | Must pass on the newest commit of the [pull request](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) | Open |
 | 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
+
+The result for rc.1 was "not ready": gate 8 failed. The reasons are kept in the [risk assessment](release-risk-assessment.md#assessment-of-v020-rc1).
+
+## Supported input
+
+Gate 8 makes a statement about these inputs only:
+
+- A comma-separated UTF-8 file with the documented columns and one row per customer.
+- Amounts in one currency, in the formats of the [method notes](../.claude/skills/statistical-evidence/references/methods.md#amounts).
+- The same customer always has the same ID, apart from letter case, leading zeros, a trailing `.0`, look-alike characters and surrounding spaces. The engine finds these differences and asks.
+- A/B tests with a yes/no outcome, independent units and at most 100,000,000 units.
+
+Input outside this list is refused or withheld where the engine can recognise it. Two cases cannot be recognised and would give a wrong number without a warning: one customer under IDs that differ in another way, such as `A-1` and `A1`, and two currencies that share the symbol `$`.
 
 ## Three different measures of test quality
 
@@ -25,10 +38,10 @@ They answer different questions and must not be quoted as one number.
 | Measure | Result | What it means |
 |---|---|---|
 | Branch coverage | 99% | Nearly every path in the engine is executed by a test. It does not show that a wrong result would be noticed |
-| Mutation score | 1,371 of 1,385 generated changes noticed (98.99%). 10 of the other 14 cannot change any result and are [explained one by one](validation/equivalent_mutants.json), which gives 99.71% | Cosmic Ray changes every operator and number it can. This is the broad measure |
-| Hand-picked faults | 52 of 52 | Plausible mistakes chosen by a person: 27 from the v0.1.0 validation, 17 more at the end of P0 (44) and 8 more during P1. The list shows that known risks are covered. It is not a score |
+| Mutation score | 1,751 of 1,771 generated changes noticed (98.87%). 17 of the other 20 cannot change any result and are [explained one by one](validation/equivalent_mutants.json), which gives 99.83% | Cosmic Ray changes every operator and number it can. This is the broad measure |
+| Hand-picked faults | 73 of 73 | Plausible mistakes chosen by a person: 52 from rc.1 and 21 for the new behaviour. The list shows that known risks are covered. It is not a score |
 
-The four unexplained survivors are all in the command line wrapper `analyze.py`, in start-up code and in the setting that rejects invalid JSON numbers. None is in a formula.
+The three unexplained survivors are in the start-up code of the command line wrapper `analyze.py`. None is in a formula, the number reader or the ID check.
 
 ## Cross-checks
 
@@ -42,8 +55,14 @@ The four unexplained survivors are all in the command line wrapper `analyze.py`,
 | Wilson interval, every count for n up to 200 | 20,300 | Statsmodels 0.14.6 | 3.3e-16 |
 | Newcombe interval | 5,000 | Statsmodels | 7.3e-17 |
 | Pooled z-test p-value | 5,000 | Statsmodels | 2.8e-16 |
+| Percent change and ratio | 5,000 | Exact fractions | 0 mismatches |
+| Percent change and ratio | 5,000 | SciPy | 2.8e-16 (relative) |
+| Amounts, every text of up to 9 characters from a 4-character alphabet | 349,524 | Second reader, written separately | 0 mismatches |
+| Amounts written from known numbers in different formats | 20,000 | The original numbers | 0 mismatches |
+| Mean and median of whole files | 200 | Exact fractions | 0 |
+| Similar IDs, every pair | 340 IDs | Second rule, written separately | 0 mismatches |
 
-For rare events in large samples SciPy itself is off by up to 7.5e-9, so exact fractions are the reference there.
+For rare events in large samples SciPy itself is off by up to 7.5e-9, so exact fractions are the reference there. The second reader and the second ID rule were written by the same developer. They can catch a slip in the code, but not a rule that was wrong from the start.
 
 ## Sample sizes and run times
 
@@ -54,29 +73,29 @@ A/B comparisons are tested up to 100,000,000 units in total. Larger totals are r
 | Exact test, 10,000 units, equal arms | 0.01 s |
 | Exact test, 1,000,000 units, slowest shape found | 0.02 s |
 | Exact test, 10,000,000 units, slowest shape found | 0.3 s |
-| Exact test, 100,000,000 units, slowest shape found | 3.4 s |
+| Exact test, 100,000,000 units, slowest shape found | 3.0 s |
 | z-test, 100,000,000 units, equal arms | Under 0.001 s |
 
 "Slowest shape" is a small arm with a similar number of successes overall. It was found by search, so a slower one could exist. Times depend on the computer. Campaign files are read into memory completely; large files were not tested.
 
 ## What is not covered
 
-- **macOS.** It was not tested. The cross-checks with SciPy and Statsmodels run on Python 3.12 and 3.14 only, because the locked versions need at least 3.12.
-- **Number formats (F-19).** An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234. The method notes define the supported format and tell Claude to ask.
-- **IDs that differ only in letter case (F-13)** count as different customers without a warning.
-- **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small and too easy to say, and does not establish a gain over Claude without the skill.
-- **Whether the new version of the skill starts by itself.** Arms B and C of the pilot were told to use it.
+- **macOS.** It was not tested.
+- **Python 3.10, 3.11 and 3.13 for the cross-checks with SciPy and Statsmodels.** They run on 3.12 and 3.14. An earlier version of this document said the same about rc.1, but the jobs named "3.12" had installed 3.14 (F-21). The 3.12 runs are real since rc.2.
+- **Wrong confirmations.** If the user names the wrong number format or calls duplicate customers different, the engine follows and records it.
+- **The interval for the percent change and the ratio (SE-16).** Accepted by the product owner as a limitation of v0.2.0.
+- **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small and too easy to say, and does not establish a gain over Claude without the skill. The [targeted evaluation](../evaluation/targeted-rc2/results.md) shows that Claude followed the new instructions in 10 development cases. Three of the 10 replies also contain wrong or misleading statements.
+- **Whether the skill starts by itself.** Every evaluated run that had the skill was told to use it.
 
 ## How to repeat the measurements
 
-See the [development guide](development.md). The mutation run took about 90 seconds with 14 parallel workers.
+See the [development guide](development.md). The mutation run takes a few minutes, depending on the number of parallel workers.
 
 ## To release
 
-1. Product owner decides on the findings in the [release risk assessment](release-risk-assessment.md).
-2. CI passes on the newest commit.
-3. Product owner reviews and merges the pull requests and tests the package in claude.ai.
-4. Version changes from `0.2.0-rc.1` to `0.2.0`, and the packages are rebuilt.
-5. Product owner approves the tag and the GitHub release.
+1. CI passes on the newest commit.
+2. Product owner reviews the [remaining risks](release-risk-assessment.md), merges the pull requests and tests the package in claude.ai.
+3. Version changes from `0.2.0-rc.2` to `0.2.0`, and the packages are rebuilt.
+4. Product owner approves the tag and the GitHub release.
 
 GitHub description, approved by the product owner and in use since 2026-12-14: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."
