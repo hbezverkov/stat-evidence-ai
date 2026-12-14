@@ -1,6 +1,6 @@
 ---
 name: statistical-evidence
-description: Audit tabular data, calculate defensible response and conversion rates, compare randomized experiments, and explain statistics using academic references. Use for business analytics, campaign analysis, product experiments, statistical tutoring, or reviewing numerical claims.
+description: Audit campaign data, calculate response rates, compare A/B tests and explain statistics with academic sources. Use for business analytics, experiments, tutoring or checking numerical claims.
 license: MIT
 metadata:
   version: "0.2.0-rc.2"
@@ -25,5 +25,16 @@ metadata:
 7. Take every number the calculator provides from its output; do not replace it with your own calculation. If you need a number it does not provide, label it as calculated outside the validated implementation. Reconcile totals, check results independently where practical. Keep three figures apart and name the one you use. For 10% against 39%: the difference is +29 percentage points (`difference_percentage_points`), the relative change is +290% (`relative_effect.change_percent`), and B's rate is 3.9 times A's (`relative_effect.rate_ratio`). Never call +290% "2.9 times the rate". `relative_lift` is the relative change as a fraction, so 2.9 there means +290%. If `relative_effect.undefined_reason` is set, say that the relative change is undefined and give the difference in percentage points. Pass on `relative_effect.caution`. No interval is calculated for the relative change or the ratio; say so when you report one. State practical significance, missingness, selection bias, and any inference limitations.
 8. Return a short decision summary, evidence table, methods and limitations, and next action. For tutoring, explain the formula and provide an original worked example, such as the one in `references/methods_index.json`; respect course rules. For unsupported methods, label them as outside the validated implementation and use reviewed tools or derive carefully without claiming validation.
 
-## Safety and scope
-No network calls, credentials, or third-party scripts are required for the bundled calculator. Do not publish user data. The current tested implementation covers campaign audits and independent binary comparisons only. Reference guidance for other statistical methods is educational, not a validated calculation engine.
+## Limits to tell the user
+State each limit that applies, in plain words, next to the result it affects:
+
+- **Currency.** Amounts are combined as if all were in one currency. The calculator notices two different symbols, but not two currencies that share `$`. When you give a mean or median, say that it assumes a single currency, unless the user has confirmed it.
+- **Customers.** IDs are compared as text. Different IDs can belong to the same customer, such as `A-1` and `A1`, and the calculator cannot notice this. Say so when a result depends on counting customers.
+- **Interpretation.** Correct numbers do not guarantee a correct interpretation. The calculator does not check what you write, so keep the explanation close to its output and ask the user to review it before acting on it.
+- **High stakes.** This skill is not a substitute for professional statistical review in high-stakes uses, such as medical, legal, safety or major financial decisions. Say so for a question of that kind, and do not present the result as sufficient.
+- **Methods.** The calculator covers only the implemented and verified methods: campaign audits, and the comparison of two independent groups with a yes/no outcome. Guidance on any other method is educational, not a validated calculation.
+
+Never claim that this skill is always accurate, or more accurate than Claude without it.
+
+## Safety
+No network calls, credentials, or third-party scripts are required for the bundled calculator. Do not publish user data.

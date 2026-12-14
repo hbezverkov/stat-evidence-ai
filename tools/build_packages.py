@@ -102,14 +102,14 @@ def verify_same_skill(in_repository, standalone):
 
 
 def verify_skill_header(skill):
-    """The published limits for a skill's name and description."""
+    """The limits of claude.ai for the name and description of an uploaded skill."""
     header = re.match(r'---\n(.+?)\n---\n', (skill / 'SKILL.md').read_text(encoding='utf-8'), re.DOTALL)
     require(header, 'SKILL.md has no header')
     fields = dict(re.findall(r'^([\w-]+): *(.*)$', header.group(1), re.MULTILINE))
     require(fields.keys() <= ALLOWED_HEADER_FIELDS, 'SKILL.md has an unknown header field')
     require(fields.get('name') == skill.name and re.fullmatch(r'[a-z0-9-]{1,64}', skill.name),
             'the skill name is invalid or differs from its folder')
-    require(re.fullmatch(r'[^<>]{1,1024}', fields.get('description', '')), 'the skill description is invalid')
+    require(re.fullmatch(r'[^<>]{1,200}', fields.get('description', '')), 'the skill description is invalid')
 
 
 def verify_examples(repository, calculator):

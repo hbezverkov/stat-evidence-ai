@@ -18,7 +18,7 @@ One ambiguous amount withholds the whole amounts summary, because a wrong readin
 
 - Thousands separators: `,` or `.`, a space, a non-breaking space or an apostrophe, with one kind per amount and groups of three digits. `1,23,456` is not read.
 - Negative amounts: `-60`, `−60`, `-$60`, `$-60`, `($60.00)`. A minus sign after the number, as in `60-`, is not read.
-- Currency: one symbol before or after the number, from `$ € £ ¥ ₹ ₩ ₽ ₺ ₫ ₪ ₱ ฿ ₴ ₦`. The symbol is recorded and never used to guess the number format. Two different symbols in the column withhold the summary. `$` can stand for several currencies; the engine cannot tell. Letters, as in `60 USD`, are not read.
+- Currency: one symbol before or after the number, from `$ € £ ¥ ₹ ₩ ₽ ₺ ₫ ₪ ₱ ฿ ₴ ₦`. The symbol is recorded and never used to guess the number format. Two different symbols in the column withhold the summary. `$` can stand for several currencies; the engine cannot tell. The mean and median are only meaningful if all amounts are in one currency. Letters, as in `60 USD`, are not read.
 - Cells with digits that cannot be read withhold the summary, because each holds an amount. Leaving out `1,200` but keeping `20` would lower the mean.
 - Cells without digits, such as `n/a` or `NaN`, are left out with a warning that gives their number.
 
@@ -30,7 +30,7 @@ IDs are compared as text after removing surrounding spaces. They are never conve
 - Missing IDs, identical copies, and copies that are identical only after removing surrounding spaces. All three block rates and the amounts summary.
 - Ambiguous IDs, which would be equal without one or more of these differences: `letter_case` (`c1`, `C1`), `leading_zeros` (`001`, `1`), `decimal_zeros` (`1001`, `1001.0`) or `hidden_characters` (invisible characters, or different codes for the same character). They also block both.
 
-`--distinct-ids letter_case,leading_zeros` records that the user confirmed such IDs as different customers. Differences that are not listed still block. If the IDs are the same customer, the user combines the rows in a copy of the file, because only the user knows which outcome and amount to keep. The report gives record numbers, not the IDs. Other differences, such as `A-1` and `A1`, spelling mistakes or letters from another alphabet, are not detected.
+`--distinct-ids letter_case,leading_zeros` records that the user confirmed such IDs as different customers. Differences that are not listed still block. If the IDs are the same customer, the user combines the rows in a copy of the file, because only the user knows which outcome and amount to keep. The report gives record numbers, not the IDs. Other differences, such as `A-1` and `A1`, spelling mistakes or letters from another alphabet, are not detected, so different IDs can still be the same customer.
 
 ### Outcomes
 Codes that look like yes/no (`Y`, `N`, `T`, `F`, `true`, `false`, `1`, `0`, `1.0`, `0.0`, in any case) also block rates, because leaving them out would bias the result: with 10 `yes`, 90 `Y` and 100 `no`, the rate would read 9% instead of 50%. The user confirms their meaning with `--outcome-map CODE=MEANING,...`, where the meaning is yes, no or unknown. The map is recorded in the report. Blank outcomes cannot be mapped; they stay unknown. Other unrecognised values, such as `pending`, do not block rates.
