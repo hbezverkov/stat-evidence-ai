@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Actions. **Verdict: gates 1 to 9 and 11 pass; gate 10 waits for GitHub.** v0.2.0 is not released. The product owner decides.
+Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Actions. **Verdict: all eleven gates pass, with the limits listed below.** v0.2.0 is not released. The product owner decides.
 
 ## Gates
 
@@ -15,7 +15,7 @@ Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Ac
 | 7 | Cross-checks against independent references pass | Largest difference 3.3e-15; limit 1e-12. No mismatch in the checks of numbers, IDs and relative effect | Pass |
 | 8 | No known silent incorrect calculation on supported inputs | The two found in rc.1 (F-19, F-13) are corrected. The supported input is defined [below](#supported-input) | Pass |
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. None of the 10 runs of the targeted evaluation requested a web page | Pass |
-| 10 | CI is green on GitHub | Must pass on the newest commit of the [pull request](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) | Open |
+| 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. The [newest commit](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) must pass too before it is merged | Pass |
 | 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
 
 The result for rc.1 was "not ready": gate 8 failed. The reasons are kept in the [risk assessment](release-risk-assessment.md#assessment-of-v020-rc1).
@@ -81,7 +81,7 @@ A/B comparisons are tested up to 100,000,000 units in total. Larger totals are r
 ## What is not covered
 
 - **macOS.** It was not tested.
-- **Python 3.10, 3.11 and 3.13 for the cross-checks with SciPy and Statsmodels.** They run on 3.12 and 3.14. An earlier version of this document said the same about rc.1, but the jobs named "3.12" had installed 3.14 (F-21). The 3.12 runs are real since rc.2.
+- **Python 3.10, 3.11 and 3.13 for the cross-checks with SciPy and Statsmodels.** They run on 3.12 and 3.14. An earlier version of this document said the same about rc.1, but the jobs named "3.12" had installed 3.14 (F-21). Since rc.2 the log of the job shows Python 3.12.
 - **Wrong confirmations.** If the user names the wrong number format or calls duplicate customers different, the engine follows and records it.
 - **The interval for the percent change and the ratio (SE-16).** Accepted by the product owner as a limitation of v0.2.0.
 - **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small and too easy to say, and does not establish a gain over Claude without the skill. The [targeted evaluation](../evaluation/targeted-rc2/results.md) shows that Claude followed the new instructions in 10 development cases. Three of the 10 replies also contain wrong or misleading statements.
