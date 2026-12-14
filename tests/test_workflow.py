@@ -20,6 +20,14 @@ class WorkflowFile(unittest.TestCase):
         for action in actions:
             self.assertRegex(action, r'^[\w-]+/[\w-]+@[0-9a-f]{40}$')
 
+    def test_job_named_after_a_python_version_installs_that_version(self):
+        """Until v0.2.0-rc.1 the cross-checks "on Python 3.12" installed 3.14."""
+        jobs = re.split(r'\n(?=  [\w-]+:\n)', WORKFLOW)
+        with_versions = [job for job in jobs if re.search(r'^        python: \[', job, re.MULTILINE)]
+        self.assertEqual(len(with_versions), 2)
+        for job in with_versions:
+            self.assertEqual(re.findall(r'python-version: (.+)', job), ['${{ matrix.python }}'])
+
     def test_token_is_read_only(self):
         self.assertEqual(WORKFLOW.count('permissions:\n  contents: read\n'), WORKFLOW.count('permissions:'))
         self.assertEqual(WORKFLOW.count('permissions:'), WORKFLOW.count('\njobs:\n'))
