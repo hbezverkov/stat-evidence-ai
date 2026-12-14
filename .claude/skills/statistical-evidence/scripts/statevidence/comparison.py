@@ -5,6 +5,10 @@ from .proportions import (
 
 MAX_TESTED_UNITS = 100_000_000
 SIGNIFICANCE_LEVEL = 0.05
+FEW_BASELINE_SUCCESSES = 10
+RELATIVE_MEANING = ("change_percent is the change as a share of arm A's rate. rate_ratio is B's rate divided by A's "
+                    'rate, so ratio 2 means +100%. Neither is the difference in percentage points. '
+                    'No interval is calculated for them.')
 CONSERVATIVE_NOTE = 'It is conservative, so a non-significant result can miss a real effect.'
 LIMITATIONS = ('Independence asserted, not verified.',
                'Arm intervals are not an interval for the difference.',
@@ -26,12 +30,25 @@ def compare(a, na, b, nb, independent_units=False):
                 difference_percentage_points=100*(rate_b-rate_a),
                 difference_ci_95_percentage_points=interval,
                 relative_lift=(rate_b-rate_a)/rate_a if rate_a else None,
+                relative_effect=describe_relative_effect(a, na, b, nb),
                 fisher_two_sided_p=test['two_sided_p'] if test['method'] == 'fisher_exact' else None,
                 significance_test=test, limitations=list_limitations(interval, test['two_sided_p']))
 
 
 def describe_arm(successes, total):
     return dict(success=successes, total=total, rate=successes/total, wilson_95=wilson(successes, total))
+
+
+def describe_relative_effect(a, na, b, nb):
+    """Percent change and ratio from whole-number products, so that equal rates give exactly 0% and 1."""
+    effect = dict(change_percent=None, rate_ratio=None, meaning=RELATIVE_MEANING, caution=None, undefined_reason=None)
+    if not a:
+        return effect | dict(undefined_reason='Arm A has no successes, so its rate is 0 and cannot be divided by. '
+                                              'Report the difference in percentage points.')
+    if a < FEW_BASELINE_SUCCESSES:
+        effect['caution'] = (f"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change "
+                             'these figures noticeably. Give the counts and the difference in percentage points first.')
+    return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na/(a*nb))
 
 
 def significance_test(a, na, b, nb):

@@ -23,6 +23,13 @@
     21.673435401778587
   ],
   "relative_lift": 0.4999999999999999,
+  "relative_effect": {
+    "change_percent": 50.0,
+    "rate_ratio": 1.5,
+    "meaning": "change_percent is the change as a share of arm A's rate. rate_ratio is B's rate divided by A's rate, so ratio 2 means +100%. Neither is the difference in percentage points. No interval is calculated for them.",
+    "caution": null,
+    "undefined_reason": null
+  },
   "fisher_two_sided_p": 0.14120674630517255,
   "significance_test": {
     "method": "fisher_exact",
