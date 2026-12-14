@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "file": "proportions.py",
+    "original": "if (type(successes) is not int or type(total) is not int",
+    "mutant": "if (type(successes) != int or type(total) is not int",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "proportions.py",
+    "original": "if (type(successes) is not int or type(total) is not int",
+    "mutant": "if (type(successes) is not int or type(total) != int",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "proportions.py",
+    "original": "or total <= 0 or not 0 <= successes <= total):",
+    "mutant": "or total == 0 or not 0 <= successes <= total):",
+    "reason": "A negative total is still rejected, because no count can satisfy 0 <= successes <= total."
+  },
+  {
+    "file": "proportions.py",
+    "original": "for x in range(drawn + 1):",
+    "mutant": "for x in range(drawn + 2):",
+    "reason": "The weight is 0 after x = drawn, so one more step adds nothing."
+  },
+  {
+    "file": "comparison.py",
+    "original": "fisher_two_sided_p=test['two_sided_p'] if test['method'] == 'fisher_exact' else None,",
+    "mutant": "fisher_two_sided_p=test['two_sided_p'] if test['method'] <= 'fisher_exact' else None,",
+    "reason": "The only other method name, pooled_two_proportion_z, sorts after fisher_exact."
+  },
+  {
+    "file": "comparison.py",
+    "original": "return interval_excludes_zero != (p_value < SIGNIFICANCE_LEVEL)",
+    "mutant": "return interval_excludes_zero is not (p_value < SIGNIFICANCE_LEVEL)",
+    "reason": "Both sides are always True or False, which are single objects."
+  },
+  {
+    "file": "campaign_audit.py",
+    "original": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']",
+    "mutant": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result <= 'invalid']",
+    "reason": "The other results, no, unknown and yes, all sort after invalid."
+  },
+  {
+    "file": "campaign_file.py",
+    "original": "if len(columns) != len(set(columns)) or not set(REQUIRED).issubset(columns):",
+    "mutant": "if len(columns) > len(set(columns)) or not set(REQUIRED).issubset(columns):",
+    "reason": "A list never has fewer items than the set of its items."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'audit':",
+    "mutant": "if options.command >= 'audit':",
+    "reason": "The only other command, ab, sorts before audit."
+  }
+]

@@ -4,6 +4,7 @@ import sys
 import unittest
 
 from support import DEMO_CSV, ENGINE_PATH, HEADER, ROOT, audit_rows, customer, engine, run_cli
+from statevidence.comparison import disagree_at_5_percent, significance_test
 
 BORDERLINE = 'borderline'
 
@@ -56,21 +57,21 @@ class BorderlineEvidence(unittest.TestCase):
         self.assertFalse(mentions_borderline(report))
 
     def test_disagreement_is_reported_in_both_directions(self):
-        self.assertTrue(engine.disagree_at_5_percent([0.1, 2.0], 0.20))
-        self.assertTrue(engine.disagree_at_5_percent([-0.1, 2.0], 0.01))
-        self.assertFalse(engine.disagree_at_5_percent([0.1, 2.0], 0.01))
-        self.assertFalse(engine.disagree_at_5_percent([-0.1, 2.0], 0.20))
+        self.assertTrue(disagree_at_5_percent([0.1, 2.0], 0.20))
+        self.assertTrue(disagree_at_5_percent([-0.1, 2.0], 0.01))
+        self.assertFalse(disagree_at_5_percent([0.1, 2.0], 0.01))
+        self.assertFalse(disagree_at_5_percent([-0.1, 2.0], 0.20))
 
     def test_values_exactly_on_the_limit_are_not_significant(self):
-        self.assertFalse(engine.disagree_at_5_percent([0.0, 2.0], 0.05))
-        self.assertFalse(engine.disagree_at_5_percent([-2.0, 0.0], 0.05))
+        self.assertFalse(disagree_at_5_percent([0.0, 2.0], 0.05))
+        self.assertFalse(disagree_at_5_percent([-2.0, 0.0], 0.05))
 
 
 class LargeSampleCondition(unittest.TestCase):
     def test_few_failures_in_unequal_arms(self):
         """40 failures among 6,000 + 18,000 units give exactly 10 expected in the smaller arm."""
-        at_limit = engine.significance_test(5990, 6000, 17970, 18000)
-        below_limit = engine.significance_test(5990, 6000, 17971, 18000)
+        at_limit = significance_test(5990, 6000, 17970, 18000)
+        below_limit = significance_test(5990, 6000, 17971, 18000)
         self.assertEqual(at_limit['method'], 'pooled_two_proportion_z')
         self.assertEqual(below_limit['method'], 'fisher_exact')
 

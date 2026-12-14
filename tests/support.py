@@ -22,7 +22,7 @@ def load_engine():
     return engine
 
 
-engine = load_engine()
+engine = load_engine()  # also makes the statevidence package importable
 
 
 def customer(customer_id, responded='yes', *, channel='email', days='10', amount='20'):

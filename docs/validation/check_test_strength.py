@@ -18,51 +18,52 @@ import tempfile
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-ENGINE_PATH = '.claude/skills/statistical-evidence/scripts/analyze.py'
+ENGINE_FOLDER = '.claude/skills/statistical-evidence/scripts'
 
 # (description, original fragment, faulty replacement)
 FAULTS = [
-    ('wilson: 90% interval instead of 95%', 'z = 1.959963984540054', 'z = 1.6448536269514722'),
-    ('wilson: variance correction dropped', 'p*(1-p)/n + z*z/(4*n*n)', 'p*(1-p)/n'),
-    ('wilson: lower endpoint forced to 0 for low rates',
-     'return [max(0.0, center-half)', 'return [0.0 if k*4<=n else max(0.0, center-half)'),
+    ('wilson: 90% interval instead of 95%', 'Z_95 = 1.959963984540054', 'Z_95 = 1.6448536269514722'),
+    ('wilson: variance correction dropped', 'rate*(1-rate)/total + Z_95*Z_95/(4*total*total)',
+     'rate*(1-rate)/total'),
+    ('wilson: lower endpoint forced to 0 for low rates', 'return [max(0.0, center-half_width)',
+     'return [0.0 if successes*4 <= total else max(0.0, center-half_width)'),
     ('fisher: ties excluded', 'if weight <= observed_weight:', 'if weight < observed_weight:'),
-    ('fisher: one-sided', 'for x in range(low, high + 1):', 'for x in range(low, observed + 1):'),
+    ('fisher: one-sided', 'for x in range(drawn + 1):', 'for x in range(observed + 1):'),
     ('fisher: table read by the wrong margin', '(nb, successes, b))', '(nb, successes, a))'),
     ('fisher: cap raised to 11,000', 'EXACT_TEST_MAX_UNITS = 10_000', 'EXACT_TEST_MAX_UNITS = 11_000'),
     ('compare: totals above the tested range accepted', 'if na + nb > MAX_TESTED_UNITS:', 'if False:'),
-    ('compare: p-value ignores arm A', 'test = significance_test(a,na,b,nb)',
-     'test = significance_test(b,nb,b,nb)'),
-    ('compare: relative lift divided by the wrong arm', '(pb-pa)/pa if pa else None',
-     '(pb-pa)/pb if pa else None'),
-    ('compare: difference has the wrong sign', '100*(pb-pa)', '100*(pa-pb)'),
-    ('compare: arm B shows the interval of arm A', 'wilson_95=wilson(b,nb)', 'wilson_95=wilson(a,na)'),
-    ('compare: independence limitation removed',
-     "limitations = ['Independence asserted, not verified.', 'Arm", "limitations = ['Arm"),
-    ('validate_counts: successes may exceed total', 'not 0 <= k <= n', 'not 0 <= k'),
-    ('validate_counts: non-integers accepted', 'type(k) is not int or type(n) is not int or ', ''),
-    ('audit: duplicate rows miscounted', 'sum(n - 1 for n in ids.values() if n > 1)',
-     'sum(n for n in ids.values() if n > 1)'),
-    ('audit: duplicate headers accepted', 'len(fields) != len(set(fields)) or ', ''),
-    ('audit: missing required headers accepted', ' or not set(REQUIRED).issubset(fields)', ''),
-    ('audit: short rows accepted', 'None in row or any(v is None for v in row.values())', 'None in row'),
-    ('audit: infinite amounts accepted', 'if not math.isfinite(v): raise ValueError()',
-     'if v != v: raise ValueError()'),
+    ('compare: p-value ignores arm A', 'test = significance_test(a, na, b, nb)',
+     'test = significance_test(b, nb, b, nb)'),
+    ('compare: relative lift divided by the wrong arm', '(rate_b-rate_a)/rate_a if rate_a else None',
+     '(rate_b-rate_a)/rate_b if rate_a else None'),
+    ('compare: difference has the wrong sign', '100*(rate_b-rate_a)', '100*(rate_a-rate_b)'),
+    ('compare: arm B shows arm A', 'b=describe_arm(b, nb)', 'b=describe_arm(a, na)'),
+    ('compare: independence limitation removed', "('Independence asserted, not verified.',", '('),
+    ('validate_counts: successes may exceed total', 'not 0 <= successes <= total', 'not 0 <= successes'),
+    ('validate_counts: non-integers accepted', 'type(successes) is not int or type(total) is not int',
+     'False'),
+    ('audit: duplicate rows miscounted', 'sum(count - 1 for count in copies.values())',
+     'sum(count for count in copies.values() if count > 1)'),
+    ('audit: duplicate headers accepted', 'len(columns) != len(set(columns)) or ', ''),
+    ('audit: missing required headers accepted', ' or not set(REQUIRED).issubset(columns)', ''),
+    ('audit: short rows accepted', 'None in record or None in record.values()', 'None in record'),
+    ('audit: infinite amounts accepted', 'if math.isfinite(amount) else None',
+     'if amount == amount else None'),
     ('audit: median reports the mean', 'statistics.median(amounts)', 'statistics.mean(amounts)'),
-    ('audit: bounds leave out invalid outcomes', '(y + u + i) / total', '(y + u) / total'),
-    ('audit: missing-amount warning dropped', "if missing['purchase_amount']: warnings",
-     'if False: warnings'),
-    ('audit: duplicate-ID warning dropped', 'if ids_unresolved: warnings', 'if False: warnings'),
-    ('audit: unknown-outcome warning dropped', "in ('unknown', 'invalid') for result in outcomes)",
-     'in () for result in outcomes)'),
-    ('audit: group rates shown despite duplicate IDs', 'if not blocked:', 'if True:'),
+    ('audit: bounds leave out invalid outcomes', '(yes + unknown + invalid) / total',
+     '(yes + unknown) / total'),
+    ('audit: missing-amount warning dropped', "(quality['missing']['purchase_amount'], 'Missing",
+     "(False, 'Missing"),
+    ('audit: duplicate-ID warning dropped', "(has_unresolved_ids(quality),\n", '(False,\n'),
+    ('audit: unknown-outcome warning dropped', "(overall['unknown'] or overall['invalid'],", '(False,'),
+    ('audit: group rates shown despite duplicate IDs', 'groups={} if reasons else', 'groups={} if False else'),
     ('audit: byte-order mark not stripped', "encoding='utf-8-sig'", "encoding='utf-8'"),
-    ('cli: arms swapped',
-     'compare(args.a_success,args.a_total,args.b_success,args.b_total,args.independent_units)',
-     'compare(args.b_success,args.b_total,args.a_success,args.a_total,args.independent_units)'),
+    ('audit: amounts summarised despite duplicate IDs', 'None if has_unresolved_ids(quality) else rows',
+     'rows'),
+    ('cli: arms swapped', 'compare(options.a_success, options.a_total, options.b_success, options.b_total,',
+     'compare(options.b_success, options.b_total, options.a_success, options.a_total,'),
     ('cli: errors exit with status 0', "parser.exit(2, f'Error", "parser.exit(0, f'Error"),
-    ('outcome codes: Y/N and 1/0 no longer withhold rates',
-     "if unmapped_codes: blocked_reasons", "if False: blocked_reasons"),
+    ('outcome codes: Y/N and 1/0 no longer withhold rates', "    if codes:\n", "    if False:\n"),
     ('outcome codes: upper-case codes missed', 'if value.lower() in YES_NO_CODES', 'if value in YES_NO_CODES'),
     ('outcome codes: map ignored', 'if outcome_map and value in outcome_map:', 'if False:'),
     ('outcome codes: the word unknown treated as blank', "return value if value in ('yes', 'no') else",
@@ -71,14 +72,12 @@ FAULTS = [
     ('outcome codes: blank can be mapped to no', 'if not code:', 'if False:'),
     ('outcome codes: yes can be mapped to no', "if code in ('yes', 'no'):", 'if False:'),
     ('outcome codes: long values not shortened', 'dict(value=shorten(value)', 'dict(value=value'),
-    ('audit: amounts summarised despite duplicate IDs', 'mean=None, median=None) if ids_unresolved',
-     'mean=None, median=None) if False'),
     ('newcombe: arm endpoints paired wrongly', 'math.hypot(rate_b - low_b, high_a - rate_a)',
      'math.hypot(high_b - rate_b, rate_a - low_a)'),
     ('newcombe: interval not in percentage points', '[100*endpoint for endpoint', '[endpoint for endpoint'),
     ('z-test: unequal arms ignored', '(1/na + 1/nb)', '(2/na)'),
-    ('z-test: one-sided p-value', 'two_sided_p=math.erfc(abs(z)/math.sqrt(2))',
-     'two_sided_p=math.erfc(abs(z)/math.sqrt(2))/2'),
+    ('z-test: one-sided p-value', 'return math.erfc(abs(z)/math.sqrt(2))',
+     'return math.erfc(abs(z)/math.sqrt(2))/2'),
     ('test choice: condition checks the larger arm', 'min(na, nb)*rarer_outcome', 'max(na, nb)*rarer_outcome'),
     ('test choice: failures not checked', 'rarer_outcome = min(a + b, na + nb - a - b)', 'rarer_outcome = a + b'),
     ('test choice: threshold lowered to 5', 'LARGE_SAMPLE_MIN_EXPECTED = 10', 'LARGE_SAMPLE_MIN_EXPECTED = 5'),
@@ -86,28 +85,36 @@ FAULTS = [
 ]
 
 
-def tests_pass_with(engine_source):
+def tests_pass_with(changed_file=None, changed_source=None):
     with tempfile.TemporaryDirectory() as workspace:
         copy = Path(workspace) / 'repository'
         shutil.copytree(REPOSITORY_ROOT, copy, ignore=shutil.ignore_patterns('.git', '__pycache__'))
-        (copy / ENGINE_PATH).write_text(engine_source, encoding='utf-8')
-        run = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'],
+        if changed_file:
+            (copy / changed_file).write_text(changed_source, encoding='utf-8')
+        run = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-f'],
                              cwd=copy, capture_output=True)
     return run.returncode == 0
 
 
-def introduce(fault, engine_source):
+def read_engine():
+    return {path.relative_to(REPOSITORY_ROOT): path.read_text(encoding='utf-8')
+            for path in (REPOSITORY_ROOT / ENGINE_FOLDER).rglob('*.py')}
+
+
+def introduce(fault, sources):
+    """Return (file, faulty source). The original fragment must occur exactly once in the engine."""
     description, original, replacement = fault
-    if engine_source.count(original) != 1:
+    matches = [path for path, source in sources.items() if original in source]
+    if len(matches) != 1 or sources[matches[0]].count(original) != 1:
         raise SystemExit(f'Engine source has changed; cannot apply: {description}')
-    return engine_source.replace(original, replacement)
+    return matches[0], sources[matches[0]].replace(original, replacement)
 
 
 def main():
-    engine_source = (REPOSITORY_ROOT / ENGINE_PATH).read_text(encoding='utf-8')
-    if not tests_pass_with(engine_source):
+    sources = read_engine()
+    if not tests_pass_with():
         raise SystemExit('The unmodified engine fails its tests; fix that first.')
-    unnoticed = [fault[0] for fault in FAULTS if tests_pass_with(introduce(fault, engine_source))]
+    unnoticed = [fault[0] for fault in FAULTS if tests_pass_with(*introduce(fault, sources))]
     print(f'{len(FAULTS) - len(unnoticed)} of {len(FAULTS)} faults noticed. Unnoticed:')
     for description in unnoticed:
         print(f'  - {description}')

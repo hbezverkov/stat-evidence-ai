@@ -14,7 +14,6 @@ Usage, from the repository root:
     python docs/validation/validate_engine.py
 Requires scipy and statsmodels. The engine itself has no dependencies.
 """
-import importlib.util
 import json
 import math
 import platform
@@ -23,6 +22,7 @@ import sys
 import time
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import scipy
 import statsmodels
@@ -30,7 +30,7 @@ from scipy import stats
 from statsmodels.stats.proportion import (
     confint_proportions_2indep, proportion_confint, proportions_ztest)
 
-ENGINE_PATH = '.claude/skills/statistical-evidence/scripts/analyze.py'
+ENGINE_PATH = '.claude/skills/statistical-evidence/scripts'
 RANDOM_SEED = 20261214
 EXHAUSTIVE_FISHER_ARM_MAX = 12
 RANDOM_FISHER_CASES = 300
@@ -44,10 +44,11 @@ TOLERANCE = 1e-12
 
 
 def load_engine(repository_root):
-    spec = importlib.util.spec_from_file_location('engine', repository_root / ENGINE_PATH)
-    engine = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(engine)
-    return engine
+    sys.path.insert(0, str(repository_root / ENGINE_PATH))
+    from statevidence import comparison, proportions
+    return SimpleNamespace(
+        wilson=proportions.wilson, newcombe=proportions.newcombe, fisher=proportions.fisher,
+        significance_test=comparison.significance_test, compare=comparison.compare)
 
 
 def exact_fisher_from_definition(a, na, b, nb):
