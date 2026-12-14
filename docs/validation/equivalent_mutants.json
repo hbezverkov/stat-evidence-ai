@@ -58,5 +58,47 @@
     "original": "subject = '1 group has' if small == 1 else f'{small} groups have'",
     "mutant": "subject = '1 group has' if small <= 1 else f'{small} groups have'",
     "reason": "The line only runs when small is at least 1."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "return [ids for ids in groups.values() if len(ids) > 1]",
+    "mutant": "return [ids for ids in groups.values() if len(ids) != 1]",
+    "reason": "A group always holds at least one ID."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) > 1]",
+    "mutant": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) != 1]",
+    "reason": "The set is built from at least two IDs, so it is never empty."
+  },
+  {
+    "file": "amounts.py",
+    "original": "return (None, 'ambiguous_number_format') if len(values) > 1 else (values.pop(), None)",
+    "mutant": "return (None, 'ambiguous_number_format') if len(values) != 1 else (values.pop(), None)",
+    "reason": "The function is only called with at least one reading."
+  },
+  {
+    "file": "amounts.py",
+    "original": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark == ',' else ',')",
+    "mutant": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark <= ',' else ',')",
+    "reason": "The only other decimal mark, the point, sorts after the comma."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "if len(set(map(SIMPLIFICATIONS[difference], ids))) == 1]",
+    "mutant": "if len(set(map(SIMPLIFICATIONS[difference], ids))) <= 1]",
+    "reason": "The set is built from at least two IDs, so it is never empty."
+  },
+  {
+    "file": "amounts.py",
+    "original": "**(amount.readings if amount.problem == 'ambiguous_number_format' else {}))",
+    "mutant": "**(amount.readings if amount.problem <= 'ambiguous_number_format' else {}))",
+    "reason": "Every other problem listed here sorts after ambiguous_number_format."
+  },
+  {
+    "file": "comparison.py",
+    "original": "effect['caution'] = (f\"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change \"",
+    "mutant": "effect['caution'] = (f\"Only {a} success{'' if a <= 1 else 'es'} in arm A: one more or one fewer would change \"",
+    "reason": "The line only runs when arm A has at least 1 success."
   }
 ]

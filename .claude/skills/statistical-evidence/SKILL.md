@@ -3,7 +3,7 @@ name: statistical-evidence
 description: Audit tabular data, calculate defensible response and conversion rates, compare randomized experiments, and explain statistics using academic references. Use for business analytics, campaign analysis, product experiments, statistical tutoring, or reviewing numerical claims.
 license: MIT
 metadata:
-  version: "0.2.0-rc.1"
+  version: "0.2.0-rc.2"
 ---
 # Statistical Evidence
 

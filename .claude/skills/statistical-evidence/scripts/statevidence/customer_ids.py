@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 
 POLICY = ('Compared as text after removing surrounding spaces. Values are never converted to numbers and '
           'never merged. Differences in differ_in make two IDs ambiguous unless listed in confirmed_distinct.')
+INVISIBLE_CATEGORIES = ('Cc', 'Cf')  # control and format characters
 LISTED_EXAMPLES = 10
 LISTED_RECORDS = 10
 
@@ -16,7 +17,8 @@ LISTED_RECORDS = 10
 def remove_hidden_characters(customer_id):
     """Use one form for characters that look the same, and drop invisible ones."""
     normalized = unicodedata.normalize('NFKC', customer_id)
-    return ''.join(character for character in normalized if unicodedata.category(character) != 'Cf').strip()
+    return ''.join(character for character in normalized
+                   if unicodedata.category(character) not in INVISIBLE_CATEGORIES).strip()
 
 
 def remove_decimal_zeros(customer_id):

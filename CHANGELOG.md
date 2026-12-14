@@ -2,9 +2,38 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Every field of a v0.1.0 report keeps its name, meaning and value for the published examples.
 
+## [0.2.0-rc.2] - not released
+
+Second release candidate, for review. It corrects four findings in rc.1 that could give a wrong or misread number. It has not been released.
+
+### Fixed
+- **Number formats (F-19).** `1.234` and `1,234` are no longer read in one way without asking. The amounts summary is withheld until `--number-format` gives the decimal mark.
+- **Currency symbols and thousands separators (K-12, F-14).** `$60`, `$1,200.00`, `€1.234,56` and `($60.00)` are read. A cell with digits that cannot be read withholds the amounts summary. rc.1 left such amounts out, which lowered the mean.
+- **Similar customer IDs (F-13).** IDs that differ only in letter case, leading zeros, a trailing `.0` or look-alike characters withhold the rates and the amounts summary. Nothing is merged.
+- **Relative effect (F-20).** The report gives the percent change and the ratio of the rates as separate figures with their meaning, and says why they are undefined without successes in arm A.
+- The CI jobs for the cross-checks on Python 3.12 installed Python 3.14. They now use the version in their name.
+
+### Added
+- `--number-format decimal_point`, `decimal_comma` or `mixed`, and `--distinct-ids`. Both record what the user confirmed.
+- `amount_parsing`: how many amounts were read, missing, ambiguous, invalid or excluded, why, and whether this can affect the statistics.
+- `customer_ids`: the comparison rule, identical copies, copies that differ only in surrounding spaces, and groups of similar IDs with their record numbers.
+- `relative_effect`: `change_percent`, `rate_ratio`, their meaning, and a caution below 10 successes in arm A.
+- Independent checks of number reading, ID comparison and the relative effect.
+- A [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases for the new behaviour.
+
+### Changed
+- An amount with exactly three digits after a single point or comma, such as `12.500`, needs `--number-format`. rc.1 read `12.500` as 12.5.
+- Amounts in Python notation, such as `1_000`, are no longer read.
+- All fields of rc.1 reports keep their name and meaning. `relative_lift` stays a fraction.
+
+### Known limits
+- No interval is calculated for the percent change or the ratio (SE-16).
+- Codes such as `60 USD` are not read, and `$` can stand for several currencies.
+- Differences such as `A-1` and `A1`, spelling mistakes or letters from another alphabet are not detected in IDs.
+
 ## [0.2.0-rc.1] - not released
 
-Release candidate for review. It has not been released.
+Replaced by rc.2. It was never released. Its known limits F-19, F-13 and F-20 below are corrected in rc.2.
 
 ### Fixed
 - Outcome codes such as `Y`/`N` or `1`/`0` no longer distort the response rate. Rates are withheld until `--outcome-map` gives their meaning (SE-01).

@@ -23,11 +23,11 @@ class OneReading(unittest.TestCase):
         '1.234.567': 1234567, '1234.567': 1234.567, '1234,567': 1234.567, '0.123': 0.123,
         '0,123': 0.123, '1.2345': 1.2345, '1,234.567': 1234.567, '1.234,567': 1234.567,
         '.5': 0.5, ',5': 0.5, '5.': 5, '007': 7, '0': 0,
-        '1 234,56': 1234.56, '1 234': 1234, '1 234 567': 1234567, '1 234.5': 1234.5,
+        '1 234,56': 1234.56, '1 234': 1234, '1\u00a0234\u00a0567': 1234567, '1\u202f234.5': 1234.5,
         "1'234.50": 1234.5, '1’234': 1234,
         '1e3': 1000, '1.234E+3': 1234, '1,5e2': 150, '2e-1': 0.2,
         '$60': 60, '€1.234,56': 1234.56, '$1,234.56': 1234.56, '60 €': 60, '£ 5.50': 5.5, '¥1234': 1234,
-        '-60.00': -60, '−60': -60, '+60': 60, '- 60': -60, '($60.00)': -60, '$(60.00)': -60, '(60)': -60,
+        '-60.00': -60, '\u221260': -60, '+60': 60, '- 60': -60, '($60.00)': -60, '$(60.00)': -60, '(60)': -60,
         '(1.234,56 €)': -1234.56, '-$60': -60, '$-60': -60, '  $60\t': 60}
 
     def test_each_is_read_without_a_declared_format(self):
@@ -181,6 +181,10 @@ class RecordCounts(unittest.TestCase):
         self.assertEqual(parsing['exclusion_reasons'], dict(
             missing=1, ambiguous_number_format=1, not_a_number=1, unreadable_number=1))
 
+    def test_ambiguous_and_invalid_records_are_counted_separately(self):
+        parsing = audit_amounts('1.234', '12..5')['amount_parsing']
+        self.assertEqual((parsing['ambiguous_records'], parsing['invalid_records']), (1, 1))
+
     def test_complete_column_has_no_exclusions(self):
         parsing = audit_amounts('20', '30')['amount_parsing']
         self.assertEqual(parsing['exclusion_reasons'], {})
@@ -192,6 +196,8 @@ class RecordCounts(unittest.TestCase):
         self.assertEqual(examples, [
             dict(record=3, reason='ambiguous_number_format', decimal_point=1.234, decimal_comma=1234.0),
             dict(record=4, reason='unreadable_number')])
+        conflict = audit_amounts('20,5', number_format='decimal_point')['amount_parsing']['examples']
+        self.assertEqual(conflict, [dict(record=2, reason='other_number_format')])
 
     def test_missing_amounts_are_not_listed_and_ten_examples_are_enough(self):
         parsing = audit_amounts('', *['1.234']*12)['amount_parsing']
@@ -213,6 +219,13 @@ class NumberFormatOption(unittest.TestCase):
         for number_format, mean in (('decimal_point', 1.234), ('decimal_comma', 1234)):
             report = run_cli_json('audit', self.path, '--number-format', number_format)
             self.assertEqual(report['observed_amounts']['mean'], mean)
+
+    def test_overflow_ends_with_an_error_and_not_with_invalid_json(self):
+        rows = [HEADER, customer('C1', amount='1e308'), customer('C2', amount='1e308')]
+        self.path.write_text('\n'.join(rows) + '\n', encoding='utf-8')
+        status, output, message = run_cli('audit', self.path)
+        self.assertEqual((status, output), (2, ''))
+        self.assertIn('Error', message)
 
     def test_unknown_format_is_refused(self):
         status, _, message = run_cli('audit', self.path, '--number-format', 'european')

@@ -37,17 +37,18 @@ class AmbiguousIds(unittest.TestCase):
         self.assert_ambiguous(['decimal_zeros'], '1001', '1001.0')
 
     def test_characters_that_look_the_same(self):
-        self.assert_ambiguous(['hidden_characters'], 'C1', 'C1​')
-        self.assert_ambiguous(['hidden_characters'], 'C1', 'Ｃ1')
-        self.assert_ambiguous(['hidden_characters'], 'Zoë', 'Zoë')
+        self.assert_ambiguous(['hidden_characters'], 'C1', 'C1\u200b')
+        self.assert_ambiguous(['hidden_characters'], 'C1', 'C1\x01')
+        self.assert_ambiguous(['hidden_characters'], 'C1', '\uff231')
+        self.assert_ambiguous(['hidden_characters'], 'Zoe\u0308', 'Zoë')
 
     def test_several_differences_at_once(self):
         self.assert_ambiguous(['letter_case', 'leading_zeros'], 'c001', 'C1')
 
     def test_either_of_two_differences_explains_the_collision(self):
         """The Kelvin sign equals K by Unicode normalisation and also by letter case."""
-        self.assert_ambiguous(['hidden_characters', 'letter_case'], 'K1', 'K1')
-        self.assert_ambiguous(['letter_case'], 'K1', 'K1', 'k1')
+        self.assert_ambiguous(['hidden_characters', 'letter_case'], '\u212a1', 'K1')
+        self.assert_ambiguous(['letter_case'], '\u212a1', 'K1', 'k1')
 
     def test_different_customers_are_left_alone(self):
         for pair in (('C1', 'C2'), ('C10', 'C1'), ('C100', 'C1'), ('100', '1'), ('100', '10'), ('1001', '1001.5'),
@@ -68,10 +69,12 @@ class RepeatedIds(unittest.TestCase):
 
     def test_exact_duplicates(self):
         self.assertEqual(self.count('C001', 'C001'), (1, 1, 0))
+        self.assertEqual(self.count('C001', 'C001', 'C001'), (2, 2, 0))
 
     def test_surrounding_spaces(self):
         self.assertEqual(self.count('C001', 'C001 '), (1, 0, 1))
         self.assertEqual(self.count('C001', '\tC001', 'C001', 'C001 '), (3, 1, 2))
+        self.assertEqual(self.count('C001', 'C001', 'C001 '), (2, 1, 1))
 
     def test_missing_ids_are_not_copies_of_each_other(self):
         report = audit_ids('', ' ', 'C1')

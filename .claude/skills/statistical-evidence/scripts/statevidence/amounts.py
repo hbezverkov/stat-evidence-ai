@@ -13,9 +13,9 @@ from typing import NamedTuple
 DECIMAL_MARKS = {'decimal_point': '.', 'decimal_comma': ','}
 NUMBER_FORMATS = (*DECIMAL_MARKS, 'mixed')
 CURRENCY_SYMBOLS = '$€£¥₹₩₽₺₫₪₱฿₴₦'
-NEUTRAL_THOUSANDS_MARKS = "   '’"
-SIGNS = {'': 1, '+': 1, '-': -1, '−': -1, '()': -1}
-AROUND_NUMBER = re.compile(rf'([-+−({CURRENCY_SYMBOLS}\s]*)(.*?)([){CURRENCY_SYMBOLS}\s]*)', re.DOTALL)
+NEUTRAL_THOUSANDS_MARKS = " \u00a0\u202f'’"
+SIGNS = {'': 1, '+': 1, '-': -1, '\u2212': -1, '()': -1}
+AROUND_NUMBER = re.compile(rf'([-+\u2212({CURRENCY_SYMBOLS}\s]*)(.*?)([){CURRENCY_SYMBOLS}\s]*)', re.DOTALL)
 LISTED_EXAMPLES = 10
 # Leaving these out would bias the result, because each holds an amount that could not be read.
 WITHHOLDING_PROBLEMS = ('ambiguous_number_format', 'other_number_format', 'unreadable_number')

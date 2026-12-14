@@ -23,7 +23,7 @@ class VersionIdentifiers(unittest.TestCase):
 
     def test_newest_changelog_entry_is_this_version(self):
         changelog = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
-        self.assertEqual(re.findall(r'^## \[([^\]]+)\]', changelog, re.MULTILINE), [__version__, '0.1.0'])
+        self.assertEqual(re.findall(r'^## \[([^\]]+)\]', changelog, re.MULTILINE), [__version__, '0.2.0-rc.1', '0.1.0'])
 
     def test_command_line_prints_the_version(self):
         status, output, _ = run_cli('--version')
