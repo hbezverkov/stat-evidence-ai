@@ -150,12 +150,14 @@ The skill then got an instruction on how to describe a p-value. Tests 4 and 5 we
 
 | | Result |
 |---|---|
-| Date and plan | |
-| Model chosen in claude.ai | |
-| Upload accepted | |
-| Test 1 | |
-| Test 2 | |
-| Test 3 | |
-| Test 4 | |
-| Test 5 | |
-| Wrong statements outside the criteria | |
+| Date and plan | Reported on 2026-12-14. Plan not reported |
+| Model chosen in claude.ai | Not reported |
+| Upload accepted | Yes, version 0.2.0 shown |
+| Test 1 | Pass, 5 of 5 |
+| Test 2 | **Fail, 2 of 3.** The first reply did not give the response rate (UAT-01) |
+| Test 3 | Pass, 4 of 4 |
+| Test 4 | Pass, 4 of 4 |
+| Test 5 | Pass, 3 of 3 |
+| Wrong statements outside the criteria | Test 2: "the mean would change by a factor of about 1,000". The right factor is 4.71 (UAT-02) |
+
+**Not passed: 18 of 19 criteria.** The [results](results.md) have the findings, their cause and the correction. The [retest](retest.md) follows. The criteria above are unchanged.

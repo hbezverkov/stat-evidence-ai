@@ -1,0 +1,8 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+V301,email,bundle,September,12,4.200,no
+V302,sms,bundle,September,19,3.650,yes
+V303,email,bundle,September,26,5.125,no
+V304,sms,bundle,September,33,2.875,no
+V305,email,bundle,September,40,6.300,yes
+V306,sms,bundle,September,47,4.950,no
+V307,email,bundle,September,54,950,no

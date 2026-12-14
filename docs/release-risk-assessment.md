@@ -6,7 +6,7 @@ Assessed 2026-12-14 for v0.2.0-rc.2. The calculator of v0.2.0 is the same.
 
 ## Recommendation
 
-**Release v0.2.0 if CI passes on the newest commit and the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai passes.** The two findings that blocked rc.1 are corrected, and so are K-12 and F-20. No known defect gives a wrong number on [supported input](release-criteria.md#supported-input) without a warning.
+**Release v0.2.0 if CI passes on the newest commit and the [retest](../evaluation/acceptance-v0.2.0/retest.md) in claude.ai passes.** The first [installation test](../evaluation/acceptance-v0.2.0/results.md) did not pass: Claude left out an available result once and made one wrong statement about a mean. The two findings that blocked rc.1 are corrected, and so are K-12 and F-20. No known defect gives a wrong number on [supported input](release-criteria.md#supported-input) without a warning.
 
 Two limits remain that the engine cannot detect. They are rated first in the table, because their result would look normal.
 
@@ -27,7 +27,8 @@ Severity is the harm if it happens. Likelihood is a judgement, because there are
 |---|---|---|---|---|---|
 | **IDs that differ in another way**, such as `A-1` and `A1`, a spelling mistake or a letter from another alphabet | High | Low | **None** in the result. The report states which differences it compares | Medium | Accept as documented. A wider rule would flag many IDs that are different customers |
 | **Two currencies with the same symbol**, such as US and Canadian dollars written `$` | Medium | Low | **None** in the result | Medium | Accept as documented. The file contains nothing that shows it |
-| **K-15** Claude writes a wrong statement next to correct results | Medium | Medium: 4 statements in 60 pilot replies, 4 in 10 targeted replies | Weak | Medium | Accept as a known limit of language models, and measure it in the benchmark |
+| **K-15** Claude writes a wrong statement next to correct results | Medium | Medium: 4 statements in 60 pilot replies, 4 in 10 targeted replies, 1 in the 5 installation tests | Weak | Medium | Accept as a known limit of language models, and measure it in the benchmark |
+| **K-18** Claude asks a question and leaves out a result that is available | Low | Medium: once in the 5 installation tests | Good: the user sees that the answer is missing | Low | Corrected in the skill text. Accept if the retest passes |
 | **K-16** The user confirms the wrong format or meaning | High | Low | Medium: the report records the confirmation | Medium | Accept |
 | **K-17** Strict rules hold back a result that was right | Low | Medium | Good: reason and solution are given | Low | Accept, and ask the first users |
 | **SE-16** No interval for the percent change and the ratio | Low | Certain when one is reported | Good: the skill tells Claude to say so | Low | Accept |

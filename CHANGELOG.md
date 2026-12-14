@@ -11,10 +11,12 @@ The calculator is the one of v0.2.0-rc.2. v0.2.0 contains everything listed unde
 ### Changed
 - The skill tells Claude which limits to state: one currency, different IDs for the same customer, wrong interpretations, high-stakes uses, and the implemented methods.
 - The skill tells Claude how to describe a p-value. Before, Claude wrote that a result was "very unlikely to be chance", which a p-value does not show.
+- The skill tells Claude to give all available results before it asks a question. In the installation test in claude.ai, the first reply was only a question (UAT-01).
+- The skill tells Claude to calculate how a summary changes before saying so. In the same test, Claude wrote that a mean would change by a factor of 1,000; the right factor was 4.71 (UAT-02).
 - The description of the skill has 190 characters instead of 274, because the help page of claude.ai allows 200.
 
 ### Added
-- An [installation guide](docs/installation.md) and five [acceptance tests](evaluation/acceptance-v0.2.0/README.md) for claude.ai.
+- An [installation guide](docs/installation.md) and five [acceptance tests](evaluation/acceptance-v0.2.0/README.md) for claude.ai, with the [results](evaluation/acceptance-v0.2.0/results.md) and a [retest](evaluation/acceptance-v0.2.0/retest.md).
 - One CI check, `Release Quality Gate`, that fails unless every mandatory job succeeded.
 - [Release notes](docs/releases/v0.2.0.md) and a [backlog for v0.3.0](docs/backlog-v0.3.0.md).
 

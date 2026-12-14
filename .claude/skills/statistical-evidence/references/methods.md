@@ -14,7 +14,7 @@ The engine never guesses how a file writes numbers. It reads each amount twice, 
 | `1.234` | 1.234 | 1234 | Ambiguous |
 | `1,234` | 1234 | 1.234 | Ambiguous |
 
-One ambiguous amount withholds the whole amounts summary, because a wrong reading is off by a factor of 1,000. The user settles it with `--number-format decimal_point` or `--number-format decimal_comma`; the report records the choice. An amount that does not fit the declared format withholds the summary too. If some amounts fit only a decimal point and others only a decimal comma, the summary waits until the user confirms `--number-format mixed`; a cell such as `1.234` stays ambiguous even then.
+One ambiguous amount withholds the whole amounts summary, because that amount would be wrong by a factor of 1,000. How far the mean or median moves depends on the other amounts, so it must be calculated. The user settles it with `--number-format decimal_point` or `--number-format decimal_comma`; the report records the choice. An amount that does not fit the declared format withholds the summary too. If some amounts fit only a decimal point and others only a decimal comma, the summary waits until the user confirms `--number-format mixed`; a cell such as `1.234` stays ambiguous even then.
 
 - Thousands separators: `,` or `.`, a space, a non-breaking space or an apostrophe, with one kind per amount and groups of three digits. `1,23,456` is not read.
 - Negative amounts: `-60`, `−60`, `-$60`, `$-60`, `($60.00)`. A minus sign after the number, as in `60-`, is not read.

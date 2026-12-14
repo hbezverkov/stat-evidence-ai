@@ -33,10 +33,15 @@
 | D-29 | 2026-12-14 | Shorten the description of the skill from 274 to 190 characters | The help page of claude.ai allows 200. v0.1.0 was installed with 274, so the limit may not be enforced | Keep it | Engineering |
 | D-30 | 2026-12-14 | After v0.2.0, work on new statistical methods for graduate business analytics. No paid benchmark | The focus moves from reliability to product capability | More reliability work | Product owner |
 | D-31 | 2026-12-14 | Add one instruction to the skill on how to describe a p-value | Claude called results "very unlikely to be chance" in the targeted evaluation and in both rehearsals with a p-value. After the change, two of two repeats were right | Leave it for v0.3.0 | Engineering |
+| D-32 | 2026-12-14 | Record the installation test as not passed (18 of 19) and correct UAT-01 and UAT-02 before the merge. The original criteria stay unchanged | The pass rule requires all criteria | Accept both findings as known limits | Product owner |
+| D-33 | 2026-12-14 | Correct the skill text only, not the calculator | The calculator returned the rate and withheld only the amounts, as it should | Let the calculator report both means | Product owner (no engine change without a defect); engineering (cause) |
+| D-34 | 2026-12-14 | Keep version 0.2.0 for the corrected package, and keep the tested package. The retest tells them apart by a sentence of the skill | v0.2.0 is not released, so this is a test build. A new version number would change the calculator | Version 0.2.1 or a third release candidate | Engineering |
+| D-35 | 2026-12-14 | Repeat test 2 once, and run test 3 once as smoke test | Test 2 failed. Test 3 shows the likely side effect: a rate given although it should be held back | Repeat all five tests | Engineering, scope set by the product owner |
+| D-36 | 2026-12-14 | Limit the developer's own check to two batches of three runs, planned in writing, each run once and reported | Repeating a test until it passes would prove nothing | No check before the retest, or more rounds | Engineering, following the product owner's instruction |
 
 ## Open decisions
 
-1. Whether the installation test in claude.ai passes, so that pull request 2 can be merged.
+1. Whether the [retest](../evaluation/acceptance-v0.2.0/retest.md) in claude.ai passes, so that pull request 2 can be merged.
 2. Whether to publish v0.2.0, with its tag and GitHub release.
 3. The scope of v0.3.0 and whether the calculator may use other packages; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
 4. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.

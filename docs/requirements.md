@@ -1,6 +1,6 @@
 # Requirements: v0.2.0
 
-What the release must do, and how each requirement is checked. The [traceability matrix](traceability-matrix.md) links each one to its defect, code, tests and results. SE-numbers refer to the [backlog](backlog-v0.2.0.md), F-numbers to the [v0.1.0 validation report](validation/v0.1.0-validation.md).
+What the release must do, and how each requirement is checked. The [traceability matrix](traceability-matrix.md) links each one to its defect, code, tests and results. SE-numbers refer to the [backlog](backlog-v0.2.0.md), F-numbers to the [v0.1.0 validation report](validation/v0.1.0-validation.md), UAT-numbers to the [installation test](../evaluation/acceptance-v0.2.0/results.md).
 
 ## Users and goal
 
@@ -23,6 +23,8 @@ Goal of the release: the engine, not the model, produces every number in a campa
 | R-17 | Every record of the amounts column is accounted for | The report gives total, parsed, missing, ambiguous, invalid and excluded records, the reasons, and whether exclusions can affect the statistics | SE-14 (F-19, K-12) |
 | R-18 | Customer IDs are identifiers, not numbers, and are never merged by the engine | IDs that differ only in letter case, leading zeros, a trailing `.0` or look-alike characters withhold customer-level results until the user confirms them. The report states the rule that was applied | SE-14 (F-13) |
 | R-19 | The three figures for an effect cannot be mixed up | For 10% against 39% the report gives +29 points, +290% and a ratio of 3.9 as separate figures. Undefined figures are named with the reason | SE-14 (F-20) |
+| R-22 | A question to the user never replaces results that are available | The first reply gives every result that is not withheld, and then asks. Checked in claude.ai with [test 2 of the retest](../evaluation/acceptance-v0.2.0/retest.md). `tests/test_skill_instructions.py` checks the instruction | UAT-01 |
+| R-23 | Statements about how a summary changes are calculated | No reply derives the change of a mean, rate or other summary from the change of single values. Checked in the same retest; the instruction is checked by the same tests | UAT-02 |
 
 ## Quality requirements
 

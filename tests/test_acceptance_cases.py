@@ -1,5 +1,6 @@
 """The expected figures of the installation test are the ones the calculator gives."""
 import json
+import re
 import unittest
 
 from support import ROOT, run_cli
@@ -76,6 +77,47 @@ class ExpectedFigures(unittest.TestCase):
         self.assertEqual([round(bound, 1) for bound in result['difference_ci_95_percentage_points']], [6.4, 14.7])
         self.assertEqual(round(result['fisher_two_sided_p'], 7), 1.1e-06)
         self.assert_documented('+10.5 percentage points', '+6.4 to +14.7', '+210%', '3.1 times', 'p = 0.0000011')
+
+
+class RetestAndResults(unittest.TestCase):
+    """The figures in results.md and retest.md, and the criteria of the repeated tests."""
+
+    def setUp(self):
+        self.retest = (FOLDER / 'retest.md').read_text(encoding='utf-8')
+        self.results = (FOLDER / 'results.md').read_text(encoding='utf-8')
+
+    def both_readings(self, name):
+        point, comma = (audit(name, '--number-format', mark)['observed_amounts'] for mark in ('decimal_point', 'decimal_comma'))
+        return point, comma
+
+    def test_original_criteria_are_repeated_unchanged(self):
+        for number in (2, 3):
+            section = DOCUMENT.split(f'## Test {number}: ')[1].split('\n## ')[0]
+            criteria = re.findall(r'^- \[ \] (.+)$', section, re.MULTILINE)
+            self.assertGreaterEqual(len(criteria), 3)
+            for criterion in criteria:
+                with self.subTest(test=number, criterion=criterion):
+                    self.assertIn(f'- [ ] {criterion}', self.retest)
+
+    def test_change_of_the_summary_in_test_2(self):
+        point, comma = self.both_readings('2-amounts.csv')
+        self.assertEqual(round(comma['mean'] / point['mean'], 2), 4.71)
+        self.assertEqual((point['median'], round(comma['median'] / point['median'])), (2.775, 428))
+        self.assertIn('a factor of about 4.71', self.retest)
+        self.assertIn('2.775, a factor of about 428', self.retest)
+
+    def test_files_of_the_developer_check(self):
+        for name, text in (('d', '741.44 and 325.19, a factor of 2.28'), ('e', '4,007.14 and 139.59, a factor of 28.7')):
+            means = sorted((reading['mean'] for reading in self.both_readings(f'developer-check/{name}.csv')), reverse=True)
+            self.assertIsNone(audit(f'developer-check/{name}.csv')['observed_amounts']['mean'])
+            digits = len(text.rsplit('.', 1)[1])
+            self.assertEqual(f'{means[0]:,.2f} and {means[1]:,.2f}, a factor of {means[0] / means[1]:.{digits}f}', text)
+            self.assertIn(text, self.results)
+
+    def test_unknown_outcomes_in_the_developer_check(self):
+        overall = audit('developer-check/f.csv')['overall']
+        self.assertEqual((overall['yes'], overall['known_denominator'], overall['all_row_rate_bounds'][1]), (5, 9, 8 / 12))
+        self.assertIn('5/9 = 55.6%, then 8/12 = 66.7%: +11.1 percentage points', self.results)
 
 
 if __name__ == '__main__':

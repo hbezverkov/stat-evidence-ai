@@ -69,7 +69,8 @@ The calculator and Claude's answers are checked separately.
 
 - **Calculator:** unit tests, comparison with SciPy and Statsmodels, branch coverage and mutation testing. See the [release criteria](docs/release-criteria.md) for the current results.
 - **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. The pilot demonstrated improved agreement with the tested statistical calculator and more appropriate methodological citations. However, the limited and relatively easy evaluation cases did not establish an overall accuracy advantage over unassisted Claude. Cases with every figure correct: 16, 16 and 17 of 17. A [harder, independent benchmark](docs/benchmark-proposal.md) is proposed, not run.
-- **New behaviour in v0.2.0:** a [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases. Claude withheld, asked or used the confirmed format as instructed in all 10. Three of the replies also contain wrong or misleading statements. This is not evidence of general accuracy. It ran with rc.2; since then the skill text has gained the limits below and an instruction on p-values.
+- **New behaviour in v0.2.0:** a [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases. Claude withheld, asked or used the confirmed format as instructed in all 10. Three of the replies also contain wrong or misleading statements. This is not evidence of general accuracy. It ran with rc.2; since then the skill text has gained the limits below and instructions on p-values, on questions to the user and on changes of a summary.
+- **Installation in claude.ai:** the first [installation test](evaluation/acceptance-v0.2.0/results.md) met 18 of 19 criteria and did not pass. All final figures were right, but Claude once left out an available result and made one wrong statement about a mean. The skill text was corrected; the [retest](evaluation/acceptance-v0.2.0/retest.md) is open.
 
 ## Known limits
 - **Currency.** All amounts in a file must be in one currency. The calculator notices two different symbols, but not two currencies that share `$`.
@@ -97,7 +98,7 @@ No external textbook content, private company data, or real customer records are
 - `examples/`: synthetic dataset and reproducible output
 - `tests/`: deterministic calculation and data-validation tests
 - `evaluation/pilot/` and `evaluation/targeted-rc2/`: cases, answer keys, replies and results
-- `evaluation/acceptance-v0.2.0/`: five installation tests for claude.ai
+- `evaluation/acceptance-v0.2.0/`: five installation tests for claude.ai, their results and the retest
 - `tools/`: script that builds and verifies the packages
 - `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog for v0.2.0](docs/backlog-v0.2.0.md) and [for v0.3.0](docs/backlog-v0.3.0.md), [case study](docs/product-case-study.md), [installation guide](docs/installation.md), [development guide](docs/development.md), [release notes](docs/releases/v0.2.0.md), the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md) and the [corrections in rc.2](docs/validation/v0.2.0-rc.2-corrections.md)
 - `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
