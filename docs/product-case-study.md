@@ -27,7 +27,7 @@ Primary: exact numeric correctness and correct denominators. Secondary: method s
 - Model overconfidence: deterministic outputs, warnings, human review and an abstention policy.
 - Textbook copyright: link to authoritative sources; review license before reuse. OpenStax books are links for human readers only, because their terms restrict use with generative AI.
 - Privacy: synthetic public examples, local calculation, no credential or network dependency in the calculator.
-- Deployment gap: the skill was tested in the Claude desktop app only; test other installation routes before claiming compatibility.
+- Deployment gap: v0.2.0 was evaluated in Claude Code only. The [installation test](../evaluation/acceptance-v0.2.0/README.md) covers claude.ai; test other routes before claiming compatibility.
 
 ## Portfolio ownership
 Record actual contributions, AI assistance, design decisions and validation activities in the project history. Do not represent generated implementation as independently authored or claim usage, revenue or performance without evidence.

@@ -1,0 +1,9 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+T2001,email,discount,June,4,1.250,yes
+T2002,sms,discount,June,8,980,no
+T2003,email,discount,June,12,2.400,yes
+T2004,sms,discount,June,16,1.125,no
+T2005,email,discount,June,20,760,no
+T2006,sms,discount,June,24,3.150,yes
+T2007,email,discount,June,28,890,no
+T2008,sms,discount,June,32,1.875,no

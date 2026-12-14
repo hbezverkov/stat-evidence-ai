@@ -36,6 +36,8 @@ Goal of the release: the engine, not the model, produces every number in a campa
 | R-13 | A release can be rebuilt and checked | Two builds of one commit give identical packages with published checksums | SE-13 |
 | R-14 | Claude's behaviour is measured, not assumed | A pilot compares Claude without the skill, with v0.1.0 and with v0.2.0, and reports every failure. New instructions are tried on development cases | SE-12 |
 | R-15 | The calculator stays safe to run | No dependencies, no network access, no execution of input | All |
+| R-20 | The accepted limits are stated where they matter | The skill and the README name five limits: one currency, different IDs for the same customer, possible wrong interpretations, no use in place of professional review in high-stakes applications, implemented methods only. `tests/test_product_limits.py` checks it | Condition of the product owner |
+| R-21 | One CI check shows whether a commit can be merged | `Release Quality Gate` fails if a mandatory job fails, is cancelled or is skipped. `tests/test_quality_gate.py` checks the decision and the list of jobs | Condition of the product owner |
 
 ## Not in this release
 

@@ -2,7 +2,7 @@
 
 **A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
 
-> v0.2.0 release candidate, not released | Portfolio prototype | The calculator needs only Python, no API key or packages
+> v0.2.0 | Portfolio prototype | The calculator needs only Python, no API key or packages | Published versions are on the [Releases page](https://github.com/hbezverkov/stat-evidence-ai/releases)
 
 ## The problem
 AI assistants can write persuasive analytical summaries even when counts conflict, missing outcomes are treated as failures, or a statistical test does not fit the study design. A confident narrative is not a substitute for defensible evidence.
@@ -39,7 +39,7 @@ flowchart LR
 **Sources**
 - A [reference index](.claude/skills/statistical-evidence/references/methods_index.json) gives each of the four methods a source with section and link, its assumptions and a worked example that the tests recalculate.
 
-The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0-rc.2 is the second release candidate and has not been released.
+The [changelog](CHANGELOG.md) shows what is new since v0.1.0.
 
 ## What it is not
 - It is a skill for Claude plus a calculator. A standalone agent that works with several AI providers is planned, not built.
@@ -57,9 +57,7 @@ python .claude/skills/statistical-evidence/scripts/analyze.py ab --a-success 20 
 The last command is an illustrative independent-unit experiment, not an actual trial.
 
 ## Claude installation
-Build the packages with `python tools/build_packages.py`. This creates `dist/statistical-evidence-skill-v<version>.zip` and a file with checksums, and needs Git. Without Git, zip the `.claude/skills/statistical-evidence` folder yourself. There is no published download yet. In Claude, enable code execution/file creation if required, open Customize > Skills, choose Create/Upload a skill, and upload the ZIP. UI and permissions can vary. For Claude Code, open this repository as a project; the skill is in the conventional `.claude/skills` directory.
-
-Official guidance: [Agent Skills](https://github.com/anthropics/skills) and [Claude custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills).
+Follow the [installation guide](docs/installation.md). In short: get `statistical-evidence-skill-v0.2.0.zip` from the [Releases page](https://github.com/hbezverkov/stat-evidence-ai/releases), or build it with `python tools/build_packages.py`. Turn on code execution in Claude, turn off an older version of the skill, and upload the ZIP. For Claude Code, open this repository as a project.
 
 Try: “Use Statistical Evidence to audit the attached synthetic campaign CSV. Reconcile the counts, show every rate's denominator, flag missing data and explain what I can and cannot conclude.”
 
@@ -71,18 +69,25 @@ The calculator and Claude's answers are checked separately.
 
 - **Calculator:** unit tests, comparison with SciPy and Statsmodels, branch coverage and mutation testing. See the [release criteria](docs/release-criteria.md) for the current results.
 - **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. The pilot demonstrated improved agreement with the tested statistical calculator and more appropriate methodological citations. However, the limited and relatively easy evaluation cases did not establish an overall accuracy advantage over unassisted Claude. Cases with every figure correct: 16, 16 and 17 of 17. A [harder, independent benchmark](docs/benchmark-proposal.md) is proposed, not run.
-- **New behaviour in rc.2:** a [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases. Claude withheld, asked or used the confirmed format as instructed in all 10. Three of the replies also contain wrong or misleading statements. This is not evidence of general accuracy.
+- **New behaviour in v0.2.0:** a [targeted evaluation](evaluation/targeted-rc2/results.md) with 10 development cases. Claude withheld, asked or used the confirmed format as instructed in all 10. Three of the replies also contain wrong or misleading statements. This is not evidence of general accuracy. It ran with rc.2; since then the skill text has gained the limits below.
 
-**Known limits.** The calculator cannot notice one customer under IDs that differ in another way (`A-1`, `A1`) or two currencies that share the symbol `$`. It gives no interval for the percent change or the ratio. Files with one row per customer and month are not supported; their rates are withheld. See the [release risk assessment](docs/release-risk-assessment.md).
+## Known limits
+- **Currency.** All amounts in a file must be in one currency. The calculator notices two different symbols, but not two currencies that share `$`.
+- **Customers.** Different IDs may be the same customer. The calculator asks about IDs such as `c1` and `C1`, but cannot notice `A-1` and `A1` or a spelling mistake.
+- **Interpretation.** Correct calculations do not guarantee a correct interpretation. Claude writes the explanation, and the evaluations found wrong statements next to correct numbers. Review the text before you act on it.
+- **High stakes.** The skill is not a substitute for professional statistical review in high-stakes applications, such as medical, legal, safety or major financial decisions.
+- **Methods.** The calculator covers only the implemented and verified methods listed [above](#what-it-does-today). It gives no interval for the percent change or the ratio. Files with one row per customer and month are not supported; their rates are withheld.
 
-Upload through claude.ai has not been tested. No external textbook content, private company data, or real customer records are bundled.
+No claim is made that the skill is always accurate, or more accurate than Claude without it. The [release risk assessment](docs/release-risk-assessment.md) rates each remaining risk.
+
+No external textbook content, private company data, or real customer records are bundled.
 
 ## Product roadmap
 | Release | Focus | Exit criteria |
 |---|---|---|
 | v0.1 (published in this repository) | Audit + binary comparison | Local regression tests pass; synthetic demo reproducible |
-| v0.2 (release candidate) | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
-| v0.3 | Broader inference, guided tutoring | Validated means, regression, paired tests and power analysis; independently reviewed examples |
+| v0.2 | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
+| v0.3 (planned) | Statistics for graduate business analytics | [Backlog](docs/backlog-v0.3.0.md): means, power, chi-square, ANOVA and regression, each checked against an independent reference |
 | v0.4 | Agent evaluation | Fixed benchmark of 100+ original cases, harder than the pilot and repeated; compare base assistant vs skill |
 | v1.0 | Usability and distribution | Demonstrated installation, usability testing, security and license review |
 | Later | Standalone application and provider-independent agent | Design after v0.4; the engine already runs without any AI provider |
@@ -92,8 +97,9 @@ Upload through claude.ai has not been tested. No external textbook content, priv
 - `examples/`: synthetic dataset and reproducible output
 - `tests/`: deterministic calculation and data-validation tests
 - `evaluation/pilot/` and `evaluation/targeted-rc2/`: cases, answer keys, replies and results
+- `evaluation/acceptance-v0.2.0/`: five installation tests for claude.ai
 - `tools/`: script that builds and verifies the packages
-- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md), the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md) and the [corrections in rc.2](docs/validation/v0.2.0-rc.2-corrections.md)
+- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog for v0.2.0](docs/backlog-v0.2.0.md) and [for v0.3.0](docs/backlog-v0.3.0.md), [case study](docs/product-case-study.md), [installation guide](docs/installation.md), [development guide](docs/development.md), [release notes](docs/releases/v0.2.0.md), the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md) and the [corrections in rc.2](docs/validation/v0.2.0-rc.2-corrections.md)
 - `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
 
 ## Academic references and licensing

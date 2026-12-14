@@ -2,9 +2,24 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Every field of a v0.1.0 report keeps its name, meaning and value for the published examples.
 
+## [0.2.0]
+
+The release date is the date of the Git tag `v0.2.0`. Without that tag, this version is not released.
+
+The calculator is the one of v0.2.0-rc.2. v0.2.0 contains everything listed under rc.1 and rc.2 below. New since rc.2:
+
+### Changed
+- The skill tells Claude which limits to state: one currency, different IDs for the same customer, wrong interpretations, high-stakes uses, and the implemented methods.
+- The description of the skill has 190 characters instead of 274, because the help page of claude.ai allows 200.
+
+### Added
+- An [installation guide](docs/installation.md) and five [acceptance tests](evaluation/acceptance-v0.2.0/README.md) for claude.ai.
+- One CI check, `Release Quality Gate`, that fails unless every mandatory job succeeded.
+- [Release notes](docs/releases/v0.2.0.md) and a [backlog for v0.3.0](docs/backlog-v0.3.0.md).
+
 ## [0.2.0-rc.2] - not released
 
-Second release candidate, for review. It corrects four findings in rc.1 that could give a wrong or misread number. It has not been released.
+Second release candidate. It corrects four findings in rc.1 that could give a wrong or misread number.
 
 ### Fixed
 - **Number formats (F-19).** `1.234` and `1,234` are no longer read in one way without asking. The amounts summary is withheld until `--number-format` gives the decimal mark.

@@ -2,7 +2,7 @@
 
 The calculator and Claude's answers are different things and are evaluated separately.
 
-| What | v0.1.0 | v0.2.0 release candidates |
+| What | v0.1.0 | v0.2.0 |
 |---|---|---|
 | Calculator | [Validation report](validation/v0.1.0-validation.md): formulas correct, 16 findings | [Release criteria](release-criteria.md): all current test results and what is still open |
 | Claude with the skill | Two smoke tests, described in the validation report | rc.1: [pilot with 20 cases and three arms](../evaluation/pilot/results.md). rc.2: [targeted evaluation with 10 development cases](../evaluation/targeted-rc2/results.md) |
@@ -14,12 +14,14 @@ The calculator and Claude's answers are different things and are evaluated separ
 - Pilot cases with every figure correct: 16 of 17 without the skill, 16 with v0.1.0, 17 with v0.2.0, with one run per case.
 - Pilot cases in which every figure agrees with the calculator's output: 8 of 17 with v0.1.0, 14 with v0.2.0. Agreement does not prove that Claude took the number from there.
 - Four statements in the text of the pilot replies are wrong, all in the arms with the skill. The scoring did not cover them.
-- In the targeted evaluation Claude followed the new instructions for number formats, customer IDs and relative effects in 10 of 10 development cases. Three replies also contain wrong or misleading statements. The cases were written for these features, so this is not independent evidence.
+- In the targeted evaluation Claude followed the new instructions for number formats, customer IDs and relative effects in 10 of 10 development cases. Three replies also contain wrong or misleading statements. The cases were written for these features, so this is not independent evidence. They ran with rc.2; since then the skill text has gained a list of limits to state.
 - No accuracy rate is claimed for Claude, with or without the skill. No users have been interviewed or tested.
 
 ## Next
 
-The [benchmark proposal](benchmark-proposal.md) describes a harder test with independent authors, hidden cases and repeated runs. The product owner approved the design in principle, but not the budget. It has not been run. The proposal now includes a smaller design without additional cost.
+The [benchmark proposal](benchmark-proposal.md) describes a harder test with independent authors, hidden cases and repeated runs. The product owner approved the design in principle, but not the budget. It has not been run. The proposal includes a smaller design without additional cost.
+
+Five [installation tests](../evaluation/acceptance-v0.2.0/README.md) check whether the package works in claude.ai. They are not a measure of accuracy.
 
 ## Original v0.1.0 report
 

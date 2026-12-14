@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Actions. **Verdict: all eleven gates pass, with the limits listed below.** v0.2.0 is not released. The product owner decides.
+Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calculator of v0.2.0 is the one measured as v0.2.0-rc.2; only its version number has changed. **Verdict: all eleven gates pass, with the limits listed below.** The release also needs a passed [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai and the approval of the product owner.
 
 ## Gates
 
@@ -8,15 +8,15 @@ Measured on 2026-12-14 for v0.2.0-rc.2 on a Windows 11 computer and in GitHub Ac
 |---|---|---|---|
 | 1 | All six P0 findings and the four mandatory corrections are verified | P0: reproduced in v0.1.0, checked again in rc.2. F-19, K-12, F-13 and F-20: reproduced in rc.1, corrected in rc.2. See the [traceability matrix](traceability-matrix.md) and the [before-and-after report](validation/v0.2.0-rc.2-corrections.md) | Pass |
 | 2 | The original 32 tests pass | 32 of 32, file unchanged | Pass |
-| 3 | All new regression tests pass | 192 of 192 (224 in total) on Python 3.12 and 3.14. CI repeats them on Python 3.10 to 3.14, on Linux and Windows | Pass |
+| 3 | All new regression tests pass | 208 of 208 (240 in total) on Python 3.12 and 3.14. CI repeats them on Python 3.10 to 3.14, on Linux and Windows | Pass |
 | 4 | Branch coverage of the engine is at least 95% | 99% (430 statements, 100 branches) | Pass |
 | 5 | Mutation score of non-equivalent mutants is at least 85% | 99.83%; raw 98.87% | Pass |
 | 6 | All critical statistical faults are detected | 73 of 73 hand-picked faults | Pass |
 | 7 | Cross-checks against independent references pass | Largest difference 3.3e-15; limit 1e-12. No mismatch in the checks of numbers, IDs and relative effect | Pass |
 | 8 | No known silent incorrect calculation on supported inputs | The two found in rc.1 (F-19, F-13) are corrected. The supported input is defined [below](#supported-input) | Pass |
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. None of the 10 runs of the targeted evaluation requested a web page | Pass |
-| 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. The [newest commit](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) must pass too before it is merged | Pass |
-| 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
+| 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. The check `Release Quality Gate` must pass on the [newest commit](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) before it is merged | Pass |
+| 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. Upload through claude.ai is checked separately, see [below](#to-release) | Pass, with a documented limit |
 
 The result for rc.1 was "not ready": gate 8 failed. The reasons are kept in the [risk assessment](release-risk-assessment.md#assessment-of-v020-rc1).
 
@@ -93,9 +93,10 @@ See the [development guide](development.md). The mutation run takes a few minute
 
 ## To release
 
-1. CI passes on the newest commit.
-2. Product owner reviews the [remaining risks](release-risk-assessment.md), merges the pull requests and tests the package in claude.ai.
-3. Version changes from `0.2.0-rc.2` to `0.2.0`, and the packages are rebuilt.
-4. Product owner approves the tag and the GitHub release.
+1. The product owner accepts the [remaining risks](release-risk-assessment.md). *Done on 2026-12-14.*
+2. The product owner runs the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai, and it passes.
+3. `Release Quality Gate` passes on the newest commit of pull request 2. It is merged into `main` with a merge commit, and CI passes on `main`.
+4. The packages are built from that commit of `main` and verified. Their skill files must be the ones that were tested in claude.ai.
+5. The product owner approves the tag `v0.2.0` and the GitHub release with the [release notes](releases/v0.2.0.md).
 
 GitHub description, approved by the product owner and in use since 2026-12-14: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."

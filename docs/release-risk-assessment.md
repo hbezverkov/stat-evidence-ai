@@ -1,10 +1,12 @@
 # Release risk assessment: v0.2.0
 
-Assessed 2026-12-14 for v0.2.0-rc.2. This is a recommendation. The product owner decides. Of the risks below, only SE-16 has been accepted so far.
+Assessed 2026-12-14 for v0.2.0-rc.2. The calculator of v0.2.0 is the same.
+
+**Accepted.** On 2026-12-14 the product owner accepted the remaining risks below for this version, on the condition that the skill and the documents state five limits: one currency, different IDs for the same customer, possible wrong interpretations, no use in place of professional review in high-stakes applications, and the implemented methods only. The [README](../README.md#known-limits) and the skill state them, and a test checks it. The release itself still needs the product owner's approval.
 
 ## Recommendation
 
-**Release v0.2.0 if CI passes on the newest commit and the remaining risks below are accepted.** The two findings that blocked rc.1 are corrected, and so are K-12 and F-20. No known defect gives a wrong number on [supported input](release-criteria.md#supported-input) without a warning.
+**Release v0.2.0 if CI passes on the newest commit and the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai passes.** The two findings that blocked rc.1 are corrected, and so are K-12 and F-20. No known defect gives a wrong number on [supported input](release-criteria.md#supported-input) without a warning.
 
 Two limits remain that the engine cannot detect. They are rated first in the table, because their result would look normal.
 
@@ -28,7 +30,7 @@ Severity is the harm if it happens. Likelihood is a judgement, because there are
 | **K-15** Claude writes a wrong statement next to correct results | Medium | Medium: 4 statements in 60 pilot replies, 4 in 10 targeted replies | Weak | Medium | Accept as a known limit of language models, and measure it in the benchmark |
 | **K-16** The user confirms the wrong format or meaning | High | Low | Medium: the report records the confirmation | Medium | Accept |
 | **K-17** Strict rules hold back a result that was right | Low | Medium | Good: reason and solution are given | Low | Accept, and ask the first users |
-| **SE-16** No interval for the percent change and the ratio | Low | Certain when one is reported | Good: the skill tells Claude to say so | Low | **Accepted by the product owner** |
+| **SE-16** No interval for the percent change and the ratio | Low | Certain when one is reported | Good: the skill tells Claude to say so | Low | Accept |
 | **F-13** Files with one row per customer and month | Low | Medium | Good: the rates are withheld with a reason | Low | Accept |
 | **F-14** Files in another encoding, or with semicolons | Low | Medium | Good: the engine stops, with a technical message | Low | Accept |
 | Amounts such as `60 USD`, `60-` or `US$60` | Low | Medium | Good: the mean is withheld with the record numbers | Low | Accept |

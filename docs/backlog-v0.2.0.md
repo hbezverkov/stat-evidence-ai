@@ -2,7 +2,7 @@
 
 Prepared 2026-12-14 from the [v0.1.0 validation report](validation/v0.1.0-validation.md). F-numbers refer to findings in that report.
 
-**Status, 2026-12-14:** all P0 and P1 items are complete on a development branch. Nothing is released. The P2 items are planned. The [traceability matrix](traceability-matrix.md) links each item to its evidence.
+**Status, 2026-12-14:** all P0 and P1 items are complete. The open P2 items have moved to the [backlog for v0.3.0](backlog-v0.3.0.md). The [traceability matrix](traceability-matrix.md) links each item to its evidence.
 
 ## Release goal
 

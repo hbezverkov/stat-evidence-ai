@@ -3,7 +3,7 @@ name: statistical-evidence
 description: Audit campaign data, calculate response rates, compare A/B tests and explain statistics with academic sources. Use for business analytics, experiments, tutoring or checking numerical claims.
 license: MIT
 metadata:
-  version: "0.2.0-rc.2"
+  version: "0.2.0"
 ---
 # Statistical Evidence
 

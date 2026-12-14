@@ -25,9 +25,18 @@
 | D-21 | 2026-12-14 | Test the new behaviour with 10 development cases inside the existing Claude plan, and do not change the skill in response to the result | No additional cost, and the published result describes the version that is released | Repeat the pilot | Product owner (scope); engineering (no change afterwards) |
 | D-22 | 2026-12-14 | Approve the design of the independent benchmark in principle. Do not approve the first $65 or the 900 runs, and look for cheaper ways | Independent cases, blinded grading and a sound comparison matter more than size | Run the full proposal | Product owner |
 | D-23 | 2026-12-14 | Build the rc.2 packages from the last commit of the pull request, after CI has passed, and add no commit afterwards | The rc.1 repository package lacked later documents and CI changes | Build before the last documents are written, as in D-14 | Product owner |
+| D-24 | 2026-12-14 | Accept the remaining documented risks for v0.2.0, on the condition that skill and documents state five limits | They are acceptable for a first version, and more reliability work would delay new capabilities | Another round of corrections | Product owner |
+| D-25 | 2026-12-14 | Merge pull requests with a merge commit, never squash or rebase | Keeps the validation findings and the history of the work | Squash | Product owner |
+| D-26 | 2026-12-14 | Require one CI check, `Release Quality Gate`, that fails if any mandatory job fails or is skipped | Single jobs can be renamed or added without changing the branch rules | Require all 19 jobs by name | Product owner |
+| D-27 | 2026-12-14 | Run CI once per commit of a pull request, and again after the merge to `main` | Two runs would report two checks with the same name. GitHub's documentation does not say how they are combined | Run on every push as well | Engineering |
+| D-28 | 2026-12-14 | Run the installation test in claude.ai with the v0.2.0 package, not with rc.2 | The skill text has changed since rc.2, and the tested skill must be the released one | Test rc.2 | Engineering |
+| D-29 | 2026-12-14 | Shorten the description of the skill from 274 to 190 characters | The help page of claude.ai allows 200. v0.1.0 was installed with 274, so the limit may not be enforced | Keep it | Engineering |
+| D-30 | 2026-12-14 | After v0.2.0, work on new statistical methods for graduate business analytics. No paid benchmark | The focus moves from reliability to product capability | More reliability work | Product owner |
 
 ## Open decisions
 
-1. Whether to merge the pull requests and release v0.2.0, based on the [release criteria](release-criteria.md) and the [release risk assessment](release-risk-assessment.md).
-2. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
-3. Whether to ask OpenStax for permission (D-02).
+1. Whether the installation test in claude.ai passes, so that pull request 2 can be merged.
+2. Whether to publish v0.2.0, with its tag and GitHub release.
+3. The scope of v0.3.0 and whether the calculator may use other packages; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
+4. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
+5. Whether to ask OpenStax for permission (D-02).

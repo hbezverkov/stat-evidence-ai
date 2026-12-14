@@ -1,0 +1,11 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+K101,email,bundle,July,2,10,yes
+k101,sms,bundle,July,4,20,no
+K102,email,bundle,July,6,30,no
+K103,sms,bundle,July,8,40,yes
+0204,email,bundle,July,10,50,no
+204,sms,bundle,July,12,60,yes
+K105,email,bundle,July,14,70,no
+K106,sms,bundle,July,16,80,no
+K107,email,bundle,July,18,90,yes
+K108,sms,bundle,July,20,100,no
