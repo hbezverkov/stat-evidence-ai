@@ -10,9 +10,19 @@
     "purchase_amount": 7,
     "responded": 1
   },
-  "duplicate_id_extra_rows": 0,
-  "missing_ids": 0,
   "invalid_days": 0,
+  "missing_ids": 0,
+  "duplicate_id_extra_rows": 0,
+  "customer_ids": {
+    "policy": "Compared as text after removing surrounding spaces. Values are never converted to numbers and never merged. Differences in differ_in make two IDs ambiguous unless listed in confirmed_distinct.",
+    "confirmed_distinct": [],
+    "identical_extra_rows": 0,
+    "identical_after_trimming_extra_rows": 0,
+    "ambiguous_groups": 0,
+    "ambiguous_rows": 0,
+    "ambiguous_differences": {},
+    "examples": []
+  },
   "customer_rates_blocked": false,
   "rates_blocked_reasons": [],
   "outcome_counts": {

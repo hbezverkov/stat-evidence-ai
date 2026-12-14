@@ -1,8 +1,9 @@
 """Audit a campaign file: data quality first, then response rates if they can be trusted."""
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 from .amounts import describe_amount_problems, report_amounts
 from .campaign_file import read_campaign
+from .customer_ids import describe_id_problems, reasons_to_distrust_ids, report_ids
 from .outcomes import (
     SMALL_GROUP_KNOWN_OUTCOMES, classify_outcome, list_unrecognized, rate_summary, unmapped_yes_no_codes)
 from .untrusted_text import display, display_column, flag_text
@@ -10,29 +11,29 @@ from .untrusted_text import display, display_column, flag_text
 GROUPS = ('channel', 'offer_type', 'campaign_month')
 
 
-def audit(path, outcome_map=None, number_format=None):
-    columns, rows = read_campaign(path)
+def audit(path, outcome_map=None, number_format=None, distinct_ids=()):
+    """Check IDs, outcomes and amounts. Each option records what the user confirmed about the file."""
+    columns, rows, raw_ids = read_campaign(path)
     quality = check_quality(columns, rows)
-    id_reasons = ['duplicate_or_missing_ids'] if has_unresolved_ids(quality) else []
+    ids = report_ids(raw_ids, distinct_ids)
+    id_reasons = reasons_to_distrust_ids(ids)
     outcomes = [classify_outcome(row['responded'], outcome_map) for row in rows]
     unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']
     codes = unmapped_yes_no_codes(unrecognized)
     reasons = [*id_reasons, *(['unmapped_outcome_codes'] if codes else [])]
     rates = report_rates(rows, outcomes, reasons)
     amounts = report_amounts([row['purchase_amount'] for row in rows], number_format, id_reasons)
-    return dict(rows=len(rows), columns=len(columns), **quality, **rates, **amounts,
+    return dict(rows=len(rows), columns=len(columns), **quality, **ids, **rates, **amounts,
                 outcome_map=outcome_map or {}, unrecognized_outcomes=list_unrecognized(unrecognized),
                 flagged_text=flag_text(columns, rows, (*GROUPS, 'responded')),
-                warnings=[*describe_problems(quality, codes, rates['outcome_counts'], amounts),
+                warnings=[*describe_id_problems(ids),
+                          *describe_problems(quality, codes, rates['outcome_counts'], amounts),
                           *describe_amount_problems(amounts['amount_parsing'])])
 
 
 def check_quality(columns, rows):
-    copies = Counter(row['customer_id'] for row in rows if row['customer_id'])
     return dict(missing={display_column(position, column): sum(not row[column] for row in rows)
                          for position, column in enumerate(columns, 1)},
-                duplicate_id_extra_rows=sum(count - 1 for count in copies.values()),
-                missing_ids=sum(not row['customer_id'] for row in rows),
                 invalid_days=sum(not is_day_count(row['days_since_last_purchase']) for row in rows))
 
 
@@ -42,10 +43,6 @@ def is_day_count(cell):
         return not cell or int(cell) >= 0
     except ValueError:
         return False
-
-
-def has_unresolved_ids(quality):
-    return bool(quality['duplicate_id_extra_rows'] or quality['missing_ids'])
 
 
 def report_rates(rows, outcomes, reasons):
@@ -92,8 +89,6 @@ def describe_groups(tables):
 def describe_problems(quality, codes, outcome_counts, amounts):
     listed_codes = ', '.join(f'"{code}"' for code in codes)
     problems = (
-        (has_unresolved_ids(quality),
-         'Resolve duplicate/missing IDs before reporting customer-level rates.'),
         (quality['missing']['purchase_amount'], 'Missing amounts were not imputed as zero.'),
         (codes, f'Outcome codes {listed_codes} look like yes/no. Rates are withheld until the user confirms '
                 'their meaning; then rerun with --outcome-map, for example Y=yes,N=no.'),

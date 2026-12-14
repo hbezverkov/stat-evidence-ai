@@ -14,6 +14,7 @@ from statevidence.amounts import NUMBER_FORMATS
 from statevidence.campaign_audit import GROUPS, audit
 from statevidence.campaign_file import REQUIRED
 from statevidence.comparison import compare
+from statevidence.customer_ids import CONFIRMABLE_DIFFERENCES, parse_distinct_ids
 from statevidence.outcomes import classify_outcome as outcome, parse_outcome_map, rate_summary
 from statevidence.proportions import fisher, validate_counts, wilson
 
@@ -28,6 +29,9 @@ def build_parser():
                           help='user-confirmed meaning of other outcome codes, for example Y=yes,N=no')
     campaign.add_argument('--number-format', choices=NUMBER_FORMATS,
                           help='user-confirmed way the file writes amounts: 1234.56, 1234,56 or both')
+    campaign.add_argument('--distinct-ids', metavar='DIFFERENCE,...', type=parse_distinct_ids, default=[],
+                          help='user-confirmed: IDs that differ only in this way are different customers; '
+                               + ', '.join(CONFIRMABLE_DIFFERENCES))
     experiment = commands.add_parser('ab')
     for count in ('a-success', 'a-total', 'b-success', 'b-total'):
         experiment.add_argument('--' + count, type=int, required=True)
@@ -38,7 +42,7 @@ def build_parser():
 def run(options):
     if options.command == 'audit':
         outcome_map = None if options.outcome_map is None else parse_outcome_map(options.outcome_map)
-        return audit(options.csv_path, outcome_map, options.number_format)
+        return audit(options.csv_path, outcome_map, options.number_format, options.distinct_ids)
     return compare(options.a_success, options.a_total, options.b_success, options.b_total,
                    options.independent_units)
 
