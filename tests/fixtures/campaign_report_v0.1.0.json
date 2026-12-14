@@ -1,0 +1,181 @@
+{
+  "rows": 12,
+  "columns": 7,
+  "missing": {
+    "customer_id": 0,
+    "channel": 1,
+    "offer_type": 0,
+    "campaign_month": 0,
+    "days_since_last_purchase": 0,
+    "purchase_amount": 7,
+    "responded": 1
+  },
+  "duplicate_id_extra_rows": 0,
+  "missing_ids": 0,
+  "invalid_days": 0,
+  "invalid_amounts": 0,
+  "negative_amounts": 0,
+  "customer_rates_blocked": false,
+  "outcome_counts": {
+    "yes": 5,
+    "no": 5,
+    "unknown": 1,
+    "invalid": 1
+  },
+  "overall": {
+    "total": 12,
+    "yes": 5,
+    "no": 5,
+    "unknown": 1,
+    "invalid": 1,
+    "known_denominator": 10,
+    "observed_rate": 0.5,
+    "all_row_rate_bounds": [
+      0.4166666666666667,
+      0.5833333333333334
+    ]
+  },
+  "groups": {
+    "channel": [
+      {
+        "group": "direct mail",
+        "total": 3,
+        "yes": 1,
+        "no": 2,
+        "unknown": 0,
+        "invalid": 0,
+        "known_denominator": 3,
+        "observed_rate": 0.3333333333333333,
+        "all_row_rate_bounds": [
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      {
+        "group": "email",
+        "total": 4,
+        "yes": 2,
+        "no": 2,
+        "unknown": 0,
+        "invalid": 0,
+        "known_denominator": 4,
+        "observed_rate": 0.5,
+        "all_row_rate_bounds": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "group": "social",
+        "total": 4,
+        "yes": 2,
+        "no": 1,
+        "unknown": 1,
+        "invalid": 0,
+        "known_denominator": 3,
+        "observed_rate": 0.6666666666666666,
+        "all_row_rate_bounds": [
+          0.5,
+          0.75
+        ]
+      },
+      {
+        "group": null,
+        "total": 1,
+        "yes": 0,
+        "no": 0,
+        "unknown": 0,
+        "invalid": 1,
+        "known_denominator": 0,
+        "observed_rate": null,
+        "all_row_rate_bounds": [
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "offer_type": [
+      {
+        "group": "discount",
+        "total": 7,
+        "yes": 4,
+        "no": 2,
+        "unknown": 0,
+        "invalid": 1,
+        "known_denominator": 6,
+        "observed_rate": 0.6666666666666666,
+        "all_row_rate_bounds": [
+          0.5714285714285714,
+          0.7142857142857143
+        ]
+      },
+      {
+        "group": "loyalty",
+        "total": 5,
+        "yes": 1,
+        "no": 3,
+        "unknown": 1,
+        "invalid": 0,
+        "known_denominator": 4,
+        "observed_rate": 0.25,
+        "all_row_rate_bounds": [
+          0.2,
+          0.4
+        ]
+      }
+    ],
+    "campaign_month": [
+      {
+        "group": "February",
+        "total": 4,
+        "yes": 1,
+        "no": 2,
+        "unknown": 0,
+        "invalid": 1,
+        "known_denominator": 3,
+        "observed_rate": 0.3333333333333333,
+        "all_row_rate_bounds": [
+          0.25,
+          0.5
+        ]
+      },
+      {
+        "group": "January",
+        "total": 4,
+        "yes": 2,
+        "no": 2,
+        "unknown": 0,
+        "invalid": 0,
+        "known_denominator": 4,
+        "observed_rate": 0.5,
+        "all_row_rate_bounds": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "group": "March",
+        "total": 4,
+        "yes": 2,
+        "no": 1,
+        "unknown": 1,
+        "invalid": 0,
+        "known_denominator": 3,
+        "observed_rate": 0.6666666666666666,
+        "all_row_rate_bounds": [
+          0.5,
+          0.75
+        ]
+      }
+    ]
+  },
+  "observed_amounts": {
+    "n": 5,
+    "mean": 53.0,
+    "median": 55.0
+  },
+  "warnings": [
+    "Missing amounts were not imputed as zero.",
+    "Unknown/invalid outcomes excluded from observed rates; inspect bounds."
+  ]
+}

@@ -18,8 +18,18 @@
     ]
   },
   "difference_percentage_points": 9.999999999999998,
+  "difference_ci_95_percentage_points": [
+    -2.02493621530134,
+    21.673435401778587
+  ],
   "relative_lift": 0.4999999999999999,
   "fisher_two_sided_p": 0.14120674630517255,
+  "significance_test": {
+    "method": "fisher_exact",
+    "z": null,
+    "two_sided_p": 0.14120674630517255,
+    "reason": "Exact test, used for 10,000 units or fewer. It is conservative, so a non-significant result can miss a real effect."
+  },
   "limitations": [
     "Independence asserted, not verified.",
     "Arm intervals are not an interval for the difference.",

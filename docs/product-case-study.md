@@ -11,10 +11,10 @@ When I analyze a campaign or product experiment, I want to distinguish credible 
 |---|---|---|
 | Data integrity | Invalid schema fails clearly; duplicate IDs block customer-level rates | Local tests |
 | Traceability | Every rate has explicit numerator and denominator | Local tests |
-| Missing outcome handling | Unknown and invalid outcomes remain visible | Local tests |
-| Experiment calculation | Known-answer comparisons match; invalid counts rejected | Local tests |
-| Academic grounding | Methods have links to primary academic sources | Source index; live agent retrieval untested |
-| Reliable agent behavior | Correct method, citations, and communication across evaluation cases | Not yet evaluated |
+| Missing outcome handling | Unknown and invalid outcomes remain visible; Y/N and 1/0 codes never change a rate silently | Local tests |
+| Experiment calculation | Known-answer comparisons match; invalid counts rejected; interval for the difference at any sample size | Local tests; checked against SciPy and Statsmodels |
+| Academic grounding | Methods have links to primary academic sources | Section-level links for each implemented method; no retrieval system |
+| Reliable agent behavior | Correct method, citations, and communication across evaluation cases | Two smoke tests; not yet evaluated |
 
 ## Demo interpretation
 In the synthetic campaign, 5 of 10 known outcomes are positive, with two additional unresolved outcomes. The 12-row base gives worst/best-case bounds of 5/12 and 7/12. Comparing channels without accounting for sample size, selection effects and missing responses would be premature. First resolve the unknown outcomes, verify purchase-data semantics and confirm whether campaign assignments were randomized.
@@ -25,9 +25,9 @@ Primary: exact numeric correctness and correct denominators. Secondary: method s
 ## Risks and mitigations
 - Incorrect input semantics: explicit schema and assumptions; request a data dictionary when necessary.
 - Model overconfidence: deterministic outputs, warnings, human review and an abstention policy.
-- Textbook copyright: link to authoritative sources; review license before reuse.
+- Textbook copyright: link to authoritative sources; review license before reuse. OpenStax books are links for human readers only, because their terms restrict use with generative AI.
 - Privacy: synthetic public examples, local calculation, no credential or network dependency in the calculator.
-- Deployment gap: test the skill in Claude before claiming end-to-end compatibility.
+- Deployment gap: the skill was tested in the Claude desktop app only; test other installation routes before claiming compatibility.
 
 ## Portfolio ownership
 Record actual contributions, AI assistance, design decisions and validation activities in the project history. Do not represent generated implementation as independently authored or claim usage, revenue or performance without evidence.

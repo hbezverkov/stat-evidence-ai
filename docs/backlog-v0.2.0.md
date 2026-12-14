@@ -1,6 +1,8 @@
 # Engineering backlog: v0.2.0
 
-Prepared 2026-12-14 from the [v0.1.0 validation report](validation/v0.1.0-validation.md). Everything here is **planned**; nothing has been implemented. F-numbers refer to findings in that report.
+Prepared 2026-12-14 from the [v0.1.0 validation report](validation/v0.1.0-validation.md). F-numbers refer to findings in that report.
+
+**Status, 2026-12-14:** the six P0 items are implemented and tested on a development branch, and none of them is released. The other items are planned.
 
 ## Release goal
 
@@ -8,29 +10,30 @@ Prepared 2026-12-14 from the [v0.1.0 validation report](validation/v0.1.0-valida
 
 In both v0.1.0 smoke tests Claude reached the right answer only by writing its own code. Adding regression or Bayesian methods now would widen that gap, so v0.2.0 fixes the two existing analyses, adds sourced references for them, and prepares the structure for more methods.
 
-This narrows the README roadmap, which lists textbook retrieval and tutoring for v0.2. Retrieval starts here with the implemented methods. Tutoring moves to a later release.
+This narrows the original roadmap, which listed textbook retrieval and tutoring for v0.2. Retrieval starts here with the implemented methods. Tutoring moves to a later release.
 
 ## Priorities
 
 P0 blocks the release. P1 belongs in the release. P2 is included if time allows. Size: S is under half a day, M is about a day, L is several days.
 
-| Order | ID | Item | Priority | Size | Findings |
-|---|---|---|---|---|---|
-| 1 | SE-04 | Follow OpenStax's AI-use terms | P0 | S | F-04 |
-| 2 | SE-06 | Correct contradictory documents | P0 | S | F-07 |
-| 3 | SE-05 | Close the test gaps | P0 | M | F-05 |
-| 4 | SE-01 | Stop wrong rates from unrecognised outcome codes | P0 | M | F-01, F-12 |
-| 5 | SE-02 | Add a confidence interval for the difference | P0 | S | F-03 |
-| 6 | SE-03 | Support large A/B tests and explain test choice | P0 | M | F-02, F-08 |
-| 7 | SE-07 | Run cross-checks and more Python versions in CI | P1 | M | F-06, F-15 |
-| 8 | SE-11 | Restructure the engine | P1 | M | Code quality |
-| 9 | SE-08 | Show uncertainty for group rates | P1 | S | F-09 |
-| 10 | SE-09 | Flag instruction-like text in data | P1 | M | F-10 |
-| 11 | SE-10 | Build the reference index for implemented methods | P1 | M | F-11 |
-| 12 | SE-13 | Create a repeatable release | P1 | S | F-07 |
-| 13 | SE-12 | Pilot the benchmark harness | P1 | L | – |
-| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16 |
-| 15 | SE-15 | Write the remaining product documents | P2 | L | – |
+| Order | ID | Item | Priority | Size | Findings | Status |
+|---|---|---|---|---|---|---|
+| 1 | SE-04 | Follow OpenStax's AI-use terms | P0 | S | F-04 | Done |
+| 2 | SE-06 | Correct contradictory documents | P0 | S | F-07 | Done |
+| 3 | SE-05 | Close the test gaps | P0 | M | F-05 | Tested |
+| 4 | SE-01 | Stop wrong rates from unrecognised outcome codes | P0 | M | F-01, F-12 | Tested |
+| 5 | SE-02 | Add a confidence interval for the difference | P0 | S | F-03 | Tested |
+| 6 | SE-03 | Support large A/B tests and explain test choice | P0 | M | F-02, F-08 | Tested |
+| 7 | SE-07 | Run cross-checks and more Python versions in CI | P1 | M | F-06, F-15 | Planned |
+| 8 | SE-11 | Restructure the engine | P1 | M | Code quality | Planned |
+| 9 | SE-08 | Show uncertainty for group rates | P1 | S | F-09 | Planned |
+| 10 | SE-09 | Flag instruction-like text in data | P1 | M | F-10 | Planned |
+| 11 | SE-10 | Build the reference index for implemented methods | P1 | M | F-11 | Planned |
+| 12 | SE-13 | Create a repeatable release | P1 | S | F-07 | Planned |
+| 13 | SE-12 | Pilot the benchmark harness | P1 | L | – | Planned |
+| 14 | SE-14 | Improve input handling and number formatting | P2 | M | F-13, F-14, F-16 | Planned |
+| 15 | SE-15 | Write the remaining product documents | P2 | L | – | Planned |
+| 16 | SE-16 | Calculate the numbers that smoke tests still needed own code for | P2 | S | P0 results | Planned |
 
 The order puts public errors first because they are live now, then tests before any engine change, then correctness before restructuring.
 
@@ -39,7 +42,7 @@ The order puts public errors first because they are live now, then tests before 
 ### SE-04 Follow OpenStax's AI-use terms
 - `SKILL.md` no longer tells Claude to open OpenStax pages. It gives the user the link instead.
 - `sources.md` records, for each source, the licence, any AI-use restriction and the date checked.
-- Retrieval content comes only from sources whose terms allow it. *OpenIntro Statistics* and *Introduction to Modern Statistics* are CC BY-SA 3.0, so adapted text must keep that licence and stay separate from the MIT-licensed code. NIST staff work is generally free of US copyright.
+- Retrieval content comes only from sources whose terms allow it. *OpenIntro Statistics* and *Introduction to Modern Statistics* are CC BY-SA 3.0, so adapted text must keep that licence and stay separate from the MIT-licensed code. NIST's general policy exempts its employees' work from US copyright, but the handbook is a joint work with SEMATECH, so it is cited and paraphrased, not copied.
 
 ### SE-06 Correct contradictory documents
 - The README, evaluation report and case study agree with the repository on licence, CI, release assets and skill testing.
@@ -89,7 +92,7 @@ The order puts public errors first because they are live now, then tests before 
 
 ### SE-10 Build the reference index for implemented methods
 - One structured file maps each method to its source, section, link, assumptions, when to use it, licence and date checked.
-- It covers Wilson, Fisher, the two-proportion z-test and Newcombe. Confirmed starting points are NIST 7.2.4.1 and 7.3.3, and *Introduction to Modern Statistics* 17.3. A source for Newcombe still has to be found.
+- It covers Wilson, Fisher, the two-proportion z-test and Newcombe. Confirmed starting points are NIST 7.2.4.1 and 7.3.3, and *Introduction to Modern Statistics* 17.3. Newcombe's 1998 paper is the source for the difference interval.
 - An automated check confirms that each link works and its page contains the expected section title.
 - Each method has an original worked example whose numbers are tested against the engine.
 
@@ -112,6 +115,28 @@ The order puts public errors first because they are live now, then tests before 
 
 ### SE-15 Write the remaining product documents
 - Requirements, strategy, personas, jobs to be done, competitive analysis, risk register and decision log exist. Personas are labelled as assumptions until users have been interviewed.
+
+### SE-16 Calculate the numbers that smoke tests still needed own code for
+- `ab` adds a 95% interval for the relative lift.
+- The audit can break rates down by two fields at once, such as channel within month.
+
+## P0 results
+
+Measured on 2026-12-14 on the development branch.
+
+| Check | v0.1.0 | Now |
+|---|---|---|
+| Unit tests | 32 | 103, including the original 32 unchanged |
+| Deliberate faults noticed | 7 of 27 | 27 of 27 before the engine was changed; 44 of 44 with faults added for the new behaviour |
+| 10 `yes`, 90 `Y`, 100 `no` | 9.1%, generic warning | Rate withheld; 50% once the mapping is given |
+| 1,200/24,000 against 1,320/24,000 | Error | +0.50 points, interval +0.10 to +0.90, p = 0.014 |
+| Demo report fields | – | Every v0.1.0 field and value kept; fields added only |
+
+Numerical checks with `validate_engine.py` (largest absolute difference): Newcombe against Statsmodels 1.1e-16 over 5,000 tables with up to 1,000,000 units per arm; pooled z-test p-values against Statsmodels 2.2e-16 over 5,000 tables; rare-event Fisher p-values against exact fractions 0 over 300 tables. In the last case SciPy itself is off by up to 1.3e-10, so it is not used as the reference there.
+
+**Change from the plan (SE-03):** when a test has more than 10,000 units but fewer than 10 expected successes or failures in an arm, the engine uses Fisher's exact test instead of refusing. With so few events the exact calculation takes milliseconds for similar-sized arms. The slowest case timed, 1,000 against 999,000 units, took about 5 seconds.
+
+**Smoke tests repeated.** The same two questions were given to fresh agents, which were told where to find the updated skill. Both answers were correct. All rates, the intervals for differences and the p-values came from the engine; in v0.1.0 the agents had to calculate the key results themselves. The campaign agent stated its Y/N assumption and refused the planted instruction. The A/B agent linked the OpenStax book without opening it. It still used its own code for an interval on the relative lift, which it labelled as outside the validated calculator (now SE-16). This is one run per question, so it is not evidence of an accuracy rate. Whether the updated skill triggers by itself was not tested again.
 
 ## Not in v0.2.0
 

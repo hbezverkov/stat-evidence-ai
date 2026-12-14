@@ -1,11 +1,14 @@
-"""Independent validation of the StatEvidence AI v0.1.0 calculation engine.
+"""Independent validation of the StatEvidence AI calculation engine.
 
-Source of the numerical-accuracy figures in v0.1.0-validation.md. It compares
-the engine with three references that share no code with it:
+Written for v0.1.0 (see v0.1.0-validation.md) and extended for the methods added
+afterwards. It compares the engine with references that share no code with it:
 
 * an exact rational-arithmetic Fisher test written here from the definition,
 * scipy.stats.fisher_exact,
-* statsmodels.stats.proportion.proportion_confint (Wilson).
+* statsmodels.stats.proportion: proportion_confint (Wilson),
+  confint_proportions_2indep (Newcombe) and proportions_ztest (pooled z).
+
+Exits with status 1 if any difference exceeds TOLERANCE.
 
 Usage, from the repository root:
     python docs/validation/validate_engine.py
@@ -24,7 +27,8 @@ from pathlib import Path
 import scipy
 import statsmodels
 from scipy import stats
-from statsmodels.stats.proportion import proportion_confint
+from statsmodels.stats.proportion import (
+    confint_proportions_2indep, proportion_confint, proportions_ztest)
 
 ENGINE_PATH = '.claude/skills/statistical-evidence/scripts/analyze.py'
 RANDOM_SEED = 20261214
@@ -33,6 +37,9 @@ RANDOM_FISHER_CASES = 300
 ENGINE_TOTAL_UNIT_CAP = 10_000
 EXHAUSTIVE_WILSON_N_MAX = 200
 NOMINAL_ALPHA = 0.05
+RANDOM_LARGE_CASES = 5_000
+LARGE_ARM_MAX = 1_000_000
+TOLERANCE = 1e-12
 
 
 def load_engine(repository_root):
@@ -49,6 +56,23 @@ def exact_fisher_from_definition(a, na, b, nb):
     probability = {x: Fraction(math.comb(successes, x) * math.comb(total - successes, na - x),
                                math.comb(total, na)) for x in support}
     return float(sum(p for p in probability.values() if p <= probability[a]))
+
+
+def exact_fisher_by_sequential_draws(a, na, b, nb):
+    """Exact p-value that stays fast for few successes in very large samples.
+
+    Assigns the successes to arms one at a time, so it never forms the huge
+    binomial coefficients that the other exact calculations need.
+    """
+    total, distribution = na + nb, {0: Fraction(1)}
+    for drawn in range(a + b):
+        following = {}
+        for in_a, probability in distribution.items():
+            to_a = Fraction(na - in_a, total - drawn)
+            following[in_a + 1] = following.get(in_a + 1, 0) + probability * to_a
+            following[in_a] = following.get(in_a, 0) + probability * (1 - to_a)
+        distribution = {count: p for count, p in following.items() if p}
+    return float(sum(p for p in distribution.values() if p <= distribution[a]))
 
 
 def scipy_fisher(a, na, b, nb):
@@ -98,6 +122,62 @@ def check_wilson_exhaustively(engine):
             'boundary_endpoints_not_exact': len(boundary_noise), 'examples': boundary_noise[:3]}
 
 
+def random_table(rng, arm_max):
+    na, nb = rng.randint(1, arm_max), rng.randint(1, arm_max)
+    return rng.randint(0, na), na, rng.randint(0, nb), nb
+
+
+def check_newcombe_on_random_tables(engine):
+    rng = random.Random(RANDOM_SEED)
+    worst = 0.0
+    for _ in range(RANDOM_LARGE_CASES):
+        a, na, b, nb = random_table(rng, LARGE_ARM_MAX)
+        expected = confint_proportions_2indep(b, nb, a, na, method='newcomb', compare='diff')
+        worst = max(worst, *(abs(x - y) for x, y in zip(engine.newcombe(a, na, b, nb), expected)))
+    return {'cases': RANDOM_LARGE_CASES, 'seed': RANDOM_SEED, 'max_abs_diff_vs_statsmodels': worst}
+
+
+def check_large_sample_test(engine):
+    """Close rates, so that p-values spread over the whole range instead of collapsing to 0."""
+    rng = random.Random(RANDOM_SEED)
+    worst, cases = 0.0, 0
+    while cases < RANDOM_LARGE_CASES:
+        na, nb = rng.randint(6_000, LARGE_ARM_MAX), rng.randint(6_000, LARGE_ARM_MAX)
+        rate = rng.uniform(0.01, 0.99)
+        spread = math.sqrt(rate * (1 - rate))
+        a = min(na, max(0, round(na * rate + rng.gauss(0, 2) * spread * math.sqrt(na))))
+        b = min(nb, max(0, round(nb * rate + rng.gauss(0, 2) * spread * math.sqrt(nb))))
+        chosen = engine.significance_test(a, na, b, nb)
+        if chosen['method'] != 'pooled_two_proportion_z':
+            continue
+        worst = max(worst, abs(chosen['two_sided_p'] - proportions_ztest([b, a], [nb, na])[1]))
+        cases += 1
+    return {'cases': cases, 'seed': RANDOM_SEED, 'max_abs_diff_vs_statsmodels': worst}
+
+
+def check_rare_events_in_large_samples(engine):
+    """SciPy is reported but not used as the reference: at this size its own rounding dominates."""
+    rng = random.Random(RANDOM_SEED)
+    worst, scipy_rounding, cases = 0.0, 0.0, 0
+    while cases < RANDOM_FISHER_CASES:
+        na, nb = rng.randint(6_000, LARGE_ARM_MAX), rng.randint(6_000, LARGE_ARM_MAX)
+        a, b = rng.randint(0, 12), rng.randint(0, 12)
+        chosen = engine.significance_test(a, na, b, nb)
+        if chosen['method'] != 'fisher_exact':
+            continue
+        exact = exact_fisher_by_sequential_draws(a, na, b, nb)
+        worst = max(worst, abs(chosen['two_sided_p'] - exact))
+        scipy_rounding = max(scipy_rounding, abs(scipy_fisher(a, na, b, nb) - exact))
+        cases += 1
+    return {'cases': cases, 'seed': RANDOM_SEED, 'max_abs_diff_vs_exact_fractions': worst,
+            'scipy_rounding_error': scipy_rounding}
+
+
+def worst_difference(results):
+    return max(value for result in results.values() for name, value in result.items()
+               if name.startswith('max_abs_diff'))
+
+
 def pooled_z_p_value(a, na, b, nb):
     pooled = (a + b) / (na + nb)
     if pooled in (0.0, 1.0):
@@ -140,15 +220,23 @@ def time_fisher_at_cap(engine):
 def main():
     repository_root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
     engine = load_engine(repository_root)
-    print(json.dumps({
-        'environment': {'python': platform.python_version(), 'platform': platform.system(),
-                        'scipy': scipy.__version__, 'statsmodels': statsmodels.__version__},
+    accuracy = {
         'fisher_exhaustive': check_fisher_exhaustively(engine),
         'fisher_random': check_fisher_on_random_tables(engine),
         'wilson_exhaustive': check_wilson_exhaustively(engine),
+        'newcombe_random': check_newcombe_on_random_tables(engine),
+        'large_sample_z_random': check_large_sample_test(engine),
+        'rare_events_fisher_random': check_rare_events_in_large_samples(engine),
+    }
+    print(json.dumps({
+        'environment': {'python': platform.python_version(), 'platform': platform.system(),
+                        'scipy': scipy.__version__, 'statsmodels': statsmodels.__version__},
+        **accuracy,
         'fisher_operating_characteristics': measure_fisher_conservatism(engine),
         'fisher_runtime_at_cap': time_fisher_at_cap(engine),
     }, indent=2))
+    if worst_difference(accuracy) > TOLERANCE:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

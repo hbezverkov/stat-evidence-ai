@@ -16,6 +16,17 @@
   "invalid_amounts": 0,
   "negative_amounts": 0,
   "customer_rates_blocked": false,
+  "rates_blocked_reasons": [],
+  "outcome_map": {},
+  "unrecognized_outcomes": {
+    "distinct_values": 1,
+    "most_common": [
+      {
+        "value": "pending",
+        "count": 1
+      }
+    ]
+  },
   "outcome_counts": {
     "yes": 5,
     "no": 5,
