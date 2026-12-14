@@ -9,7 +9,7 @@ Reviewed 2026-12-14. Likelihood and impact are judgements, not measurements.
 | K-03 | The independence of the units is claimed but false | Medium | High | The `ab` command needs an explicit confirmation, and the report repeats it | The engine cannot check it |
 | K-04 | Pilot results are read as an accuracy rate | Medium | Medium | The report gives counts, limitations and no accuracy claim | Others can still quote it out of context. The pilot found no accuracy gain over Claude without the skill, which the README says |
 | K-05 | The pilot favours the new version | High | Medium | Stated in the protocol: four cases test known v0.1.0 weaknesses | Needs cases from an independent author, see the [benchmark proposal](benchmark-proposal.md) |
-| K-06 | CI fails on GitHub although all checks pass locally | Medium | Medium | Workflow files are parsed and tested. Every command was run locally on Windows | Linux and Python 3.10, 3.11 and 3.13 have not been run. Needs a push |
+| K-06 | CI fails on GitHub although all checks pass locally | Low | Medium | The first run passed on Linux and Windows with Python 3.10 to 3.14 | macOS is not covered |
 | K-07 | A source page moves or changes its terms | Medium | Low | A weekly job checks links and section titles | Terms must be read by a person |
 | K-08 | Use of textbook content breaks its licence | Low | High | No textbook text is stored. Licences are listed per source | This is a reading of published terms, not legal advice |
 | K-09 | A development tool is compromised or vulnerable | Low | Medium | Versions and hashes are locked, and actions are pinned by commit. The skill itself has no dependencies | Locked versions need regular review |

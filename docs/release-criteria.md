@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 on one Windows 11 computer. **Verdict: not ready to release.** Nine of eleven gates pass. Gate 8 fails because of two findings that give a wrong number without a warning. Gate 10 waits for the first run on GitHub.
+Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. **Verdict: not ready to release.** Ten of eleven gates pass. Gate 8 fails because of two findings that give a wrong number without a warning.
 
 ## Gates
 
@@ -8,15 +8,15 @@ Measured on 2026-12-14 on one Windows 11 computer. **Verdict: not ready to relea
 |---|---|---|---|
 | 1 | All six P0 findings are verified | Each one reproduced in v0.1.0 and checked in v0.2.0-rc.1. See the [traceability matrix](traceability-matrix.md). The GitHub description (part of F-07) is for the product owner to change | Pass, one manual step open |
 | 2 | The original 32 tests pass | 32 of 32, file unchanged | Pass |
-| 3 | All new regression tests pass | 124 of 124 (156 in total) on Python 3.14 and 3.12 | Pass |
+| 3 | All new regression tests pass | 124 of 124 (156 in total) on Python 3.10 to 3.14, on Linux and Windows | Pass |
 | 4 | Branch coverage of the engine is at least 95% | 99% (266 statements, 60 branches) | Pass |
 | 5 | Mutation score of non-equivalent mutants is at least 85% | 99.71%; raw 98.99% | Pass |
 | 6 | All critical statistical faults are detected | 52 of 52 hand-picked faults | Pass |
 | 7 | Cross-checks against independent libraries pass | Largest difference 3.3e-15; limit 1e-12 | Pass |
 | 8 | No silent incorrect calculation on supported inputs | Two found. IDs that differ only in letter case count as different customers (F-13), and `1.234` meant as 1,234 is misread (F-19). An earlier version of this table rated the gate as passed, which was too generous | **Not passed.** See the [risk assessment](release-risk-assessment.md) |
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. 0 of 20 pilot runs with v0.2.0 requested one | Pass |
-| 10 | CI is green on GitHub | Every command passes locally. The new workflow has never run on GitHub | **Open** |
-| 11 | Installation and execution are reproducible | Two builds of one commit are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
+| 10 | CI is green on GitHub | [First run](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49383520379), commit `c8bfd0d`: 19 of 19 jobs pass. The newest commit of a pull request must pass too before it is merged | Pass |
+| 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. Upload through claude.ai is not tested | Pass, with a documented limit |
 
 ## Three different measures of test quality
 
@@ -61,7 +61,7 @@ A/B comparisons are tested up to 100,000,000 units in total. Larger totals are r
 
 ## What is not covered
 
-- **Linux, and Python 3.10, 3.11 and 3.13.** Only the CI file covers them.
+- **macOS.** It was not tested. The cross-checks with SciPy and Statsmodels run on Python 3.12 and 3.14 only, because the locked versions need at least 3.12.
 - **Number formats (F-19).** An amount such as `1.234` is read as 1.234 without a warning, even if the file means 1,234. The method notes define the supported format and tell Claude to ask.
 - **IDs that differ only in letter case (F-13)** count as different customers without a warning.
 - **How accurate Claude is with the skill.** The [pilot](../evaluation/pilot/results.md) is too small and too easy to say, and does not establish a gain over Claude without the skill.
@@ -74,7 +74,7 @@ See the [development guide](development.md). The mutation run took about 90 seco
 ## To release
 
 1. Product owner decides on the findings in the [release risk assessment](release-risk-assessment.md).
-2. CI passes on GitHub.
+2. CI passes on the newest commit.
 3. Product owner reviews and merges the pull requests and tests the package in claude.ai.
 4. Version changes from `0.2.0-rc.1` to `0.2.0`, and the packages are rebuilt.
 5. Product owner approves the tag, the GitHub release and the new GitHub description.

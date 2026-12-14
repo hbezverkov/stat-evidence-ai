@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org/). Every field of a v0.
 
 ## [0.2.0-rc.1] - not released
 
-Release candidate for review. It has not been published.
+Release candidate for review. It has not been released.
 
 ### Fixed
 - Outcome codes such as `Y`/`N` or `1`/`0` no longer distort the response rate. Rates are withheld until `--outcome-map` gives their meaning (SE-01).

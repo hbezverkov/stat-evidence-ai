@@ -2,7 +2,7 @@
 
 Prepared 2026-12-14 from the [v0.1.0 validation report](validation/v0.1.0-validation.md). F-numbers refer to findings in that report.
 
-**Status, 2026-12-14:** all P0 and P1 items are complete on a development branch. SE-07 has not run on GitHub yet, because nothing has been pushed. Nothing is released. The P2 items are planned. The [traceability matrix](traceability-matrix.md) links each item to its evidence.
+**Status, 2026-12-14:** all P0 and P1 items are complete on a development branch. Nothing is released. The P2 items are planned. The [traceability matrix](traceability-matrix.md) links each item to its evidence.
 
 ## Release goal
 
@@ -24,7 +24,7 @@ P0 blocks the release. P1 belongs in the release. P2 is included if time allows.
 | 4 | SE-01 | Stop wrong rates from unrecognised outcome codes | P0 | M | F-01, F-12 | Tested |
 | 5 | SE-02 | Add a confidence interval for the difference | P0 | S | F-03 | Tested |
 | 6 | SE-03 | Support large A/B tests and explain test choice | P0 | M | F-02, F-08 | Tested |
-| 7 | SE-07 | Run cross-checks and more Python versions in CI | P1 | M | F-06, F-15 | Tested locally, not yet on GitHub |
+| 7 | SE-07 | Run cross-checks and more Python versions in CI | P1 | M | F-06, F-15 | Tested |
 | 8 | SE-11 | Restructure the engine | P1 | M | Code quality | Tested |
 | 9 | SE-08 | Show uncertainty for group rates | P1 | S | F-09 | Tested |
 | 10 | SE-09 | Flag instruction-like text in data | P1 | M | F-10 | Tested |
@@ -162,7 +162,7 @@ The [release risk assessment](release-risk-assessment.md) recommends warnings fo
 
 - **SE-12.** The [pilot](../evaluation/pilot/results.md) ran 60 of 60 times. It does not establish an accuracy gain: every figure was right in 16, 16 and 17 of 17 cases. Every figure agreed with the calculator in 14 of 17 cases with v0.2.0, against 8 with v0.1.0.
 - **SE-11.** The old and the new engine gave identical results on 20,429 tables and 6,000 files.
-- **SE-07.** All CI commands pass locally on Windows with Python 3.12 and 3.14. Linux and Python 3.10, 3.11 and 3.13 are covered only by the CI file, which has not run yet.
+- **SE-07.** The [first run on GitHub](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49383520379) passed: 19 jobs on Linux and Windows, with Python 3.10 to 3.14.
 
 ## Not in v0.2.0
 

@@ -2,7 +2,7 @@
 
 **A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
 
-> v0.2.0 release candidate, not published | Portfolio prototype | The calculator needs only Python, no API key or packages
+> v0.2.0 release candidate, not released | Portfolio prototype | The calculator needs only Python, no API key or packages
 
 ## The problem
 AI assistants can write persuasive analytical summaries even when counts conflict, missing outcomes are treated as failures, or a statistical test does not fit the study design. A confident narrative is not a substitute for defensible evidence.
@@ -37,7 +37,7 @@ flowchart LR
 **Sources**
 - A [reference index](.claude/skills/statistical-evidence/references/methods_index.json) gives each of the four methods a source with section and link, its assumptions and a worked example that the tests recalculate.
 
-The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0 is a release candidate and has not been published.
+The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0 is a release candidate and has not been released.
 
 ## What it is not
 - It is a skill for Claude plus a calculator. A standalone agent that works with several AI providers is planned, not built.

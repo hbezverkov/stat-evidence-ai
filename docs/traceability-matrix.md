@@ -88,9 +88,9 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 | R-05 | F-09 | SE-08 | `campaign_audit.py` (`describe_group`, `describe_groups`) | `test_group_uncertainty.py` | Every rate has a Wilson interval; groups below 30 known outcomes are marked | Tested |
 | R-06 | F-10 | SE-09 | `untrusted_text.py`, `SKILL.md` | `test_untrusted_text.py`, pilot C06, C07, C19 | Long labels flagged. The short instruction in C07 was not flagged, but Claude reported it | Tested, with a known limit |
 | R-07 | F-11 | SE-10 | `references/methods_index.json` | `test_methods_index.py`, `check_sources.py` | 4 methods with worked examples that the engine reproduces | Tested |
-| R-08, R-09 | F-06, F-15, F-18 | SE-07 | `.github/workflows/`, `docs/validation/` | `test_workflow.py`; each command run locally | All commands pass locally | **Not yet run on GitHub** |
+| R-08, R-09 | F-06, F-15, F-18 | SE-07 | `.github/workflows/`, `docs/validation/` | `test_workflow.py`; [first run on GitHub](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49383520379) | 19 of 19 jobs pass on Linux and Windows | Tested |
 | R-12 | Code quality | SE-11 | `scripts/statevidence/` | All tests; old and new engine compared on 20,429 tables and 6,000 files | Identical output | Tested |
-| R-13 | F-07 | SE-13 | `tools/build_packages.py` | `test_release.py`; the script's own checks | Two builds of one commit are identical | Tested |
+| R-13 | F-07 | SE-13 | `tools/build_packages.py` | `test_release.py`; the script's own checks | Builds on Linux and Windows are identical | Tested |
 | R-14 | – | SE-12 | `evaluation/pilot/` | [Pilot results](../evaluation/pilot/results.md) | 60 of 60 runs scored, 2 cases with failures | Done as a pilot; no accuracy claim |
 
 ## Requirements that cover every change
@@ -111,4 +111,3 @@ Code paths are relative to `.claude/skills/statistical-evidence/`. Run one test 
 | F-20 Relative lift without a unit | SE-14 | Claude can misread 2.913 as "2.9 times" instead of 3.9 times |
 
 The [release risk assessment](release-risk-assessment.md) rates each of them and recommends which ones should block the release.
-
