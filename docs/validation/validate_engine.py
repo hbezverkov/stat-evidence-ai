@@ -6,19 +6,25 @@ afterwards. It compares the engine with references that share no code with it:
 * an exact rational-arithmetic Fisher test written here from the definition,
 * scipy.stats.fisher_exact,
 * statsmodels.stats.proportion: proportion_confint (Wilson),
-  confint_proportions_2indep (Newcombe) and proportions_ztest (pooled z).
+  confint_proportions_2indep (Newcombe) and proportions_ztest (pooled z),
+* scipy.stats.contingency.relative_risk and exact fractions (relative effect),
+* a second reader for amounts that writes each number again with Python's own
+  formatting, and a second rule for similar customer IDs.
 
-Exits with status 1 if any difference exceeds TOLERANCE.
+Exits with status 1 if any difference exceeds TOLERANCE or any reading differs.
 
 Usage, from the repository root:
     python docs/validation/validate_engine.py
 Requires scipy and statsmodels. The engine itself has no dependencies.
 """
+import itertools
 import json
 import math
 import platform
 import random
+import statistics
 import sys
+import tempfile
 import time
 from fractions import Fraction
 from pathlib import Path
@@ -40,15 +46,23 @@ NOMINAL_ALPHA = 0.05
 RANDOM_LARGE_CASES = 5_000
 LARGE_ARM_MAX = 50_000_000
 LOPSIDED_SMALL_ARM_MAX = 40
+AMOUNT_ALPHABET = '01.,'
+AMOUNT_LENGTH_MAX = 9
+WRITTEN_AMOUNT_CASES = 20_000
+WRITTEN_COLUMN_CASES = 200
+ID_ALPHABET = '01aA'
+ID_LENGTH_MAX = 4
 TOLERANCE = 1e-12
 
 
 def load_engine(repository_root):
     sys.path.insert(0, str(repository_root / ENGINE_PATH))
-    from statevidence import comparison, proportions
+    from statevidence import amounts, campaign_audit, comparison, customer_ids, proportions
     return SimpleNamespace(
         wilson=proportions.wilson, newcombe=proportions.newcombe, fisher=proportions.fisher,
-        significance_test=comparison.significance_test, compare=comparison.compare)
+        significance_test=comparison.significance_test, compare=comparison.compare,
+        read_amount=amounts.read_amount, audit=campaign_audit.audit,
+        group_similar_ids=customer_ids.group_similar_ids, find_differences=customer_ids.find_differences)
 
 
 def exact_fisher_from_definition(a, na, b, nb):
@@ -192,9 +206,129 @@ def check_lopsided_samples(engine):
     return {'cases': cases, 'seed': RANDOM_SEED, 'max_abs_diff_vs_exact_fractions': worst}
 
 
+def check_relative_effect(engine):
+    """Percent change and ratio, including rates far below 1 in a million."""
+    rng = random.Random(RANDOM_SEED)
+    mismatches, worst, cases = 0, 0.0, 0
+    while cases < RANDOM_LARGE_CASES:
+        arm_max = rng.choice((10, 1_000, LARGE_ARM_MAX))
+        na, nb = rng.randint(1, arm_max), rng.randint(1, arm_max)
+        a, b = rng.randint(1, rng.choice((1, na))), rng.randint(0, nb)
+        effect = engine.compare(a, na, b, nb, independent_units=True)['relative_effect']
+        ratio = Fraction(b, nb) / Fraction(a, na)
+        mismatches += (effect['rate_ratio'], effect['change_percent']) != (float(ratio), float(100 * (ratio - 1)))
+        expected = stats.contingency.relative_risk(b, nb, a, na).relative_risk
+        worst = max(worst, abs(effect['rate_ratio'] - expected) / (expected or 1))
+        cases += 1
+    return {'cases': cases, 'seed': RANDOM_SEED, 'mismatches_vs_exact_fractions': mismatches,
+            'max_relative_diff_vs_scipy': worst}
+
+
+def read_by_writing_again(text, decimal_mark, thousands_mark):
+    """Accept a text only if Python, formatting the number itself, writes the same digits and marks."""
+    whole, mark, fraction = text.partition(decimal_mark)
+    digits = whole.replace(thousands_mark, '')
+    if not (digits + fraction).isdigit():
+        return None
+    if thousands_mark in whole:
+        if (mark and not fraction) or whole != f'{int(digits or 0):,}'.replace(',', thousands_mark):
+            return None
+    return float(Fraction(int(digits + fraction), 10 ** len(fraction)))
+
+
+def check_amounts_exhaustively(engine):
+    """Every text of digits and marks up to AMOUNT_LENGTH_MAX characters."""
+    cases, ambiguous, mismatches = 0, 0, 0
+    for length in range(1, AMOUNT_LENGTH_MAX + 1):
+        for characters in itertools.product(AMOUNT_ALPHABET, repeat=length):
+            text = ''.join(characters)
+            expected = {'decimal_point': read_by_writing_again(text, '.', ','),
+                        'decimal_comma': read_by_writing_again(text, ',', '.')}
+            possible = {value for value in expected.values() if value is not None}
+            unique = possible.pop() if len(possible) == 1 else None
+            mismatches += engine.read_amount(text).value != unique
+            mismatches += any(engine.read_amount(text, name).value != value for name, value in expected.items())
+            ambiguous += len(possible) > 1
+            cases += 1
+    return {'cases': cases, 'ambiguous': ambiguous, 'mismatches_vs_second_reader': mismatches}
+
+
+def write_amount(rng, cents, number_format):
+    """Write whole cents as an amount, with or without separators, a symbol and an accounting negative."""
+    text = f'{abs(cents) // 100:{rng.choice((",", ""))}}.{abs(cents) % 100:02d}'
+    if number_format == 'decimal_comma':
+        text = text.translate(str.maketrans('.,', ',.'))
+    text = rng.choice(('{}', '€{}', '{} €')).format(text)
+    return rng.choice(('-{}', '({})')).format(text) if cents < 0 else text
+
+
+def check_written_amounts(engine):
+    """With two decimals no amount is ambiguous, so every one must be read back exactly."""
+    rng = random.Random(RANDOM_SEED)
+    mismatches = 0
+    for _ in range(WRITTEN_AMOUNT_CASES):
+        cents, number_format = rng.randint(-10**11, 10**11), rng.choice(('decimal_point', 'decimal_comma'))
+        text, expected = write_amount(rng, cents, number_format), float(Fraction(cents, 100))
+        mismatches += any(engine.read_amount(text, declared).value != expected
+                          for declared in (None, number_format, 'mixed'))
+    return {'cases': WRITTEN_AMOUNT_CASES, 'seed': RANDOM_SEED, 'mismatches_vs_original_numbers': mismatches}
+
+
+def check_amount_statistics(engine):
+    """Mean and median of whole files with whole-number amounts such as 1.234, read with a declared format."""
+    rng = random.Random(RANDOM_SEED)
+    worst, header = 0.0, ('customer_id,channel,offer_type,campaign_month,days_since_last_purchase,'
+                          'purchase_amount,responded\n')
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / 'campaign.csv'
+        for _ in range(WRITTEN_COLUMN_CASES):
+            number_format, mark = rng.choice((('decimal_point', ','), ('decimal_comma', '.')))
+            numbers = [rng.randint(1_000, 9_999_999) for _ in range(rng.randint(1, 60))]
+            cells = [f'{number:,}'.replace(',', mark) for number in numbers]
+            path.write_text(header + ''.join(f'K{row},email,x,May,1,"{cell}",yes\n' for row, cell in enumerate(cells)),
+                            encoding='utf-8')
+            summary = engine.audit(path, number_format=number_format)['observed_amounts']
+            assert summary['n'] == len(numbers)
+            worst = max(worst, abs(summary['mean'] / float(Fraction(sum(numbers), len(numbers))) - 1),
+                        abs(summary['median'] / statistics.median(numbers) - 1))
+    return {'files': WRITTEN_COLUMN_CASES, 'seed': RANDOM_SEED, 'max_relative_diff_vs_exact_fractions': worst}
+
+
+def split_id(customer_id):
+    """Cut an ID into runs of digits and runs of letters."""
+    return [''.join(run) for _, run in itertools.groupby(customer_id, str.isdigit)]
+
+
+def check_ids_exhaustively(engine):
+    """Every ID up to ID_LENGTH_MAX characters, compared run by run: digits as numbers, letters without case."""
+    ids = [''.join(characters) for length in range(1, ID_LENGTH_MAX + 1)
+           for characters in itertools.product(ID_ALPHABET, repeat=length)]
+    expected = {}
+    for customer_id in ids:
+        key = tuple(int(run) if run.isdigit() else run.upper() for run in split_id(customer_id))
+        expected.setdefault(key, []).append(customer_id)
+    similar = [group for group in expected.values() if len(group) > 1]
+    pairs = [pair for group in similar for pair in itertools.combinations(group, 2)]
+    wrong_names = sum(engine.find_differences(pair, []) != name_differences(*pair) for pair in pairs)
+    return {'ids': len(ids), 'groups': len(similar), 'pairs': len(pairs),
+            'mismatches_vs_second_rule': (engine.group_similar_ids(ids, []) != similar) + wrong_names}
+
+
+def name_differences(first, second):
+    runs = list(zip(split_id(first), split_id(second)))
+    letters_differ = any(one != other for one, other in runs if not one.isdigit())
+    digits_differ = any(one != other for one, other in runs if one.isdigit())
+    return ['letter_case'] * letters_differ + ['leading_zeros'] * digits_differ
+
+
 def worst_difference(results):
     return max(value for result in results.values() for name, value in result.items()
-               if name.startswith('max_abs_diff'))
+               if name.startswith('max_'))
+
+
+def count_mismatches(results):
+    return sum(value for result in results.values() for name, value in result.items()
+               if name.startswith('mismatches'))
 
 
 def pooled_z_p_value(a, na, b, nb):
@@ -256,6 +390,11 @@ def main():
         'large_sample_z_random': check_large_sample_test(engine),
         'rare_events_fisher_random': check_rare_events_in_large_samples(engine),
         'lopsided_fisher_random': check_lopsided_samples(engine),
+        'relative_effect_random': check_relative_effect(engine),
+        'amounts_exhaustive': check_amounts_exhaustively(engine),
+        'amounts_written_random': check_written_amounts(engine),
+        'amount_statistics_random': check_amount_statistics(engine),
+        'customer_ids_exhaustive': check_ids_exhaustively(engine),
     }
     print(json.dumps({
         'environment': {'python': platform.python_version(), 'platform': platform.system(),
@@ -264,7 +403,7 @@ def main():
         'fisher_operating_characteristics': measure_fisher_conservatism(engine),
         'seconds_per_comparison': measure_run_times(engine),
     }, indent=2))
-    if worst_difference(accuracy) > TOLERANCE:
+    if worst_difference(accuracy) > TOLERANCE or count_mismatches(accuracy):
         sys.exit(1)
 
 

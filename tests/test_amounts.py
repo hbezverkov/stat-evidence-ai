@@ -141,7 +141,9 @@ class AmountStatistics(unittest.TestCase):
         self.assertAlmostEqual(report['observed_amounts']['mean'], 803.04)
 
     def test_mixed_does_not_settle_an_ambiguous_amount(self):
-        self.assert_withheld('ambiguous_number_format', '1,234.56', '1.234,56', '1.234', number_format='mixed')
+        report = self.assert_withheld('ambiguous_number_format', '1,234.56', '1.234,56', '1.234',
+                                      number_format='mixed')
+        self.assertIn('correct these cells in a copy', ' '.join(report['warnings']))
 
     def test_wrong_declaration_is_noticed(self):
         self.assert_withheld('other_number_format', '1.234,56', '1.234', number_format='decimal_point')

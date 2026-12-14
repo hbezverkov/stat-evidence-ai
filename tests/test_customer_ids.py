@@ -50,7 +50,7 @@ class AmbiguousIds(unittest.TestCase):
         self.assert_ambiguous(['letter_case'], 'K1', 'K1', 'k1')
 
     def test_different_customers_are_left_alone(self):
-        for pair in (('C1', 'C2'), ('C10', 'C1'), ('C100', 'C1'), ('100', '1'), ('1001', '1001.5'),
+        for pair in (('C1', 'C2'), ('C10', 'C1'), ('C100', 'C1'), ('100', '1'), ('100', '10'), ('1001', '1001.5'),
                      ('A-1', 'A1'), ('0', '10'), ('C1.0', 'C1')):
             with self.subTest(pair=pair):
                 report = audit_ids(*pair)

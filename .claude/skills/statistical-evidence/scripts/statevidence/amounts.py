@@ -24,7 +24,7 @@ WITHHOLDING_MESSAGES = {
     'ambiguous_number_format':
         'Amounts that can be read in two ways, such as 1.234 as 1.234 or 1234: {count}. The amounts summary is '
         'withheld until the user says how the file writes numbers; then rerun with --number-format decimal_point '
-        'or decimal_comma.',
+        'or decimal_comma. If the file mixes both formats, correct these cells in a copy of the file instead.',
     'other_number_format':
         'Amounts that do not fit the declared number format: {count}. The amounts summary is withheld; check the '
         'format with the user.',
