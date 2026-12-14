@@ -4,12 +4,7 @@ Links, licences and terms checked on 2026-12-14. This repository contains origin
 
 ## Sources for the implemented methods
 
-| Method | Source and section |
-|---|---|
-| Wilson interval for one proportion | NIST/SEMATECH e-Handbook, [7.2.4.1](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) |
-| Fisher exact test | NIST/SEMATECH e-Handbook, [7.3.3](https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm) |
-| Pooled two-proportion z-test and its sample-size condition | *Introduction to Modern Statistics* 2e, [17.3.3](https://openintrostat.github.io/ims/inference-two-props.html) |
-| Newcombe interval for a difference in proportions | Newcombe RG (1998), "Interval estimation for the difference between independent proportions: comparison of eleven methods", *Statistics in Medicine* 17(8), 873–890, [doi:10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I](https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I). The bibliographic record was checked; the article itself was not read for this project. |
+`methods_index.json` in this folder maps each implemented method to its source, section, assumptions, licence and an original worked example. For the Newcombe interval only the bibliographic record was checked; the article was not read for this project.
 
 ## Sources Claude may open
 

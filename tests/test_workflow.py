@@ -1,10 +1,11 @@
-"""The CI file keeps the properties the release criteria rely on (standard library only)."""
+"""The CI files keep the properties the release criteria rely on (standard library only)."""
 import re
 import unittest
 
 from support import ROOT
 
-WORKFLOW = (ROOT / '.github/workflows/tests.yml').read_text(encoding='utf-8')
+WORKFLOW = '\n'.join(path.read_text(encoding='utf-8')
+                     for path in sorted((ROOT / '.github/workflows').glob('*.yml')))
 
 
 class WorkflowFile(unittest.TestCase):
@@ -20,7 +21,8 @@ class WorkflowFile(unittest.TestCase):
             self.assertRegex(action, r'^[\w-]+/[\w-]+@[0-9a-f]{40}$')
 
     def test_token_is_read_only(self):
-        self.assertIn('permissions:\n  contents: read\n', WORKFLOW)
+        self.assertEqual(WORKFLOW.count('permissions:\n  contents: read\n'), WORKFLOW.count('permissions:'))
+        self.assertEqual(WORKFLOW.count('permissions:'), WORKFLOW.count('\njobs:\n'))
 
 
 if __name__ == '__main__':
