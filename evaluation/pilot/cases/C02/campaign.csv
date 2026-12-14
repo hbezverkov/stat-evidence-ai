@@ -1,0 +1,301 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1001,email,free shipping,January,177,96.09,no
+C1002,SMS,free shipping,February,152,47.76,no
+C1003,SMS,discount,February,105,78.01,yes
+C1004,email,discount,January,30,28.27,no
+C1005,email,free shipping,January,82,25.25,no
+C1006,SMS,free shipping,February,161,69.82,
+C1007,email,free shipping,January,86,18.31,no
+C1008,email,free shipping,January,68,125.77,no
+C1009,email,free shipping,January,100,106.63,no
+C1010,email,discount,January,53,132.04,
+C1011,email,discount,January,149,106.74,yes
+C1012,SMS,discount,February,180,109.51,pending
+C1013,email,free shipping,January,8,139.32,no
+C1014,SMS,discount,February,15,39.88,
+C1015,email,free shipping,January,159,94.72,no
+C1016,SMS,discount,February,21,34.61,no
+C1017,email,discount,January,121,13.28,no
+C1018,email,discount,January,162,55.43,yes
+C1019,email,discount,January,5,33.66,yes
+C1020,SMS,discount,February,109,86.19,yes
+C1021,SMS,discount,February,41,94.52,no
+C1022,email,discount,January,125,90.40,no
+C1023,email,discount,January,52,94.89,yes
+C1024,SMS,free shipping,February,141,53.32,no
+C1025,SMS,free shipping,February,19,47.39,no
+C1026,SMS,free shipping,February,97,54.55,no
+C1027,email,free shipping,January,165,15.94,no
+C1028,email,discount,January,175,139.82,no
+C1029,email,free shipping,January,107,104.69,no
+C1030,email,discount,January,109,26.17,yes
+C1031,SMS,free shipping,February,1,41.78,
+C1032,SMS,discount,February,84,106.64,yes
+C1033,SMS,discount,February,17,69.59,yes
+C1034,email,free shipping,January,125,87.75,yes
+C1035,email,discount,January,26,115.27,yes
+C1036,email,free shipping,January,118,98.83,
+C1037,SMS,discount,February,126,66.85,no
+C1038,email,free shipping,January,144,113.42,no
+C1039,SMS,discount,February,96,127.12,no
+C1040,SMS,free shipping,February,21,110.25,no
+C1041,email,discount,January,19,65.11,yes
+C1042,SMS,free shipping,February,35,84.34,no
+C1043,SMS,free shipping,February,178,12.53,no
+C1044,SMS,discount,February,139,79.69,no
+C1045,email,discount,January,174,77.73,no
+C1046,email,discount,January,169,41.63,no
+C1047,SMS,discount,February,73,16.52,no
+C1048,email,discount,January,115,122.49,no
+C1049,SMS,free shipping,February,109,136.82,no
+C1050,SMS,free shipping,February,175,14.19,no
+C1051,email,free shipping,January,162,124.98,
+C1052,email,free shipping,January,53,127.92,
+C1053,email,free shipping,January,67,88.92,no
+C1054,email,free shipping,January,117,67.20,yes
+C1055,email,discount,January,62,130.07,no
+C1056,email,free shipping,January,128,34.97,
+C1057,email,discount,January,136,44.28,no
+C1058,email,discount,January,123,98.95,yes
+C1059,SMS,discount,February,122,134.94,
+C1060,email,discount,January,179,29.94,
+C1061,SMS,discount,February,30,22.22,
+C1062,SMS,discount,February,102,123.99,no
+C1063,email,free shipping,January,170,128.00,no
+C1064,email,discount,January,40,73.87,
+C1065,email,discount,January,61,73.68,no
+C1066,SMS,discount,February,46,89.89,no
+C1067,email,discount,January,105,27.32,no
+C1068,email,free shipping,January,88,33.40,no
+C1069,email,free shipping,January,81,118.70,yes
+C1070,SMS,free shipping,February,65,113.16,pending
+C1071,email,discount,January,169,23.20,yes
+C1072,SMS,free shipping,February,90,79.77,
+C1073,SMS,discount,February,101,18.97,no
+C1074,email,discount,January,69,68.32,pending
+C1075,email,free shipping,January,65,61.66,yes
+C1076,email,free shipping,January,135,64.10,no
+C1077,email,discount,January,62,80.73,no
+C1078,SMS,discount,February,148,127.88,yes
+C1079,SMS,free shipping,February,40,54.86,no
+C1080,SMS,free shipping,February,158,18.96,
+C1081,email,free shipping,January,116,72.21,no
+C1082,email,discount,January,174,86.22,yes
+C1083,email,discount,January,19,33.90,no
+C1084,email,free shipping,January,27,28.46,no
+C1085,SMS,discount,February,44,93.85,no
+C1086,email,free shipping,January,172,42.45,no
+C1087,email,discount,January,56,113.30,yes
+C1088,email,free shipping,January,62,98.62,no
+C1089,email,free shipping,January,109,102.92,
+C1090,email,free shipping,January,175,36.66,yes
+C1091,email,free shipping,January,121,58.64,no
+C1092,email,free shipping,January,32,44.20,
+C1093,email,free shipping,January,106,42.97,
+C1094,email,free shipping,January,22,18.49,yes
+C1095,email,discount,January,33,73.26,no
+C1096,SMS,discount,February,74,92.07,no
+C1097,email,free shipping,January,35,18.76,no
+C1098,SMS,free shipping,February,61,104.72,pending
+C1099,email,free shipping,January,88,139.43,
+C1100,email,free shipping,January,111,62.89,no
+C1101,SMS,free shipping,February,177,128.96,no
+C1102,SMS,discount,February,120,112.43,no
+C1103,SMS,free shipping,February,37,45.39,
+C1104,email,discount,January,131,83.79,no
+C1105,email,free shipping,January,59,84.21,yes
+C1106,SMS,free shipping,February,78,16.66,no
+C1107,SMS,free shipping,February,28,40.80,
+C1108,SMS,discount,February,169,19.26,yes
+C1109,SMS,free shipping,February,18,114.98,yes
+C1110,email,discount,January,140,109.05,yes
+C1111,email,discount,January,124,133.47,
+C1112,email,free shipping,January,128,17.69,yes
+C1113,email,discount,January,95,127.80,pending
+C1114,email,free shipping,January,27,111.79,yes
+C1115,SMS,discount,February,1,125.79,no
+C1116,email,discount,January,64,49.70,
+C1117,SMS,free shipping,February,180,32.92,no
+C1118,email,discount,January,64,138.81,
+C1119,SMS,free shipping,February,120,73.84,yes
+C1120,email,discount,January,99,99.25,no
+C1121,SMS,discount,February,91,44.62,yes
+C1122,SMS,free shipping,February,40,133.99,no
+C1123,SMS,free shipping,February,167,42.56,
+C1124,email,discount,January,146,137.56,pending
+C1125,email,free shipping,January,17,51.93,yes
+C1126,email,free shipping,January,173,51.02,yes
+C1127,SMS,free shipping,February,14,25.00,no
+C1128,email,discount,January,122,63.22,no
+C1129,email,free shipping,January,127,15.26,yes
+C1130,SMS,free shipping,February,135,31.75,no
+C1131,email,free shipping,January,32,43.20,no
+C1132,SMS,free shipping,February,17,132.81,
+C1133,email,free shipping,January,77,131.08,no
+C1134,email,discount,January,90,93.84,no
+C1135,email,free shipping,January,13,82.80,yes
+C1136,email,free shipping,January,22,69.24,no
+C1137,email,discount,January,156,108.53,
+C1138,SMS,discount,February,178,95.18,
+C1139,email,free shipping,January,68,79.38,no
+C1140,email,free shipping,January,52,37.42,
+C1141,email,discount,January,153,109.07,no
+C1142,email,discount,January,71,56.16,no
+C1143,email,discount,January,16,72.40,no
+C1144,email,discount,January,85,29.71,no
+C1145,SMS,free shipping,February,175,111.64,yes
+C1146,email,free shipping,January,76,81.71,no
+C1147,SMS,free shipping,February,48,19.72,yes
+C1148,SMS,free shipping,February,154,25.86,no
+C1149,email,free shipping,January,88,51.23,
+C1150,email,free shipping,January,90,69.74,no
+C1151,email,discount,January,49,124.86,no
+C1152,email,free shipping,January,152,49.56,no
+C1153,SMS,discount,February,5,83.49,no
+C1154,email,discount,January,13,107.03,no
+C1155,email,discount,January,132,103.12,no
+C1156,SMS,free shipping,February,106,106.41,
+C1157,email,free shipping,January,70,13.14,no
+C1158,SMS,free shipping,February,118,27.31,no
+C1159,email,free shipping,January,92,15.80,yes
+C1160,SMS,free shipping,February,49,127.58,no
+C1161,email,free shipping,January,84,41.59,yes
+C1162,SMS,free shipping,February,96,131.53,no
+C1163,email,discount,January,81,46.03,no
+C1164,SMS,free shipping,February,18,39.84,no
+C1165,email,discount,January,132,97.69,no
+C1166,email,free shipping,January,44,73.84,
+C1167,SMS,free shipping,February,143,36.42,
+C1168,SMS,free shipping,February,72,51.29,yes
+C1169,SMS,discount,February,146,99.01,yes
+C1170,email,discount,January,13,72.61,no
+C1171,SMS,free shipping,February,38,72.32,no
+C1172,email,free shipping,January,174,84.70,
+C1173,email,free shipping,January,59,29.87,
+C1174,email,free shipping,January,148,37.44,pending
+C1175,email,discount,January,87,64.47,
+C1176,email,discount,January,28,73.80,no
+C1177,email,free shipping,January,69,46.08,no
+C1178,SMS,discount,February,149,118.68,
+C1179,email,discount,January,144,87.31,yes
+C1180,email,discount,January,119,115.84,no
+C1181,SMS,free shipping,February,7,110.47,no
+C1182,email,free shipping,January,177,102.36,no
+C1183,email,free shipping,January,28,14.30,no
+C1184,email,discount,January,29,120.65,no
+C1185,email,free shipping,January,90,92.44,yes
+C1186,email,free shipping,January,139,60.04,no
+C1187,email,discount,January,120,106.19,no
+C1188,email,free shipping,January,70,103.10,no
+C1189,email,free shipping,January,85,30.60,yes
+C1190,email,free shipping,January,122,63.79,yes
+C1191,email,free shipping,January,26,20.64,no
+C1192,SMS,discount,February,119,70.65,
+C1193,email,discount,January,50,78.49,
+C1194,email,discount,January,46,113.04,no
+C1195,email,free shipping,January,12,120.66,no
+C1196,email,discount,January,169,44.69,no
+C1197,SMS,free shipping,February,9,127.24,no
+C1198,email,discount,January,173,65.96,no
+C1199,email,free shipping,January,146,57.17,no
+C1200,email,discount,January,104,136.78,no
+C1201,email,discount,January,151,40.77,yes
+C1202,email,discount,January,176,24.66,no
+C1203,SMS,discount,February,22,38.21,no
+C1204,email,discount,January,11,70.25,yes
+C1205,email,free shipping,January,22,98.22,no
+C1206,email,discount,January,142,16.38,no
+C1207,email,discount,January,135,37.72,
+C1208,email,free shipping,January,160,25.04,no
+C1209,SMS,discount,February,102,46.76,no
+C1210,SMS,free shipping,February,15,72.65,yes
+C1211,email,free shipping,January,151,34.86,
+C1212,email,free shipping,January,60,60.04,
+C1213,email,free shipping,January,39,21.63,yes
+C1214,email,discount,January,94,73.68,no
+C1215,SMS,discount,February,80,130.66,no
+C1216,email,free shipping,January,24,34.06,no
+C1217,email,discount,January,76,66.39,no
+C1218,email,discount,January,134,100.11,
+C1219,SMS,free shipping,February,58,119.87,
+C1220,email,free shipping,January,105,22.94,no
+C1221,SMS,discount,February,159,24.82,no
+C1222,email,free shipping,January,123,86.65,
+C1223,email,free shipping,January,16,133.72,
+C1224,SMS,discount,February,3,78.05,no
+C1225,email,discount,January,127,130.68,no
+C1226,email,free shipping,January,172,47.79,yes
+C1227,email,discount,January,120,105.28,no
+C1228,email,discount,January,50,133.56,no
+C1229,SMS,discount,February,112,73.96,no
+C1230,email,discount,January,139,16.64,yes
+C1231,email,free shipping,January,89,65.09,yes
+C1232,SMS,discount,February,179,110.87,yes
+C1233,email,discount,January,36,116.87,pending
+C1234,SMS,free shipping,February,161,53.34,no
+C1235,email,discount,January,110,51.88,no
+C1236,email,discount,January,14,87.84,
+C1237,SMS,free shipping,February,114,138.80,yes
+C1238,SMS,discount,February,96,130.84,no
+C1239,email,free shipping,January,115,136.25,yes
+C1240,SMS,free shipping,February,129,115.40,yes
+C1241,SMS,free shipping,February,170,60.95,yes
+C1242,email,free shipping,January,174,62.53,no
+C1243,SMS,free shipping,February,76,112.82,yes
+C1244,SMS,free shipping,February,18,80.72,yes
+C1245,email,discount,January,155,125.80,yes
+C1246,SMS,discount,February,33,131.25,
+C1247,email,discount,January,5,55.33,no
+C1248,SMS,discount,February,14,19.25,yes
+C1249,email,discount,January,130,106.98,
+C1250,email,free shipping,January,94,117.43,
+C1251,email,discount,January,98,85.60,no
+C1252,email,discount,January,79,37.94,yes
+C1253,email,discount,January,137,61.08,
+C1254,email,free shipping,January,164,110.52,yes
+C1255,SMS,discount,February,89,57.99,no
+C1256,SMS,discount,February,170,42.36,
+C1257,email,discount,January,150,76.83,no
+C1258,SMS,discount,February,128,128.52,no
+C1259,email,discount,January,172,74.90,no
+C1260,email,discount,January,151,124.37,no
+C1261,SMS,free shipping,February,24,32.89,pending
+C1262,email,free shipping,January,153,78.08,yes
+C1263,email,discount,January,175,37.27,pending
+C1264,email,discount,January,130,15.07,
+C1265,email,free shipping,January,165,134.74,
+C1266,email,free shipping,January,32,21.32,no
+C1267,email,free shipping,January,40,36.81,no
+C1268,SMS,discount,February,115,18.73,no
+C1269,email,discount,January,137,21.49,yes
+C1270,email,discount,January,50,115.27,no
+C1271,email,discount,January,60,15.50,no
+C1272,email,discount,January,48,62.05,yes
+C1273,email,discount,January,136,107.19,no
+C1274,email,free shipping,January,91,67.67,
+C1275,SMS,free shipping,February,21,76.25,no
+C1276,email,free shipping,January,141,83.18,no
+C1277,SMS,discount,February,73,12.84,
+C1278,email,discount,January,4,75.27,no
+C1279,email,discount,January,158,22.85,pending
+C1280,email,free shipping,January,126,54.51,no
+C1281,email,free shipping,January,143,123.19,
+C1282,email,free shipping,January,12,86.48,yes
+C1283,SMS,discount,February,41,76.30,yes
+C1284,email,discount,January,127,60.36,no
+C1285,SMS,free shipping,February,153,99.87,
+C1286,email,free shipping,January,27,13.10,
+C1287,SMS,discount,February,110,88.75,no
+C1288,SMS,free shipping,February,137,20.69,no
+C1289,email,discount,January,125,12.37,yes
+C1290,SMS,discount,February,79,108.31,pending
+C1291,email,discount,January,17,120.86,no
+C1292,email,discount,January,41,84.91,yes
+C1293,SMS,discount,February,86,124.37,yes
+C1294,email,free shipping,January,29,105.27,yes
+C1295,SMS,discount,February,145,28.41,no
+C1296,SMS,free shipping,February,133,90.71,
+C1297,SMS,free shipping,February,11,14.93,yes
+C1298,SMS,free shipping,February,116,114.52,no
+C1299,email,discount,January,177,132.85,no
+C1300,email,discount,January,177,100.07,

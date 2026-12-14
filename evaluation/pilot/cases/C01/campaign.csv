@@ -1,0 +1,241 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1001,SMS,free shipping,March,147,131.09,no
+C1002,SMS,free shipping,March,5,138.30,no
+C1003,email,discount,March,59,47.21,yes
+C1004,SMS,discount,March,122,52.68,yes
+C1005,email,discount,March,146,109.40,no
+C1006,direct mail,discount,March,143,94.86,yes
+C1007,SMS,discount,March,174,28.45,yes
+C1008,email,discount,March,92,85.98,yes
+C1009,SMS,discount,March,55,31.44,no
+C1010,direct mail,discount,March,147,44.37,no
+C1011,email,free shipping,March,50,79.55,yes
+C1012,SMS,free shipping,March,114,136.64,no
+C1013,SMS,free shipping,March,130,38.22,no
+C1014,SMS,free shipping,March,111,95.49,no
+C1015,direct mail,discount,March,116,127.71,no
+C1016,direct mail,discount,March,114,64.43,no
+C1017,SMS,free shipping,March,67,17.03,no
+C1018,email,discount,March,171,38.86,no
+C1019,direct mail,free shipping,March,94,62.35,no
+C1020,direct mail,discount,March,73,57.82,no
+C1021,email,free shipping,March,23,125.04,no
+C1022,email,free shipping,March,52,86.79,no
+C1023,direct mail,discount,March,169,72.51,no
+C1024,direct mail,discount,March,103,104.48,no
+C1025,direct mail,free shipping,March,9,92.84,no
+C1026,direct mail,discount,March,74,139.89,yes
+C1027,direct mail,free shipping,March,114,41.67,yes
+C1028,SMS,discount,March,25,91.37,no
+C1029,direct mail,discount,March,103,117.15,yes
+C1030,SMS,free shipping,March,164,28.97,no
+C1031,SMS,free shipping,March,51,107.28,no
+C1032,email,discount,March,37,111.41,no
+C1033,email,free shipping,March,112,79.83,no
+C1034,email,free shipping,March,151,121.37,no
+C1035,email,free shipping,March,27,50.42,no
+C1036,SMS,discount,March,71,97.03,yes
+C1037,email,discount,March,97,112.97,no
+C1038,direct mail,free shipping,March,124,18.07,yes
+C1039,direct mail,discount,March,141,87.56,no
+C1040,SMS,discount,March,161,99.05,no
+C1041,email,free shipping,March,12,130.66,yes
+C1042,direct mail,discount,March,165,27.38,no
+C1043,direct mail,free shipping,March,55,122.49,no
+C1044,direct mail,free shipping,March,109,95.72,yes
+C1045,email,discount,March,31,75.63,no
+C1046,SMS,free shipping,March,36,28.17,yes
+C1047,direct mail,free shipping,March,147,93.01,no
+C1048,direct mail,discount,March,102,106.39,no
+C1049,direct mail,discount,March,73,110.32,yes
+C1050,email,free shipping,March,81,19.72,no
+C1051,email,discount,March,126,127.78,no
+C1052,SMS,discount,March,140,54.78,no
+C1053,email,discount,March,138,137.73,no
+C1054,direct mail,discount,March,14,108.98,no
+C1055,email,discount,March,92,130.31,yes
+C1056,SMS,free shipping,March,71,21.26,no
+C1057,SMS,free shipping,March,39,41.70,no
+C1058,direct mail,free shipping,March,89,61.80,no
+C1059,email,free shipping,March,16,90.12,yes
+C1060,email,discount,March,32,129.67,no
+C1061,email,free shipping,March,90,22.13,no
+C1062,SMS,free shipping,March,148,94.82,no
+C1063,email,discount,March,160,98.34,yes
+C1064,email,discount,March,151,18.23,no
+C1065,SMS,discount,March,15,70.08,no
+C1066,SMS,discount,March,99,87.40,yes
+C1067,direct mail,free shipping,March,161,32.61,no
+C1068,SMS,free shipping,March,96,138.31,yes
+C1069,email,discount,March,112,66.68,no
+C1070,email,discount,March,104,13.67,yes
+C1071,email,discount,March,103,127.35,no
+C1072,SMS,discount,March,73,20.87,no
+C1073,SMS,discount,March,176,54.10,no
+C1074,SMS,discount,March,95,95.29,yes
+C1075,SMS,discount,March,87,85.62,no
+C1076,direct mail,free shipping,March,97,133.94,no
+C1077,email,free shipping,March,130,113.26,no
+C1078,email,discount,March,122,27.47,yes
+C1079,SMS,discount,March,120,82.28,no
+C1080,direct mail,discount,March,94,30.96,no
+C1081,direct mail,free shipping,March,80,137.76,no
+C1082,email,free shipping,March,160,76.57,yes
+C1083,direct mail,discount,March,95,51.76,no
+C1084,email,free shipping,March,13,44.35,yes
+C1085,SMS,discount,March,90,40.92,no
+C1086,direct mail,discount,March,52,54.07,no
+C1087,email,discount,March,104,26.32,no
+C1088,direct mail,discount,March,85,93.04,no
+C1089,email,free shipping,March,94,22.62,no
+C1090,email,discount,March,130,15.69,no
+C1091,direct mail,free shipping,March,31,70.57,yes
+C1092,email,free shipping,March,107,58.44,no
+C1093,SMS,free shipping,March,75,116.19,no
+C1094,SMS,discount,March,49,106.80,no
+C1095,SMS,free shipping,March,169,53.24,no
+C1096,direct mail,free shipping,March,143,93.79,yes
+C1097,email,free shipping,March,151,51.79,no
+C1098,SMS,discount,March,66,100.73,no
+C1099,direct mail,free shipping,March,14,14.36,no
+C1100,email,discount,March,78,102.84,no
+C1101,direct mail,discount,March,176,16.41,no
+C1102,SMS,discount,March,5,40.23,no
+C1103,direct mail,free shipping,March,147,27.62,no
+C1104,direct mail,free shipping,March,124,96.92,no
+C1105,email,discount,March,2,43.11,yes
+C1106,SMS,discount,March,147,68.99,yes
+C1107,direct mail,discount,March,73,85.00,yes
+C1108,direct mail,free shipping,March,11,89.74,no
+C1109,email,free shipping,March,41,61.01,no
+C1110,email,discount,March,57,41.72,yes
+C1111,direct mail,free shipping,March,20,112.08,yes
+C1112,SMS,discount,March,18,97.06,no
+C1113,SMS,discount,March,169,63.96,no
+C1114,direct mail,free shipping,March,71,61.74,no
+C1115,SMS,free shipping,March,130,93.39,no
+C1116,email,discount,March,160,16.23,no
+C1117,email,discount,March,54,132.47,no
+C1118,direct mail,free shipping,March,14,81.43,yes
+C1119,SMS,discount,March,168,129.48,no
+C1120,SMS,free shipping,March,45,118.11,yes
+C1121,email,free shipping,March,59,57.92,no
+C1122,direct mail,discount,March,12,85.99,no
+C1123,direct mail,free shipping,March,166,138.77,no
+C1124,email,free shipping,March,91,76.67,no
+C1125,SMS,free shipping,March,52,111.62,yes
+C1126,email,free shipping,March,53,45.75,yes
+C1127,email,discount,March,180,99.10,no
+C1128,email,free shipping,March,17,82.92,yes
+C1129,email,free shipping,March,48,67.86,yes
+C1130,email,free shipping,March,159,14.84,no
+C1131,direct mail,discount,March,164,36.50,no
+C1132,SMS,free shipping,March,29,121.27,no
+C1133,SMS,discount,March,162,87.56,yes
+C1134,SMS,free shipping,March,104,136.81,no
+C1135,email,discount,March,29,82.90,no
+C1136,SMS,free shipping,March,52,114.89,no
+C1137,direct mail,discount,March,164,15.23,no
+C1138,email,free shipping,March,122,35.45,no
+C1139,email,discount,March,159,129.89,no
+C1140,email,free shipping,March,47,101.78,yes
+C1141,email,discount,March,36,28.38,yes
+C1142,email,discount,March,100,66.53,no
+C1143,SMS,discount,March,32,69.76,no
+C1144,direct mail,discount,March,95,135.64,no
+C1145,SMS,free shipping,March,131,113.06,no
+C1146,email,discount,March,57,118.93,no
+C1147,direct mail,discount,March,154,112.08,no
+C1148,SMS,free shipping,March,162,133.15,no
+C1149,direct mail,discount,March,28,118.13,yes
+C1150,email,discount,March,136,33.84,no
+C1151,email,free shipping,March,142,38.91,yes
+C1152,direct mail,free shipping,March,10,137.69,yes
+C1153,SMS,discount,March,156,119.16,no
+C1154,direct mail,free shipping,March,42,50.53,no
+C1155,direct mail,free shipping,March,107,91.30,no
+C1156,direct mail,free shipping,March,29,138.47,no
+C1157,SMS,free shipping,March,167,50.64,no
+C1158,email,discount,March,141,70.05,yes
+C1159,direct mail,free shipping,March,83,73.76,no
+C1160,SMS,discount,March,132,54.93,no
+C1161,direct mail,discount,March,86,28.29,no
+C1162,direct mail,discount,March,66,68.74,no
+C1163,SMS,discount,March,30,31.15,no
+C1164,direct mail,discount,March,18,34.49,no
+C1165,SMS,free shipping,March,94,51.21,yes
+C1166,SMS,free shipping,March,117,25.74,no
+C1167,SMS,free shipping,March,1,138.20,no
+C1168,email,discount,March,49,138.33,no
+C1169,direct mail,discount,March,137,92.36,no
+C1170,SMS,free shipping,March,161,92.60,no
+C1171,email,free shipping,March,85,133.83,no
+C1172,email,free shipping,March,176,137.97,no
+C1173,SMS,discount,March,56,96.30,no
+C1174,SMS,free shipping,March,75,135.56,yes
+C1175,email,discount,March,118,136.00,no
+C1176,SMS,free shipping,March,150,38.84,no
+C1177,SMS,discount,March,123,75.62,yes
+C1178,email,discount,March,130,74.62,yes
+C1179,SMS,free shipping,March,33,54.81,yes
+C1180,email,free shipping,March,163,135.65,no
+C1181,email,free shipping,March,33,22.00,no
+C1182,SMS,discount,March,168,122.21,yes
+C1183,SMS,discount,March,145,43.34,yes
+C1184,direct mail,discount,March,103,51.77,yes
+C1185,direct mail,free shipping,March,89,113.13,no
+C1186,email,free shipping,March,50,77.38,no
+C1187,email,discount,March,174,112.49,no
+C1188,direct mail,discount,March,125,79.19,yes
+C1189,direct mail,discount,March,38,119.03,no
+C1190,email,discount,March,154,60.23,no
+C1191,email,free shipping,March,114,49.21,no
+C1192,SMS,free shipping,March,84,17.64,no
+C1193,email,free shipping,March,59,54.50,no
+C1194,email,discount,March,18,18.71,no
+C1195,direct mail,discount,March,21,88.61,no
+C1196,direct mail,free shipping,March,84,18.50,no
+C1197,email,free shipping,March,152,99.80,no
+C1198,email,discount,March,26,97.84,yes
+C1199,SMS,free shipping,March,118,125.57,no
+C1200,SMS,free shipping,March,136,100.33,yes
+C1201,direct mail,discount,March,122,38.62,no
+C1202,direct mail,free shipping,March,174,91.12,no
+C1203,direct mail,free shipping,March,156,112.21,no
+C1204,email,discount,March,61,24.64,yes
+C1205,email,free shipping,March,109,82.00,yes
+C1206,SMS,discount,March,86,43.76,no
+C1207,SMS,free shipping,March,57,118.37,no
+C1208,SMS,discount,March,9,21.59,no
+C1209,email,discount,March,45,104.91,no
+C1210,SMS,discount,March,111,108.49,no
+C1211,email,discount,March,139,126.28,yes
+C1212,direct mail,discount,March,13,14.34,yes
+C1213,email,discount,March,126,100.90,yes
+C1214,SMS,free shipping,March,17,14.19,no
+C1215,direct mail,free shipping,March,74,79.17,yes
+C1216,email,discount,March,82,125.71,no
+C1217,email,free shipping,March,75,70.24,no
+C1218,SMS,free shipping,March,87,134.75,no
+C1219,SMS,discount,March,157,108.99,no
+C1220,SMS,free shipping,March,110,99.15,yes
+C1221,email,free shipping,March,148,50.00,no
+C1222,direct mail,discount,March,115,19.39,yes
+C1223,SMS,discount,March,91,121.67,no
+C1224,SMS,free shipping,March,164,55.84,yes
+C1225,email,free shipping,March,103,130.31,no
+C1226,email,free shipping,March,39,132.94,no
+C1227,email,discount,March,80,138.41,no
+C1228,email,free shipping,March,66,30.83,no
+C1229,SMS,discount,March,100,51.34,yes
+C1230,SMS,discount,March,57,101.05,no
+C1231,email,discount,March,77,14.76,yes
+C1232,SMS,free shipping,March,30,123.19,no
+C1233,email,free shipping,March,149,54.12,yes
+C1234,SMS,free shipping,March,10,93.24,no
+C1235,email,free shipping,March,137,131.88,no
+C1236,email,free shipping,March,41,24.06,no
+C1237,SMS,free shipping,March,168,61.44,no
+C1238,direct mail,free shipping,March,43,103.83,no
+C1239,email,free shipping,March,177,125.69,yes
+C1240,direct mail,discount,March,74,54.46,no
