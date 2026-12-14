@@ -9,6 +9,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # These names were importable from this file in v0.1.0 and stay available here.
+from statevidence import __version__
 from statevidence.campaign_audit import GROUPS, audit
 from statevidence.campaign_file import REQUIRED
 from statevidence.comparison import compare
@@ -18,6 +19,7 @@ from statevidence.proportions import fisher, validate_counts, wilson
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--version', action='version', version=f'StatEvidence AI {__version__}')
     commands = parser.add_subparsers(dest='command', required=True)
     campaign = commands.add_parser('audit')
     campaign.add_argument('csv_path')
