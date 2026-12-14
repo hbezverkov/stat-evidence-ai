@@ -1,5 +1,9 @@
 name: Python tests
-on: [push, pull_request]
+# A commit in a pull request gets one run, so that each check name appears once.
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -129,3 +133,20 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
       - name: Generated mutants (fails below 85%)
         run: python docs/validation/run_mutation_tests.py --workers 4
+
+  # The only check that branch protection needs. Its name must not change.
+  release-quality-gate:
+    name: Release Quality Gate
+    # A skipped check counts as passed on GitHub, so this job must always run.
+    if: ${{ always() }}
+    needs: [unit-tests, validation, documents, packages, reproducible, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every mandatory job must have succeeded
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: python3 tools/quality_gate.py
