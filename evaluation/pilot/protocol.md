@@ -61,3 +61,13 @@ Counts and percentages per arm, and a list of every failure. No significance tes
 - Arms B and C were told to use the skill. Whether the skill starts by itself is not tested.
 - The runs take place in the product owner's Claude Code setup. Arm A can see the name and description of an installed copy of the skill, although it may not use it. Its logs are checked for this.
 - The agents run on the same computer that stores the encrypted key. The logs are checked for every file they opened.
+
+## Changes and clarifications after the runs
+
+No case, key, prompt or tolerance was changed. These points were decided or found after the runs had finished:
+
+1. **Engine use.** The protocol did not say when a figure "matches" a calculator output. The rule is: the calculator printed a number that rounds to the figure at the number of decimals given in the reply. A first version with a fixed tolerance gave lower counts (B 17, C 35 of 45) because it rejected figures rounded to one decimal.
+2. **Citation validity.** The protocol allowed yes or no. Some sources covered the interval but not the test, so a third result, "partly", was added. The author of the project made this judgement, not the blind graders.
+3. **Graders.** One grader was Claude Sonnet 5.5, the other Claude Opus 5.5.
+4. **Web use.** The first count of opened pages missed downloads made with shell commands. The published count includes them.
+5. **Unequal access.** In C09 arm A the NIST site refused a script, and Claude Code's permission check blocked the second attempt. C10 arm A reached the same page with a different command.
