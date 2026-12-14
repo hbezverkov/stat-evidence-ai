@@ -10,6 +10,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 
 # These names were importable from this file in v0.1.0 and stay available here.
 from statevidence import __version__
+from statevidence.amounts import NUMBER_FORMATS
 from statevidence.campaign_audit import GROUPS, audit
 from statevidence.campaign_file import REQUIRED
 from statevidence.comparison import compare
@@ -25,6 +26,8 @@ def build_parser():
     campaign.add_argument('csv_path')
     campaign.add_argument('--outcome-map', metavar='CODE=MEANING,...',
                           help='user-confirmed meaning of other outcome codes, for example Y=yes,N=no')
+    campaign.add_argument('--number-format', choices=NUMBER_FORMATS,
+                          help='user-confirmed way the file writes amounts: 1234.56, 1234,56 or both')
     experiment = commands.add_parser('ab')
     for count in ('a-success', 'a-total', 'b-success', 'b-total'):
         experiment.add_argument('--' + count, type=int, required=True)
@@ -35,7 +38,7 @@ def build_parser():
 def run(options):
     if options.command == 'audit':
         outcome_map = None if options.outcome_map is None else parse_outcome_map(options.outcome_map)
-        return audit(options.csv_path, outcome_map)
+        return audit(options.csv_path, outcome_map, options.number_format)
     return compare(options.a_success, options.a_total, options.b_success, options.b_total,
                    options.independent_units)
 

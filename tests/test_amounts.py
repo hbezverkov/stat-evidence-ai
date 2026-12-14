@@ -161,13 +161,13 @@ class AmountStatistics(unittest.TestCase):
         report = audit_amounts('20', '40', 'n/a', '')
         self.assertEqual(report['observed_amounts'], dict(n=2, mean=30.0, median=30.0))
         self.assertEqual(report['amount_parsing']['effect_on_statistics'], 'possible')
-        self.assertIn('1 of 3 filled-in amounts is not a number', ' '.join(report['warnings']))
+        self.assertIn('left out: 1 of 3 filled-in amounts', ' '.join(report['warnings']))
 
     def test_amounts_without_a_symbol_are_pointed_out(self):
         report = audit_amounts('$20', '40', '60')
         self.assertEqual(report['amount_parsing']['without_currency_symbol'], 2)
         self.assertEqual(report['observed_amounts']['n'], 3)
-        self.assertIn('2 amounts have no currency symbol', ' '.join(report['warnings']))
+        self.assertIn('Amounts without a currency symbol although others have one: 2', ' '.join(report['warnings']))
 
 
 class RecordCounts(unittest.TestCase):

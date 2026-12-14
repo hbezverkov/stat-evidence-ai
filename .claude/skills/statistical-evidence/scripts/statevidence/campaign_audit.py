@@ -1,8 +1,7 @@
 """Audit a campaign file: data quality first, then response rates if they can be trusted."""
-import math
-import statistics
 from collections import Counter, defaultdict
 
+from .amounts import describe_amount_problems, report_amounts
 from .campaign_file import read_campaign
 from .outcomes import (
     SMALL_GROUP_KNOWN_OUTCOMES, classify_outcome, list_unrecognized, rate_summary, unmapped_yes_no_codes)
@@ -11,36 +10,30 @@ from .untrusted_text import display, display_column, flag_text
 GROUPS = ('channel', 'offer_type', 'campaign_month')
 
 
-def audit(path, outcome_map=None):
+def audit(path, outcome_map=None, number_format=None):
     columns, rows = read_campaign(path)
+    quality = check_quality(columns, rows)
+    id_reasons = ['duplicate_or_missing_ids'] if has_unresolved_ids(quality) else []
     outcomes = [classify_outcome(row['responded'], outcome_map) for row in rows]
     unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']
-    quality = check_quality(columns, rows)
     codes = unmapped_yes_no_codes(unrecognized)
-    reasons = reasons_to_withhold_rates(quality, codes)
-    overall = rate_summary(outcomes)
-    groups = {} if reasons else group_rates(rows, outcomes)
-    return dict(rows=len(rows), columns=len(columns), **quality,
-                customer_rates_blocked=bool(reasons), rates_blocked_reasons=reasons,
+    reasons = [*id_reasons, *(['unmapped_outcome_codes'] if codes else [])]
+    rates = report_rates(rows, outcomes, reasons)
+    amounts = report_amounts([row['purchase_amount'] for row in rows], number_format, id_reasons)
+    return dict(rows=len(rows), columns=len(columns), **quality, **rates, **amounts,
                 outcome_map=outcome_map or {}, unrecognized_outcomes=list_unrecognized(unrecognized),
-                outcome_counts={kind: overall[kind] for kind in ('yes', 'no', 'unknown', 'invalid')},
-                overall=None if reasons else overall,
-                groups=groups, group_notes=describe_groups(groups),
                 flagged_text=flag_text(columns, rows, (*GROUPS, 'responded')),
-                observed_amounts=summarize_amounts(None if has_unresolved_ids(quality) else rows),
-                warnings=describe_problems(quality, codes, overall))
+                warnings=[*describe_problems(quality, codes, rates['outcome_counts'], amounts),
+                          *describe_amount_problems(amounts['amount_parsing'])])
 
 
 def check_quality(columns, rows):
     copies = Counter(row['customer_id'] for row in rows if row['customer_id'])
-    amounts = [read_amount(row['purchase_amount']) for row in rows if row['purchase_amount']]
     return dict(missing={display_column(position, column): sum(not row[column] for row in rows)
                          for position, column in enumerate(columns, 1)},
                 duplicate_id_extra_rows=sum(count - 1 for count in copies.values()),
                 missing_ids=sum(not row['customer_id'] for row in rows),
-                invalid_days=sum(not is_day_count(row['days_since_last_purchase']) for row in rows),
-                invalid_amounts=amounts.count(None),
-                negative_amounts=sum(amount is not None and amount < 0 for amount in amounts))
+                invalid_days=sum(not is_day_count(row['days_since_last_purchase']) for row in rows))
 
 
 def is_day_count(cell):
@@ -51,26 +44,18 @@ def is_day_count(cell):
         return False
 
 
-def read_amount(cell):
-    """Return the amount, or None if the cell is not a finite number."""
-    try:
-        amount = float(cell)
-    except ValueError:
-        return None
-    return amount if math.isfinite(amount) else None
-
-
 def has_unresolved_ids(quality):
     return bool(quality['duplicate_id_extra_rows'] or quality['missing_ids'])
 
 
-def reasons_to_withhold_rates(quality, codes):
-    reasons = []
-    if has_unresolved_ids(quality):
-        reasons.append('duplicate_or_missing_ids')
-    if codes:
-        reasons.append('unmapped_outcome_codes')
-    return reasons
+def report_rates(rows, outcomes, reasons):
+    """Response rates for all rows and for each group, unless there are reasons to withhold them."""
+    overall = rate_summary(outcomes)
+    groups = {} if reasons else group_rates(rows, outcomes)
+    return dict(customer_rates_blocked=bool(reasons), rates_blocked_reasons=reasons,
+                outcome_counts={kind: overall[kind] for kind in ('yes', 'no', 'unknown', 'invalid')},
+                overall=None if reasons else overall,
+                groups=groups, group_notes=describe_groups(groups))
 
 
 def group_rates(rows, outcomes):
@@ -104,16 +89,7 @@ def describe_groups(tables):
     return notes
 
 
-def summarize_amounts(rows):
-    """Summarise valid amounts. Without trustworthy rows (None) every figure is withheld."""
-    if rows is None:
-        return dict(n=None, mean=None, median=None)
-    amounts = [amount for row in rows if (amount := read_amount(row['purchase_amount'])) is not None]
-    return dict(n=len(amounts), mean=statistics.mean(amounts) if amounts else None,
-                median=statistics.median(amounts) if amounts else None)
-
-
-def describe_problems(quality, codes, overall):
+def describe_problems(quality, codes, outcome_counts, amounts):
     listed_codes = ', '.join(f'"{code}"' for code in codes)
     problems = (
         (has_unresolved_ids(quality),
@@ -121,9 +97,9 @@ def describe_problems(quality, codes, overall):
         (quality['missing']['purchase_amount'], 'Missing amounts were not imputed as zero.'),
         (codes, f'Outcome codes {listed_codes} look like yes/no. Rates are withheld until the user confirms '
                 'their meaning; then rerun with --outcome-map, for example Y=yes,N=no.'),
-        (overall['unknown'] or overall['invalid'],
+        (outcome_counts['unknown'] or outcome_counts['invalid'],
          'Unknown/invalid outcomes excluded from observed rates; inspect bounds.'),
-        (quality['invalid_days'] or quality['invalid_amounts'], 'Invalid numeric cells require review.'),
-        (quality['negative_amounts'], 'Negative purchase amounts require business review.'),
-        (not overall['total'], 'No data rows; rates undefined.'))
+        (quality['invalid_days'] or amounts['invalid_amounts'], 'Invalid numeric cells require review.'),
+        (amounts['negative_amounts'], 'Negative purchase amounts require business review.'),
+        (not sum(outcome_counts.values()), 'No data rows; rates undefined.'))
     return [message for applies, message in problems if applies]
