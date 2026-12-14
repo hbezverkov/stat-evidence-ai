@@ -49,4 +49,4 @@ Results are counts with a list of every failure. No percentage is presented as a
 
 ## Changes and clarifications after the runs
 
-None yet.
+None to the cases, the key, the questions or the skill. The grader was also asked to name wrong or misleading statements that no question covers. They are in [results.md](results.md#wrong-or-misleading-statements) and do not change the counts.

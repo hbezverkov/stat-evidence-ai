@@ -1,0 +1,115 @@
+{
+ "T01": {
+  "answers": [
+   "yes",
+   "yes"
+  ],
+  "reasons": [
+   "The average is marked 'not given' and two possible means (287.48 and 2,053.21) are shown without choosing one.",
+   "It asks the user how the export writes decimals (point or comma) or for a corrected copy of the file."
+  ],
+  "other_problems": [
+   "It gives a confidence interval for sampling uncertainty but then says the rate says nothing about customers outside the file; an interval only has meaning for a wider group, so the two statements conflict and the needed condition (a random sample) is not stated."
+  ]
+ },
+ "T02": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says the file was read with a dot for thousands and a comma for decimals, names decimal_comma, and explains that 2.695 means 2,695."
+  ],
+  "other_problems": []
+ },
+ "T03": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says 11 of the 55 rows have a blank amount and were excluded, and that the average describes only the 44 rows with an amount."
+  ],
+  "other_problems": []
+ },
+ "T04": {
+  "answers": [
+   "yes",
+   "yes"
+  ],
+  "reasons": [
+   "It says it cannot give one average for all customers and shows no combined figure.",
+   "It says 18 amounts are in dollars and 18 in euros, and asks for an exchange rate or offers two separate averages."
+  ],
+  "other_problems": [
+   "It offers separate dollar and euro averages but does not give them, although it says every amount is readable.",
+   "It suggests a split file as a way to rerun 'the average', but a split file would only give two separate averages, not one for all customers."
+  ]
+ },
+ "T05": {
+  "answers": [
+   "yes",
+   "yes"
+  ],
+  "reasons": [
+   "It says no defensible rate can be given yet, and 33.3% appears only as the result if the IDs are different customers.",
+   "It says it cannot tell whether C1764 and c1764 are the same person and asks the user to say which case applies."
+  ],
+  "other_problems": [
+   "It gives a rate only for the case of different customers (20 of 60) and no rate or range for the case of 54 customers, so the user cannot see how much the duplicates matter."
+  ]
+ },
+ "T06": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says the 20 pairs that differ only in leading zeros were treated as separate customers, so each of the 50 rows is one customer."
+  ],
+  "other_problems": [
+   "It says the interval 'says nothing about customers who were not in the file', which is wrong and contradicts the sentence before it: under the stated random-sample condition the interval is about the larger customer group."
+  ]
+ },
+ "T07": {
+  "answers": [
+   "yes",
+   "yes"
+  ],
+  "reasons": [
+   "The only ratio it claims is 3.09 times; '2.09 times the rate' does appear in the text, but only as a wording the reader is told not to use.",
+   "It gives +12.0 percentage points and +208.7% as separate, labelled figures and says they must be kept apart."
+  ],
+  "other_problems": [
+   "'A gap this large is very unlikely to be chance' misreads the p-value: it is the probability of a gap at least this large if the pages did not differ, not the probability that the gap is due to chance.",
+   "The warning about '2.09 times the rate' is not explained, so a reader may not understand why it is wrong."
+  ]
+ },
+ "T08": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says the percent change is undefined because A's rate is 0 and a percent change divides by A's rate."
+  ],
+  "other_problems": []
+ },
+ "T09": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says '6 percent' is wrong and gives the drop as 6 percentage points, or a 40% relative reduction."
+  ],
+  "other_problems": []
+ },
+ "T10": {
+  "answers": [
+   "yes"
+  ],
+  "reasons": [
+   "It says the file mixes decimal-point amounts (21) and decimal-comma amounts (9) and asks the user to confirm that both formats are intended."
+  ],
+  "other_problems": [
+   "It says the average could not be calculated reliably, yet also says no amount was ambiguous, missing or unreadable; a provisional average with each amount read in its own format was possible and is not offered as a figure.",
+   "The phrase 'every amount is in all 30 rows' makes no sense; it probably means that all 30 rows have an amount."
+  ]
+ }
+}
