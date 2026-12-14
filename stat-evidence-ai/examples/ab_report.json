@@ -1,0 +1,28 @@
+{
+  "a": {
+    "success": 20,
+    "total": 100,
+    "rate": 0.2,
+    "wilson_95": [
+      0.1333669333310325,
+      0.2888291655931589
+    ]
+  },
+  "b": {
+    "success": 30,
+    "total": 100,
+    "rate": 0.3,
+    "wilson_95": [
+      0.2189488529493276,
+      0.3958485463334666
+    ]
+  },
+  "difference_percentage_points": 9.999999999999998,
+  "relative_lift": 0.4999999999999999,
+  "fisher_two_sided_p": 0.14120674630517255,
+  "limitations": [
+    "Independence asserted, not verified.",
+    "Arm intervals are not an interval for the difference.",
+    "No sequential or multiplicity correction; causal interpretation requires credible design."
+  ]
+}

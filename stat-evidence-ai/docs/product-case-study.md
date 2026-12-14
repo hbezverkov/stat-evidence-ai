@@ -1,0 +1,33 @@
+# Product case study | StatEvidence AI v0.1
+
+## Product hypothesis
+A business analyst or product manager using a structured statistical skill plus deterministic calculations will make fewer denominator and missing-data errors than with an unstructured AI chat alone. This is a hypothesis, not a measured result.
+
+## Users and job to be done
+When I analyze a campaign or product experiment, I want to distinguish credible evidence from missing or inconsistent data so I can recommend an action without overstating the result.
+
+## MVP requirements
+| Requirement | Acceptance criterion | Current status |
+|---|---|---|
+| Data integrity | Invalid schema fails clearly; duplicate IDs block customer-level rates | Local tests |
+| Traceability | Every rate has explicit numerator and denominator | Local tests |
+| Missing outcome handling | Unknown and invalid outcomes remain visible | Local tests |
+| Experiment calculation | Known-answer comparisons match; invalid counts rejected | Local tests |
+| Academic grounding | Methods have links to primary academic sources | Source index; live agent retrieval untested |
+| Reliable agent behavior | Correct method, citations, and communication across evaluation cases | Not yet evaluated |
+
+## Demo interpretation
+In the synthetic campaign, 5 of 10 known outcomes are positive, with two additional unresolved outcomes. The 12-row base gives worst/best-case bounds of 5/12 and 7/12. Comparing channels without accounting for sample size, selection effects and missing responses would be premature. First resolve the unknown outcomes, verify purchase-data semantics and confirm whether campaign assignments were randomized.
+
+## Metrics and evaluation design
+Primary: exact numeric correctness and correct denominators. Secondary: method selection, correct uncertainty, factual citation accuracy, valid abstention and practical interpretation. Compare a fixed baseline assistant against the same model with the skill using identical prompts and data; track model/version, date, tool availability and repetitions. Use independently checked expected answers and blinded reviewer scoring. Report per-category counts and confidence intervals where appropriate, not just an aggregate score. Target 95% numeric correctness on a future 100+ case benchmark; no achieved agent score is claimed.
+
+## Risks and mitigations
+- Incorrect input semantics: explicit schema and assumptions; request a data dictionary when necessary.
+- Model overconfidence: deterministic outputs, warnings, human review and an abstention policy.
+- Textbook copyright: link to authoritative sources; review license before reuse.
+- Privacy: synthetic public examples, local calculation, no credential or network dependency in the calculator.
+- Deployment gap: test the skill in Claude before claiming end-to-end compatibility.
+
+## Portfolio ownership
+Record actual contributions, AI assistance, design decisions and validation activities in the project history. Do not represent generated implementation as independently authored or claim usage, revenue or performance without evidence.

@@ -1,0 +1,2 @@
+Fisher exact: 389 cases; maximum absolute p-value difference 2.22e-16 vs SciPy 1.17.0.
+Wilson: 151 cases; maximum absolute endpoint difference 2.22e-16 vs statsmodels 0.14.6.

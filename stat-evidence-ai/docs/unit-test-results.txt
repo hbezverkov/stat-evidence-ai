@@ -1,0 +1,37 @@
+test_all_unknown (test_analysis.TestAnalysis.test_all_unknown) ... ok
+test_bad_number (test_analysis.TestAnalysis.test_bad_number) ... ok
+test_bounds (test_analysis.TestAnalysis.test_bounds) ... ok
+test_cap (test_analysis.TestAnalysis.test_cap) ... ok
+test_columns (test_analysis.TestAnalysis.test_columns) ... ok
+test_denominator (test_analysis.TestAnalysis.test_denominator) ... ok
+test_difference (test_analysis.TestAnalysis.test_difference) ... ok
+test_duplicate_blocks (test_analysis.TestAnalysis.test_duplicate_blocks) ... ok
+test_empty (test_analysis.TestAnalysis.test_empty) ... ok
+test_fisher_extreme (test_analysis.TestAnalysis.test_fisher_extreme) ... ok
+test_fisher_identical (test_analysis.TestAnalysis.test_fisher_identical) ... ok
+test_fisher_swap (test_analysis.TestAnalysis.test_fisher_swap) ... ok
+test_group_reconciliation (test_analysis.TestAnalysis.test_group_reconciliation) ... ok
+test_independence_required (test_analysis.TestAnalysis.test_independence_required) ... ok
+test_invalid (test_analysis.TestAnalysis.test_invalid) ... ok
+test_invalid_counts (test_analysis.TestAnalysis.test_invalid_counts) ... ok
+test_malformed_row (test_analysis.TestAnalysis.test_malformed_row) ... ok
+test_missing_amounts (test_analysis.TestAnalysis.test_missing_amounts) ... ok
+test_missing_group (test_analysis.TestAnalysis.test_missing_group) ... ok
+test_missing_id_blocks (test_analysis.TestAnalysis.test_missing_id_blocks) ... ok
+test_negative_amount (test_analysis.TestAnalysis.test_negative_amount) ... ok
+test_negative_days (test_analysis.TestAnalysis.test_negative_days) ... ok
+test_no (test_analysis.TestAnalysis.test_no) ... ok
+test_normalization (test_analysis.TestAnalysis.test_normalization) ... ok
+test_observed_amount_mean (test_analysis.TestAnalysis.test_observed_amount_mean) ... ok
+test_rate (test_analysis.TestAnalysis.test_rate) ... ok
+test_rows (test_analysis.TestAnalysis.test_rows) ... ok
+test_unknown (test_analysis.TestAnalysis.test_unknown) ... ok
+test_wilson_half (test_analysis.TestAnalysis.test_wilson_half) ... ok
+test_wilson_zero (test_analysis.TestAnalysis.test_wilson_zero) ... ok
+test_yes (test_analysis.TestAnalysis.test_yes) ... ok
+test_zero_baseline (test_analysis.TestAnalysis.test_zero_baseline) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.011s
+
+OK

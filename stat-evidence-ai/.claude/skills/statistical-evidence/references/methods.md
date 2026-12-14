@@ -1,0 +1,12 @@
+# Method notes (original implementation guidance)
+
+## Campaign schema
+Required CSV headers: `customer_id`, `channel`, `offer_type`, `campaign_month`, `days_since_last_purchase`, `purchase_amount`, `responded`. Exactly one row per customer is assumed. Outcome accepts yes/no (case-insensitive); blank is unknown; other tokens are invalid. Empty cells are missing, not zero. Duplicate or missing customer IDs block customer-level rates. Days must be nonnegative integers; amounts must be finite numbers (negative amounts are flagged for business review, not assumed to be errors). Group labels are kept as supplied after trimming; harmonize inconsistent categories only with documented rules.
+
+Observed response rate = yes / (yes + no). If no known responses exist, the rate is undefined. The conservative bounds among all listed rows are yes / total and (yes + unknown + invalid) / total; these are missing-outcome sensitivity bounds, NOT confidence intervals. The amounts summary uses numeric, observed values only; it does not estimate revenue across all customers. The grouping tables reconcile all rows, including missing category labels.
+
+## Binary randomized experiment
+Define A as control and B as treatment. Difference in rates = p_B - p_A; relative lift = (p_B - p_A)/p_A, undefined when p_A = 0. Report difference in percentage points (100 times the difference). The calculator reports Wilson 95% intervals for each arm (not an interval for their difference) and a two-sided Fisher exact p-value, defined by summing fixed-margin table probabilities no greater than that of the observed table. The method requires independent units and a defensible sampling or randomization design. It does not adjust for repeated peeking, clustered assignments, or multiple comparisons. A p-value is not the probability that the null hypothesis is true. A small p-value does not establish useful business impact. Do not automatically declare a winner; consider costs, guardrails and prespecified criteria.
+
+## General method selection (not implemented)
+Use a paired method for matched measurements, Welch's t-test for an appropriate independent two-mean comparison, and regression for explicitly specified relationships. Check independence, distributions, confounders and measurement quality. For predictive models, distinguish holdout performance from training performance. See sources for further study. Do not claim these methods have been tested by this project.

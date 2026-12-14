@@ -1,0 +1,13 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+S001,email,discount,January,12,60,yes
+S002,email,discount,January,28,,no
+S003,email,loyalty,February,120,,no
+S004,email,discount,February,40,45,yes
+S005,social,discount,January,7,80,yes
+S006,social,loyalty,February,90,,no
+S007,social,loyalty,March,75,,
+S008,social,discount,March,21,25,yes
+S009,direct mail,loyalty,January,130,,no
+S010,direct mail,discount,March,62,,no
+S011,direct mail,loyalty,March,20,55,yes
+S012,,discount,February,32,,pending
