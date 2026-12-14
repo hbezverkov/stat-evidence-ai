@@ -38,11 +38,14 @@
 | D-34 | 2026-12-14 | Keep version 0.2.0 for the corrected package, and keep the tested package. The retest tells them apart by a sentence of the skill | v0.2.0 is not released, so this is a test build. A new version number would change the calculator | Version 0.2.1 or a third release candidate | Engineering |
 | D-35 | 2026-12-14 | Repeat test 2 once, and run test 3 once as smoke test | Test 2 failed. Test 3 shows the likely side effect: a rate given although it should be held back | Repeat all five tests | Engineering, scope set by the product owner |
 | D-36 | 2026-12-14 | Limit the developer's own check to two batches of three runs, planned in writing, each run once and reported | Repeating a test until it passes would prove nothing | No check before the retest, or more rounds | Engineering, following the product owner's instruction |
+| D-37 | 2026-12-14 | Merge only after the corrected package is confirmed as installed. The first retest ran with the old package (checksum shown in claude.ai), so it does not count, and the corrected package is tested once | The sentence check was skipped, and both packages show version 0.2.0 | Merge on the reported behaviour alone | Product owner (condition); engineering (evidence) |
+| D-38 | 2026-12-14 | Do not correct the sample size that Claude suggested without a calculation in test 3. Add it to SE-21 in v0.3.0 | v0.2.0 has no power calculation, and the finding does not block the release | Another correction round | Product owner |
+| D-39 | 2026-12-14 | Order the backlog for v0.3.0 by ten topics, starting with CSV and Excel tables. Established packages may be proposed, but nothing is added or built yet | More value for users than another reliability round | The earlier order, with power before description and without packages | Product owner |
 
 ## Open decisions
 
-1. Whether the [retest](../evaluation/acceptance-v0.2.0/retest.md) in claude.ai passes, so that pull request 2 can be merged.
+1. Whether the corrected package passes the [retest](../evaluation/acceptance-v0.2.0/retest.md) in claude.ai, so that pull request 2 can be merged. The first attempt ran with the old package.
 2. Whether to publish v0.2.0, with its tag and GitHub release.
-3. The scope of v0.3.0 and whether the calculator may use other packages; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
+3. The scope of v0.3.0 and whether the calculator may use SciPy, statsmodels and openpyxl; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
 4. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
 5. Whether to ask OpenStax for permission (D-02).

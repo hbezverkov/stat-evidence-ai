@@ -88,7 +88,7 @@ No external textbook content, private company data, or real customer records are
 |---|---|---|
 | v0.1 (published in this repository) | Audit + binary comparison | Local regression tests pass; synthetic demo reproducible |
 | v0.2 | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
-| v0.3 (planned) | Statistics for graduate business analytics | [Backlog](docs/backlog-v0.3.0.md): means, power, chi-square, ANOVA and regression, each checked against an independent reference |
+| v0.3 (planned) | Statistics for graduate business analytics | [Backlog](docs/backlog-v0.3.0.md): CSV and Excel tables, descriptive statistics, distributions, intervals and tests for averages, and power. Then correlation and regression |
 | v0.4 | Agent evaluation | Fixed benchmark of 100+ original cases, harder than the pilot and repeated; compare base assistant vs skill |
 | v1.0 | Usability and distribution | Demonstrated installation, usability testing, security and license review |
 | Later | Standalone application and provider-independent agent | Design after v0.4; the engine already runs without any AI provider |

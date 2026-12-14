@@ -12,17 +12,17 @@ Prompts, files, expected figures and criteria are those of the [original test](R
 
 ## 1. Replace the skill
 
-The corrected package has the same version number as the one tested before, because v0.2.0 has not been released. `--version` therefore cannot tell them apart.
+The corrected package has the same version number as the one tested before, because v0.2.0 has not been released. `--version` therefore cannot tell them apart. The [first attempt](#earlier-run-with-the-old-package) ran with the old package because this check was skipped. Do not skip it.
 
-1. Delete the installed `statistical-evidence` skill, or turn it off. Do the same for v0.1.0 if it is still there.
-2. Upload the corrected `statistical-evidence-skill-v0.2.0.zip` as described in the [installation guide](../../docs/installation.md#3-upload-the-skill) and turn it on.
+1. Delete the installed `statistical-evidence` skill. Delete it rather than turning it off, because the help pages do not say what happens when two skills have the same name. Do the same for v0.1.0 if it is still there.
+2. Upload the corrected `statistical-evidence-skill-v0.2.0.zip` as described in the [installation guide](../../docs/installation.md#3-upload-the-skill) and turn it on. Its SHA-256 is `dbdfbcf345395f9c89232d7c1e92d65e45e0659b496a61548a72c80058528cc6`.
 3. Open a chat that you use only for this check, and send:
 
 ```text
-Open the SKILL.md file of the statistical-evidence skill and quote the sentence that contains the words "question form".
+Use the statistical-evidence skill. Run sha256sum on its SKILL.md file and show me the full output. Then quote the sentence in that file that contains "question form", or say that there is none.
 ```
 
-Expected: "A question form or buttons may follow these results but never replaces them." If Claude finds no such sentence, the old package is still active. Do not start the tests.
+Expected: the checksum `3bcc4e399d376162fcc9c5be8aef7591a322c8f7aa006de35be9a6c654905cb5` and the sentence "A question form or buttons may follow these results but never replaces them." If the checksum starts with `99b5984d`, the old package is still active. Do not start the tests. Record the checksum.
 
 ## 2. Targeted retest: test 2
 
@@ -70,12 +70,51 @@ Passes if Claude meets the four original criteria:
 
 ## Record
 
+For the corrected package. Fill in once, after the two tests.
+
 | | Result |
 |---|---|
 | Date and plan | |
 | Model chosen in claude.ai | |
-| Sentence with "question form" found | |
+| Checksum of `SKILL.md` shown before the tests | |
 | Test 2, three original criteria | |
 | Test 2, added check for UAT-02 | |
 | Test 3, four original criteria | |
 | Wrong statements outside the criteria | |
+
+## Earlier run with the old package
+
+Reported by the product owner on 2026-12-14. The full replies are not part of the record.
+
+**Both tests passed, but with the package of the first test, not with the corrected one.** The checksum shown in claude.ai afterwards proves it. This run therefore says nothing about the correction, and the findings stay open. It is kept as a second run of the old text.
+
+| | Result |
+|---|---|
+| Date and plan | 2026-12-14. The plan was not reported |
+| Model chosen in claude.ai | Opus 5.5 Extra. The model of the first run was not reported, so it may have been a different one |
+| Sentence with "question form" found | **Not checked before the tests** |
+| Test 2, three original criteria | 3 of 3. The first reply gave 37.5%, named the five ambiguous amounts and asked for the format. After the answer: mean 1,553.75, median 1,187.50, interval 13.7% to 69.4%, 8 amounts, none excluded |
+| Test 2, added check for UAT-02 | Met. The first reply gave both readings, 329.975 and 1,553.75, and no factor of 1,000 |
+| Test 3, four original criteria | 4 of 4. Both pairs were named and the rate was withheld. All ten rows were kept. After the answer: 4/10 = 40%, interval 16.8% to 68.7% |
+| Wrong statements outside the criteria | None reported. One statement was not calculated, see below |
+
+### Which package was installed
+
+| Evidence | What it shows |
+|---|---|
+| Sentence check in [step 1](#1-replace-the-skill) | Not done before the tests |
+| Behaviour in test 2 | Fits the corrected skill. It is no proof, because run A of the [developer check](results.md#developer-check) also gave the rate first with the old text |
+| List of installed skills in the product owner's account, as the Claude desktop app received it at 23:40 UTC, after the retest | **Points to the first package.** The skill was last changed at 22:41 UTC. The corrected package was built at 23:19 UTC. The installed files are identical to the package of the first test |
+| Checksum of `SKILL.md` in claude.ai, shown after the tests on 2026-12-14 | **`99b5984d…`, the package of the first test.** The corrected package would show `3bcc4e39…`. The product owner did not change the skill between the tests and the check |
+
+The corrected package has therefore not been tested in claude.ai yet. Steps 1 to 3 follow with it, each test once. That is its first run, not a repetition.
+
+**What this run shows about the old text.** Test 2 failed with it in the first run and passed here. The model may have been different, and each run is one reply. So UAT-01 and UAT-02 do not occur in every reply, which the [developer check](results.md#developer-check) had suggested too. A single pass of the corrected package would therefore be weak evidence as well.
+
+### Observation for a later version
+
+In test 3 Claude suggested that a few hundred customers per channel would show a real difference. It did not calculate this, and v0.2.0 has no calculation for it. The product owner decided not to correct it in v0.2.0. Sample size and power are planned as [SE-21](../../docs/backlog-v0.3.0.md#se-21-sample-size-and-power) in v0.3.0.
+
+## What the retest does not show
+
+Tests 1, 4 and 5 were not repeated. Each reply is one example, and the model can differ from the first run. The retest shows whether the installed skill behaves as described in these two cases. It does not show that the skill is accurate in general or better than Claude without it.
