@@ -1,7 +1,7 @@
-# Product case study | StatEvidence AI v0.1
+# Product case study | StatEvidence AI
 
 ## Product hypothesis
-A business analyst or product manager using a structured statistical skill plus deterministic calculations will make fewer denominator and missing-data errors than with an unstructured AI chat alone. This is a hypothesis, not a measured result.
+A business analyst or product manager using a structured statistical skill plus deterministic calculations will make fewer denominator and missing-data errors than with an unstructured AI chat alone. This is a hypothesis. The [pilot](../evaluation/pilot/results.md) did not confirm it: Claude without the skill already avoided almost all of these errors on routine questions. The measured benefit so far is that more figures come from a tested calculator and can be recalculated.
 
 ## Users and job to be done
 When I analyze a campaign or product experiment, I want to distinguish credible evidence from missing or inconsistent data so I can recommend an action without overstating the result.
@@ -12,9 +12,9 @@ When I analyze a campaign or product experiment, I want to distinguish credible 
 | Data integrity | Invalid schema fails clearly; duplicate IDs block customer-level rates | Local tests |
 | Traceability | Every rate has explicit numerator and denominator | Local tests |
 | Missing outcome handling | Unknown and invalid outcomes remain visible; Y/N and 1/0 codes never change a rate silently | Local tests |
-| Experiment calculation | Known-answer comparisons match; invalid counts rejected; interval for the difference at any sample size | Local tests; checked against SciPy and Statsmodels |
+| Experiment calculation | Known-answer comparisons match; invalid counts rejected; interval for the difference at any sample size | Local tests; checked against SciPy and Statsmodels, up to 100 million units |
 | Academic grounding | Methods have links to primary academic sources | Section-level links for each implemented method; no retrieval system |
-| Reliable agent behavior | Correct method, citations, and communication across evaluation cases | Two smoke tests; not yet evaluated |
+| Reliable agent behavior | Correct method, citations, and communication across evaluation cases | Pilot with 20 cases, one run each; no accuracy claim |
 
 ## Demo interpretation
 In the synthetic campaign, 5 of 10 known outcomes are positive, with two additional unresolved outcomes. The 12-row base gives worst/best-case bounds of 5/12 and 7/12. Comparing channels without accounting for sample size, selection effects and missing responses would be premature. First resolve the unknown outcomes, verify purchase-data semantics and confirm whether campaign assignments were randomized.

@@ -1,13 +1,13 @@
 # StatEvidence AI
 
-**A textbook-referenced statistical reasoning skill with deterministic calculation tools and explicit evidence checks.**
+**A textbook-referenced statistical analysis skill with a verified Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
 
-> v0.1.0, with v0.2.0 in development | Portfolio prototype | No API key or Python dependencies required for the calculator
+> v0.2.0 release candidate, not published | Portfolio prototype | The calculator needs only Python, no API key or packages
 
 ## The problem
 AI assistants can write persuasive analytical summaries even when counts conflict, missing outcomes are treated as failures, or a statistical test does not fit the study design. A confident narrative is not a substitute for defensible evidence.
 
-StatEvidence AI combines an installable Agent Skill, an academic source index and a reproducible Python calculation layer. It is designed for business analysts, product managers and statistics learners. It does not train or fine-tune a language model.
+StatEvidence AI combines an installable Agent Skill, an academic source index and a reproducible Python calculation layer. It is designed for business analysts, product managers and statistics learners.
 
 ## Architecture
 ```mermaid
@@ -21,17 +21,29 @@ flowchart LR
     F --> G[Human review and decision]
 ```
 
-## What works in v0.1
-- CSV audit: schema, missingness, duplicate IDs, invalid numeric cells and outcome normalization.
-- Response rates with explicit denominators, missing-outcome sensitivity bounds and reconciled breakdowns by channel, offer and month.
-- Binary A/B comparison: absolute change, relative lift, Wilson arm intervals and two-sided Fisher exact test with an explicit independence gate.
-- Claude skill instructions, original method notes, source links, synthetic demo data and automated tests.
+## What it does today
+**Campaign files (CSV)**
+- Checks the columns, missing values, duplicate customers and invalid numbers.
+- Reports every response rate with its numerator, denominator and Wilson 95% interval, in total and by channel, offer and month. Small groups are marked.
+- Shows how far missing outcomes could move the rate.
+- Withholds rates instead of guessing when codes such as Y/N or 1/0 are not explained. You confirm them with `--outcome-map Y=yes,N=no`.
+- Shortens and locates unusually long text in labels, because data can contain instructions aimed at an AI.
 
-## Added for v0.2 (tested, not released)
-- Outcome codes such as Y/N or 1/0 no longer distort the response rate. Rates are withheld until you confirm the meaning with `--outcome-map Y=yes,N=no`, and every unrecognised value is listed with its count.
-- Newcombe 95% interval for the A/B difference.
-- A/B tests above 10,000 units. The report names the test it used and why: Fisher exact, or a pooled z-test for large samples.
-- A note when the interval and the test disagree, so borderline evidence is not oversold.
+**A/B tests with a yes/no outcome**
+- Absolute difference with a Newcombe 95% interval, and the relative lift.
+- Fisher's exact test, or a pooled z-test for large samples. The report names the test and the reason. Tested up to 100 million units in total.
+- A note when the interval and the test disagree, so that borderline evidence is not oversold.
+
+**Sources**
+- A [reference index](.claude/skills/statistical-evidence/references/methods_index.json) gives each of the four methods a source with section and link, its assumptions and a worked example that the tests recalculate.
+
+The [changelog](CHANGELOG.md) shows what is new since v0.1.0. v0.2.0 is a release candidate and has not been published.
+
+## What it is not
+- It is a skill for Claude plus a calculator. A standalone agent that works with several AI providers is planned, not built.
+- Claude has not been retrained or fine-tuned. The skill gives it instructions and a tool.
+- There is no textbook retrieval system. The index covers the four implemented methods only.
+- Other statistics, such as means, regression or ANOVA, are outside the tested calculator.
 
 ## Quick start (Python 3.10+)
 From the repository root:
@@ -43,7 +55,7 @@ python .claude/skills/statistical-evidence/scripts/analyze.py ab --a-success 20 
 The last command is an illustrative independent-unit experiment, not an actual trial.
 
 ## Claude installation
-Zip the `.claude/skills/statistical-evidence` folder with the `SKILL.md` inside it. In Claude, enable code execution/file creation if required, open Customize > Skills, choose Create/Upload a skill, and upload the ZIP. UI and permissions can vary. For Claude Code, open this repository as a project; the skill is in the conventional `.claude/skills` directory.
+Build the packages with `python tools/build_packages.py`. This creates `dist/statistical-evidence-skill-v<version>.zip` and a file with checksums, and needs Git. Without Git, zip the `.claude/skills/statistical-evidence` folder yourself. There is no published download yet. In Claude, enable code execution/file creation if required, open Customize > Skills, choose Create/Upload a skill, and upload the ZIP. UI and permissions can vary. For Claude Code, open this repository as a project; the skill is in the conventional `.claude/skills` directory.
 
 Official guidance: [Agent Skills](https://github.com/anthropics/skills) and [Claude custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills).
 
@@ -53,23 +65,31 @@ Try: “Use Statistical Evidence to audit the attached synthetic campaign CSV. R
 The synthetic campaign has 12 rows: 5 yes, 5 no, 1 unknown, 1 invalid. The observed response rate is **5/10 = 50%**; among all 12 rows, sensitivity bounds are **41.7%–58.3%**, not a confidence interval. Seven purchase amounts are missing; none are imputed as zero. See [actual machine-generated output](examples/campaign_report.json) and [case study](docs/product-case-study.md).
 
 ## Evaluation and limits
-The unit tests check known examples and failure conditions. See [evaluation report](docs/evaluation.md). Unit-test success is not proof that Claude selects the correct method, retrieves accurate citations or produces reliable narratives. The v0.1.0 skill was installed in the Claude desktop app and passed two [smoke tests](docs/validation/v0.1.0-validation.md#skill-tests-in-claude); that shows it runs, not how accurate it is. Upload through claude.ai has not been tested. No external textbook content, private company data, or real customer records are bundled.
+The calculator and Claude's answers are checked separately.
+
+- **Calculator:** unit tests, comparison with SciPy and Statsmodels, branch coverage and mutation testing. See the [release criteria](docs/release-criteria.md) for the current results.
+- **Claude with the skill:** a [pilot with 20 cases](evaluation/pilot/results.md), each answered without the skill, with v0.1.0 and with v0.2.0. Correct figures: 44, 43 and 45 of 45. This does not show that the skill improves accuracy, because Claude already got almost everything right without it. With v0.2.0, 41 of 45 figures came from the tested calculator, against 24 with v0.1.0.
+
+Upload through claude.ai has not been tested. No external textbook content, private company data, or real customer records are bundled.
 
 ## Product roadmap
 | Release | Focus | Exit criteria |
 |---|---|---|
-| v0.1 | Audit + binary comparison | Local regression tests pass; synthetic demo reproducible |
-| v0.2 | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
+| v0.1 (published in this repository) | Audit + binary comparison | Local regression tests pass; synthetic demo reproducible |
+| v0.2 (release candidate) | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
 | v0.3 | Broader inference, guided tutoring | Validated means, regression, paired tests and power analysis; independently reviewed examples |
-| v0.4 | Agent evaluation | Fixed benchmark of 100+ original cases; compare base assistant vs skill |
+| v0.4 | Agent evaluation | Fixed benchmark of 100+ original cases, harder than the pilot and repeated; compare base assistant vs skill |
 | v1.0 | Usability and distribution | Demonstrated installation, usability testing, security and license review |
+| Later | Standalone application and provider-independent agent | Design after v0.4; the engine already runs without any AI provider |
 
 ## Repository map
 - `.claude/skills/statistical-evidence/`: installable instructions, scripts, references
 - `examples/`: synthetic dataset and reproducible output
 - `tests/`: deterministic calculation and data-validation tests
-- `docs/`: product case study, evaluation report, [validation report](docs/validation/v0.1.0-validation.md) and [v0.2.0 backlog](docs/backlog-v0.2.0.md)
-- `.github/workflows/`: CI that runs the unit tests on every push and pull request
+- `evaluation/pilot/`: cases, answer key, replies and results of the pilot
+- `tools/`: script that builds and verifies the packages
+- `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [decision log](docs/decision-log.md), [backlog](docs/backlog-v0.2.0.md), [case study](docs/product-case-study.md), [development guide](docs/development.md) and the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md)
+- `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
 
 ## Academic references and licensing
 See [source index](.claude/skills/statistical-evidence/references/sources.md). Links are provided rather than redistributing textbook files. The code and original documentation are available under the [MIT License](LICENSE). That licence does not cover the linked sources, which keep their own terms.
