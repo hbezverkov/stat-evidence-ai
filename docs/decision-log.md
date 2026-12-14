@@ -32,6 +32,7 @@
 | D-28 | 2026-12-14 | Run the installation test in claude.ai with the v0.2.0 package, not with rc.2 | The skill text has changed since rc.2, and the tested skill must be the released one | Test rc.2 | Engineering |
 | D-29 | 2026-12-14 | Shorten the description of the skill from 274 to 190 characters | The help page of claude.ai allows 200. v0.1.0 was installed with 274, so the limit may not be enforced | Keep it | Engineering |
 | D-30 | 2026-12-14 | After v0.2.0, work on new statistical methods for graduate business analytics. No paid benchmark | The focus moves from reliability to product capability | More reliability work | Product owner |
+| D-31 | 2026-12-14 | Add one instruction to the skill on how to describe a p-value | Claude called results "very unlikely to be chance" in the targeted evaluation and in both rehearsals with a p-value. After the change, two of two repeats were right | Leave it for v0.3.0 | Engineering |
 
 ## Open decisions
 

@@ -60,11 +60,11 @@ It is the last job in `.github/workflows/tests.yml`. It waits for the unit tests
 
 The ruleset `Protect main` must require this check. A repository owner does this once:
 
-1. Open the repository, then **Settings > Rules > Rulesets > Protect main**.
-2. Under the branch rules, turn on **Require status checks to pass**.
-3. Click **Add checks**, type `Release Quality Gate` and choose it, with GitHub Actions as its source. GitHub offers a check only if it passed in this repository within the past seven days.
-4. Turn on **Require branches to be up to date before merging**, so that the check has run against the current `main`.
-5. Click **Save changes**.
+1. In the repository, open **Settings**. In the sidebar, under **Code, planning, and automation**, open **Rulesets > Rulesets** and click **Protect main**.
+2. Under **Automated verification**, turn on **Require status checks to pass**. More settings appear below it.
+3. Turn on **Require branches to be up to date before merging**, so that the check has run against the current `main`.
+4. Click **Add checks**, type `Release Quality Gate` and choose it. If a source is offered, choose GitHub Actions. GitHub offers a check only if it passed in this repository within the past seven days.
+5. Click **Save changes** at the bottom of the page.
 
 Do not rename the job. With another name, the required check would never report, and no pull request could be merged.
 

@@ -14,7 +14,7 @@ The calculator and Claude's answers are different things and are evaluated separ
 - Pilot cases with every figure correct: 16 of 17 without the skill, 16 with v0.1.0, 17 with v0.2.0, with one run per case.
 - Pilot cases in which every figure agrees with the calculator's output: 8 of 17 with v0.1.0, 14 with v0.2.0. Agreement does not prove that Claude took the number from there.
 - Four statements in the text of the pilot replies are wrong, all in the arms with the skill. The scoring did not cover them.
-- In the targeted evaluation Claude followed the new instructions for number formats, customer IDs and relative effects in 10 of 10 development cases. Three replies also contain wrong or misleading statements. The cases were written for these features, so this is not independent evidence. They ran with rc.2; since then the skill text has gained a list of limits to state.
+- In the targeted evaluation Claude followed the new instructions for number formats, customer IDs and relative effects in 10 of 10 development cases. Three replies also contain wrong or misleading statements. The cases were written for these features, so this is not independent evidence. They ran with rc.2; since then the skill text has gained a list of limits to state and an instruction on p-values.
 - No accuracy rate is claimed for Claude, with or without the skill. No users have been interviewed or tested.
 
 ## Next

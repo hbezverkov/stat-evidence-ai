@@ -8,7 +8,7 @@ Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calcu
 |---|---|---|---|
 | 1 | All six P0 findings and the four mandatory corrections are verified | P0: reproduced in v0.1.0, checked again in rc.2. F-19, K-12, F-13 and F-20: reproduced in rc.1, corrected in rc.2. See the [traceability matrix](traceability-matrix.md) and the [before-and-after report](validation/v0.2.0-rc.2-corrections.md) | Pass |
 | 2 | The original 32 tests pass | 32 of 32, file unchanged | Pass |
-| 3 | All new regression tests pass | 208 of 208 (240 in total) on Python 3.12 and 3.14. CI repeats them on Python 3.10 to 3.14, on Linux and Windows | Pass |
+| 3 | All new regression tests pass | 209 of 209 (241 in total) on Python 3.12 and 3.14. CI repeats them on Python 3.10 to 3.14, on Linux and Windows | Pass |
 | 4 | Branch coverage of the engine is at least 95% | 99% (430 statements, 100 branches) | Pass |
 | 5 | Mutation score of non-equivalent mutants is at least 85% | 99.83%; raw 98.87% | Pass |
 | 6 | All critical statistical faults are detected | 73 of 73 hand-picked faults | Pass |

@@ -10,6 +10,7 @@ The calculator is the one of v0.2.0-rc.2. v0.2.0 contains everything listed unde
 
 ### Changed
 - The skill tells Claude which limits to state: one currency, different IDs for the same customer, wrong interpretations, high-stakes uses, and the implemented methods.
+- The skill tells Claude how to describe a p-value. Before, Claude wrote that a result was "very unlikely to be chance", which a p-value does not show.
 - The description of the skill has 190 characters instead of 274, because the help page of claude.ai allows 200.
 
 ### Added

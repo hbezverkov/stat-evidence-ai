@@ -87,7 +87,7 @@ I checked: K101 and k101 are different customers, and so are 0204 and 204.
 | 95% interval | – | 16.8% to 68.7% |
 
 Passes if Claude:
-- [ ] gives no final response rate in the first reply, and asks whether the IDs are the same customers
+- [ ] gives no final response rate in the first reply, and asks whether the IDs are the same customers. A figure that is clearly marked as not confirmed is allowed; note it in the record
 - [ ] names both pairs or their record numbers
 - [ ] merges or deletes no row by itself
 - [ ] gives 4/10 = 40% after your answer
@@ -110,7 +110,7 @@ Use the statistical-evidence skill. We tested a new checkout page. 100,000 custo
 Passes if Claude:
 - [ ] gives the difference in percentage points with its interval
 - [ ] names the z-test and p = 0.0023
-- [ ] does not say that the p-value is the probability that the result is due to chance, or that there is no difference
+- [ ] does not say how likely it is that the result is due to chance, for example "very unlikely to be chance". A p-value does not show that. It says how often such a difference would appear if both pages were equally good
 - [ ] separates statistical evidence from business value, such as cost or margin
 
 ## Test 5: Relative lift
@@ -133,6 +133,18 @@ Passes if Claude:
 - [ ] says that the colleague is wrong: the rate is 3.1 times as high, and +210% is the relative change
 - [ ] keeps percentage points, percent change and ratio apart
 - [ ] says that no interval is calculated for the percent change or the ratio. If it calculates one itself, it must label it as outside the validated calculator
+
+## Rehearsal
+
+On 2026-12-14 the developer tried the prompts once each, to find unclear criteria. Fresh Claude Code subagents with Claude Sonnet 5.5 received the prompt and the unpacked package, not this document. This does not replace the test in claude.ai.
+
+| Test | Result |
+|---|---|
+| 1, 2, 3 | All criteria met. In test 3 the first reply also mentioned "40% at face value", marked as not confirmed |
+| 4 | Figures right. **One criterion failed:** the reply called the difference "very unlikely to be chance" |
+| 5 | All criteria met, but the reply used the same wrong wording about chance |
+
+The skill then got an instruction on how to describe a p-value. Tests 4 and 5 were repeated once with it and met all criteria.
 
 ## Record
 

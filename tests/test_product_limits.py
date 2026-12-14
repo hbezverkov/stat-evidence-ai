@@ -30,6 +30,12 @@ class AcceptedLimits(unittest.TestCase):
         self.assert_states_every_limit(README)
 
 
+class MeaningOfThePValue(unittest.TestCase):
+    def test_skill_rules_out_the_common_misreading(self):
+        """Claude wrote 'very unlikely to be chance' in every rehearsal that had a p-value."""
+        self.assertIn('A p-value is not the probability that the result is due to chance', SKILL_TEXT)
+
+
 class SkillDescription(unittest.TestCase):
     def test_description_is_short_enough_for_the_upload(self):
         description = re.search(r'^description: (.+)$', SKILL_TEXT, re.MULTILINE).group(1)
