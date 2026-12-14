@@ -20,6 +20,8 @@ Define A as control and B as treatment. Difference in rates = p_B - p_A; relativ
 | More than 10,000 | At least 10 | Pooled two-proportion z-test |
 | More than 10,000 | Fewer than 10 | Fisher exact, two-sided |
 
+Comparisons are limited to 100,000,000 units in total, the largest size checked against independent references; larger totals are refused. On the development computer the exact test took 0.01 s at 10,000 units with equal arms. Its slowest shape, a small arm with a similar number of successes overall, took 0.02 s at 1,000,000 units and 3 s at 100,000,000.
+
 Expected counts use the pooled rate. The two-sided Fisher p-value sums the fixed-margin table probabilities no greater than that of the observed table. `fisher_two_sided_p` is null when the z-test was used.
 
 Fisher's test is conservative. With 100 units per arm and a 5% level, its real false-positive rate is 2.1% at a 5% base rate, 3.3% at 20% and 4.0% at 50%. Its power to detect 20% against 30% is 31%, compared with 37% for the pooled z-test. These figures come from `docs/validation/validate_engine.py` in the project repository. A non-significant result is therefore not evidence of no effect; look at the interval.

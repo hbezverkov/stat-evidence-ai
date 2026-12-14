@@ -17,6 +17,7 @@ YES_NO_CODES = frozenset(('y', 'n', 't', 'f', 'true', 'false', '1', '0', '1.0', 
 LISTED_OUTCOME_LIMIT = 10
 LISTED_OUTCOME_LENGTH = 40
 EXACT_TEST_MAX_UNITS = 10_000
+MAX_TESTED_UNITS = 100_000_000
 LARGE_SAMPLE_MIN_EXPECTED = 10
 SIGNIFICANCE_LEVEL = 0.05
 CONSERVATIVE_NOTE = 'It is conservative, so a non-significant result can miss a real effect.'
@@ -180,12 +181,29 @@ def fisher(a, na, b, nb):
     return exact_p_value(a, na, b, nb)
 
 
+def smallest_margin_view(a, na, b, nb):
+    """Read the 2x2 table by arm or by outcome, whichever keeps the integers smallest.
+
+    Returns (drawn, marked, observed). Fisher's test gives the same result for all four views.
+    """
+    successes = a + b
+    failures = na + nb - successes
+    return min((successes, na, a), (na, successes, a), (failures, na, na - a), (nb, successes, b))
+
+
 def exact_p_value(a, na, b, nb):
-    successes = a+b
-    lo, hi = max(0, successes-nb), min(na, successes)
-    def weight(x): return math.comb(na,x)*math.comb(nb,successes-x)
-    obs = weight(a)
-    return sum(w for x in range(lo,hi+1) if (w:=weight(x)) <= obs) / math.comb(na+nb,successes)
+    """Two-sided Fisher p-value in exact integer arithmetic, rounded once at the end."""
+    drawn, marked, observed = smallest_margin_view(a, na, b, nb)
+    unmarked = na + nb - marked
+    low, high = max(0, drawn - unmarked), min(drawn, marked)
+    observed_weight = math.comb(marked, observed)*math.comb(unmarked, drawn - observed)
+    weight = math.comb(marked, low)*math.comb(unmarked, drawn - low)
+    as_extreme = 0
+    for x in range(low, high + 1):
+        if weight <= observed_weight:
+            as_extreme += weight
+        weight = weight*(marked - x)*(drawn - x)//((x + 1)*(unmarked - drawn + x + 1))
+    return as_extreme/math.comb(na + nb, drawn)
 
 
 def pooled_z(a, na, b, nb):
@@ -226,6 +244,8 @@ def compare(a, na, b, nb, independent_units=False):
     if not independent_units:
         raise ValueError('Confirm independent units before applying this method')
     validate_counts(a,na); validate_counts(b,nb)
+    if na + nb > MAX_TESTED_UNITS:
+        raise ValueError(f'Comparisons are tested up to {MAX_TESTED_UNITS:,} total units; use a reviewed library for larger samples')
     pa,pb = a/na,b/nb
     interval = [100*endpoint for endpoint in newcombe(a,na,b,nb)]
     test = significance_test(a,na,b,nb)

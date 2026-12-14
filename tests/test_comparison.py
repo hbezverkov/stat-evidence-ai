@@ -3,9 +3,13 @@
 Expected values come from SciPy 1.17.0 and Statsmodels 0.14.6, not from this engine.
 """
 import json
+import math
+import subprocess
+import sys
 import unittest
+from fractions import Fraction
 
-from support import engine, run_cli
+from support import ENGINE_PATH, engine, run_cli
 
 
 def compare(a, na, b, nb):
@@ -56,7 +60,8 @@ class LargeSampleTest(unittest.TestCase):
     def test_pooled_z_test_with_unequal_arms_matches_statsmodels(self):
         test = compare(300, 6000, 1010, 18000)['significance_test']
         self.assertAlmostEqual(test['z'], 1.8046159140446223, places=9)
-        self.assertAlmostEqual(test['two_sided_p'], 0.07113480603631793, places=12)
+        self.assertAlmostEqual(test['two_sided_p'], 0.07113480603631793
+, places=12)
 
     def test_fisher_field_is_empty_when_fisher_was_not_used(self):
         self.assertIsNone(self.report['fisher_two_sided_p'])
@@ -125,6 +130,33 @@ class BorderlineEvidence(unittest.TestCase):
     def test_not_flagged_when_interval_and_test_agree(self):
         self.assertFalse(self.is_flagged(20, 100, 30, 100))
         self.assertFalse(self.is_flagged(1200, 24000, 1320, 24000))
+
+
+
+class ComputationalLimits(unittest.TestCase):
+    """F-17: one visitor against a million took 13 s, and larger tables did not finish."""
+
+    def test_lopsided_samples_finish_quickly(self):
+        counts = ('--a-success', 1, '--a-total', 1, '--b-success', 49_999_999, '--b-total', 99_999_999)
+        run = subprocess.run([sys.executable, '-B', str(ENGINE_PATH), 'ab', *map(str, counts),
+                              '--independent-units'], capture_output=True, text=True, timeout=20)
+        test = json.loads(run.stdout)['significance_test']
+        self.assertEqual((test['method'], test['two_sided_p']), ('fisher_exact', 1.0))
+
+    def test_totals_above_the_tested_range_are_refused(self):
+        compare(1, 50_000_000, 1, 50_000_000)
+        with self.assertRaisesRegex(ValueError, '100,000,000'):
+            compare(1, 50_000_000, 1, 50_000_001)
+
+    def test_exact_test_reads_the_table_by_arm_or_by_outcome(self):
+        """Each margin is the smallest once. Expected values: exact fractions from the definition."""
+        for table in ((3, 40, 2, 50), (3, 5, 20, 60), (38, 40, 47, 50), (20, 60, 3, 5)):
+            a, na, b, nb = table
+            total, successes = na + nb, a + b
+            weights = {x: math.comb(successes, x)*math.comb(total - successes, na - x)
+                       for x in range(max(0, successes - nb), min(na, successes) + 1)}
+            expected = Fraction(sum(w for w in weights.values() if w <= weights[a]), math.comb(total, na))
+            self.assertEqual(engine.fisher(*table), float(expected))
 
 
 if __name__ == '__main__':

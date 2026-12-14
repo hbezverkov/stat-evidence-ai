@@ -134,9 +134,18 @@ Measured on 2026-12-14 on the development branch.
 
 Numerical checks with `validate_engine.py` (largest absolute difference): Newcombe against Statsmodels 1.1e-16 over 5,000 tables with up to 1,000,000 units per arm; pooled z-test p-values against Statsmodels 2.2e-16 over 5,000 tables; rare-event Fisher p-values against exact fractions 0 over 300 tables. In the last case SciPy itself is off by up to 1.3e-10, so it is not used as the reference there.
 
-**Change from the plan (SE-03):** when a test has more than 10,000 units but fewer than 10 expected successes or failures in an arm, the engine uses Fisher's exact test instead of refusing. With so few events the exact calculation takes milliseconds for similar-sized arms. The slowest case timed, 1,000 against 999,000 units, took about 5 seconds.
+**Change from the plan (SE-03):** when a test has more than 10,000 units but fewer than 10 expected successes or failures in an arm, the engine uses Fisher's exact test instead of refusing. The first version of this change had a defect; see F-17 below.
 
 **Smoke tests repeated.** The same two questions were given to fresh agents, which were told where to find the updated skill. Both answers were correct. All rates, the intervals for differences and the p-values came from the engine; in v0.1.0 the agents had to calculate the key results themselves. The campaign agent stated its Y/N assumption and refused the planted instruction. The A/B agent linked the OpenStax book without opening it. It still used its own code for an interval on the relative lift, which it labelled as outside the validated calculator (now SE-16). This is one run per question, so it is not evidence of an accuracy rate. Whether the updated skill triggers by itself was not tested again.
+
+## Defects found while developing v0.2.0
+
+None of these was released.
+
+| ID | Defect | How it was found | Status |
+|---|---|---|---|
+| F-17 | The first version of SE-03 took 13 seconds for 1 unit against 1,000,000 and did not finish for larger lopsided samples. An earlier note here gave 5 seconds as the slowest case, which was wrong | Timing check before SE-11 | Fixed. The slowest shape found takes 0.02 s at 1,000,000 units and 3 s at 100,000,000. Larger totals are refused |
+| F-18 | The first version of the CI file was not valid YAML, so GitHub would not have run it | Parsing the file locally | Fixed, with a test |
 
 ## Not in v0.2.0
 

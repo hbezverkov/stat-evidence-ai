@@ -38,7 +38,8 @@ ENGINE_TOTAL_UNIT_CAP = 10_000
 EXHAUSTIVE_WILSON_N_MAX = 200
 NOMINAL_ALPHA = 0.05
 RANDOM_LARGE_CASES = 5_000
-LARGE_ARM_MAX = 1_000_000
+LARGE_ARM_MAX = 50_000_000
+LOPSIDED_SMALL_ARM_MAX = 40
 TOLERANCE = 1e-12
 
 
@@ -173,6 +174,23 @@ def check_rare_events_in_large_samples(engine):
             'scipy_rounding_error': scipy_rounding}
 
 
+def check_lopsided_samples(engine):
+    """A tiny arm against a huge one. The reference draws the tiny arm unit by unit."""
+    rng = random.Random(RANDOM_SEED)
+    worst, cases = 0.0, 0
+    while cases < RANDOM_FISHER_CASES:
+        na, nb = rng.randint(1, LOPSIDED_SMALL_ARM_MAX), rng.randint(10_000, LARGE_ARM_MAX)
+        rate = rng.random()
+        a, b = sum(rng.random() < rate for _ in range(na)), round(nb * rate)
+        chosen = engine.significance_test(a, na, b, nb)
+        if chosen['method'] != 'fisher_exact':
+            continue
+        exact = exact_fisher_by_sequential_draws(a, a + b, na - a, na + nb - a - b)
+        worst = max(worst, abs(chosen['two_sided_p'] - exact))
+        cases += 1
+    return {'cases': cases, 'seed': RANDOM_SEED, 'max_abs_diff_vs_exact_fractions': worst}
+
+
 def worst_difference(results):
     return max(value for result in results.values() for name, value in result.items()
                if name.startswith('max_abs_diff'))
@@ -209,12 +227,21 @@ def measure_fisher_conservatism(engine, n_per_arm=100):
                for name, rates in scenarios.items()}}
 
 
-def time_fisher_at_cap(engine):
-    half = ENGINE_TOTAL_UNIT_CAP // 2
-    start = time.perf_counter()
-    engine.fisher(half // 2, half, half // 2 + 50, half)
-    return {'table': [half // 2, half, half // 2 + 50, half],
-            'seconds': round(time.perf_counter() - start, 3)}
+def measure_run_times(engine):
+    """Seconds per comparison, including the slowest shapes found for the exact test."""
+    tables = {
+        'exact, 10,000 units, equal arms': (2_500, 5_000, 2_550, 5_000),
+        'exact, 1,000,000 units, slowest shape': (9, 3_162, 3_150, 996_838),
+        'exact, 10,000,000 units, slowest shape': (9, 10_000, 9_980, 9_990_000),
+        'exact, 100,000,000 units, slowest shape': (9, 31_622, 31_600, 99_968_378),
+        'z-test, 100,000,000 units, equal arms': (2_500_000, 50_000_000, 2_503_000, 50_000_000),
+    }
+    seconds = {}
+    for name, table in tables.items():
+        start = time.perf_counter()
+        engine.compare(*table, independent_units=True)
+        seconds[name] = round(time.perf_counter() - start, 4)
+    return seconds
 
 
 def main():
@@ -227,13 +254,14 @@ def main():
         'newcombe_random': check_newcombe_on_random_tables(engine),
         'large_sample_z_random': check_large_sample_test(engine),
         'rare_events_fisher_random': check_rare_events_in_large_samples(engine),
+        'lopsided_fisher_random': check_lopsided_samples(engine),
     }
     print(json.dumps({
         'environment': {'python': platform.python_version(), 'platform': platform.system(),
                         'scipy': scipy.__version__, 'statsmodels': statsmodels.__version__},
         **accuracy,
         'fisher_operating_characteristics': measure_fisher_conservatism(engine),
-        'fisher_runtime_at_cap': time_fisher_at_cap(engine),
+        'seconds_per_comparison': measure_run_times(engine),
     }, indent=2))
     if worst_difference(accuracy) > TOLERANCE:
         sys.exit(1)
