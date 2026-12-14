@@ -1,0 +1,49 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+K2001,email,bundle,April,75,731,yes
+K2002,sms,bundle,April,59,700,no
+K2003,sms,bundle,April,149,969,yes
+K2004,sms,bundle,April,99,4.941,yes
+K2005,sms,bundle,April,105,556,no
+K2006,email,bundle,April,125,3.951,no
+K2007,sms,discount,April,134,755,no
+K2008,sms,discount,April,93,566,no
+K2009,direct mail,discount,April,45,2.791,no
+K2010,direct mail,discount,April,151,370,yes
+K2011,sms,discount,April,80,2.422,no
+K2012,email,discount,April,71,4.006,no
+K2013,email,bundle,April,137,3.445,yes
+K2014,sms,discount,April,114,442,yes
+K2015,direct mail,bundle,April,87,4.283,no
+K2016,direct mail,bundle,April,47,4.493,no
+K2017,direct mail,bundle,April,3,918,yes
+K2018,sms,discount,April,155,316,no
+K2019,sms,bundle,April,159,3.461,yes
+K2020,sms,bundle,April,153,981,no
+K2021,email,discount,April,58,330,yes
+K2022,email,bundle,April,82,2.375,no
+K2023,direct mail,bundle,April,84,4.152,no
+K2024,email,discount,April,67,3.290,yes
+K2025,sms,discount,April,141,4.321,no
+K2026,email,bundle,April,118,4.778,no
+K2027,email,bundle,April,92,1.531,no
+K2028,email,discount,April,122,2.814,yes
+K2029,sms,discount,April,62,379,no
+K2030,direct mail,bundle,April,33,619,no
+K2031,direct mail,bundle,April,6,816,no
+K2032,direct mail,bundle,April,119,618,no
+K2033,sms,bundle,April,46,4.176,no
+K2034,sms,discount,April,13,158,no
+K2035,email,bundle,April,18,531,no
+K2036,direct mail,bundle,April,93,1.795,no
+K2037,sms,discount,April,108,2.560,no
+K2038,sms,discount,April,2,398,yes
+K2039,sms,discount,April,140,4.404,no
+K2040,direct mail,bundle,April,1,441,yes
+K2041,email,discount,April,50,532,no
+K2042,sms,bundle,April,75,844,no
+K2043,direct mail,discount,April,33,504,yes
+K2044,email,bundle,April,171,4.040,no
+K2045,email,discount,April,146,2.225,no
+K2046,email,bundle,April,160,240,no
+K2047,sms,bundle,April,8,4.442,yes
+K2048,direct mail,bundle,April,66,4.144,yes

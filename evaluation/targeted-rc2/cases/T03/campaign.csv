@@ -1,0 +1,56 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+K2047,direct mail,bundle,April,16,,yes
+K2032,sms,discount,April,118,$277.44,no
+K2009,email,bundle,April,88,$736.05,yes
+K2007,sms,discount,April,136,$168.37,yes
+K2004,email,bundle,April,179,$258.58,yes
+K2035,direct mail,bundle,April,16,$404.06,no
+K2037,sms,bundle,April,11,$601.64,no
+K2041,direct mail,discount,April,143,($80.26),no
+K2008,email,discount,April,142,$599.96,yes
+K2013,email,discount,April,3,($45.06),no
+K2006,sms,bundle,April,64,($40.01),no
+K2045,direct mail,discount,April,119,,yes
+K2054,direct mail,bundle,April,12,,yes
+K2025,sms,discount,April,40,$883.00,yes
+K2033,sms,bundle,April,101,"$2,775.01",yes
+K2001,direct mail,bundle,April,114,"$3,106.63",no
+K2018,sms,bundle,April,126,"$2,448.94",yes
+K2017,direct mail,discount,April,116,"$1,384.00",no
+K2043,sms,bundle,April,114,$261.66,yes
+K2005,email,bundle,April,176,$211.93,no
+K2010,sms,discount,April,65,($69.73),yes
+K2031,email,discount,April,18,$229.11,yes
+K2028,sms,bundle,April,84,$753.35,no
+K2024,sms,bundle,April,21,$548.65,no
+K2012,sms,bundle,April,7,$349.79,no
+K2021,direct mail,bundle,April,149,"$2,497.42",yes
+K2020,sms,bundle,April,52,$469.35,no
+K2002,direct mail,discount,April,149,$490.17,yes
+K2019,sms,bundle,April,10,$21.26,no
+K2049,sms,discount,April,47,,no
+K2015,sms,bundle,April,177,"$3,859.41",no
+K2027,email,discount,April,129,$173.24,no
+K2044,email,discount,April,20,$870.88,no
+K2040,email,discount,April,44,$682.39,no
+K2003,sms,discount,April,13,$710.34,no
+K2050,email,bundle,April,36,,no
+K2038,email,bundle,April,125,"$3,516.19",yes
+K2046,email,discount,April,27,,yes
+K2053,email,discount,April,42,,no
+K2052,email,discount,April,98,,no
+K2042,direct mail,discount,April,108,"$1,209.55",yes
+K2029,email,discount,April,98,$239.83,yes
+K2011,email,bundle,April,122,$518.91,yes
+K2048,email,bundle,April,77,,no
+K2014,direct mail,discount,April,97,"$2,315.34",no
+K2016,email,discount,April,71,$217.22,no
+K2023,email,discount,April,131,"$3,024.36",no
+K2055,direct mail,bundle,April,94,,no
+K2051,email,discount,April,86,,no
+K2022,direct mail,discount,April,138,"$1,706.41",yes
+K2030,sms,discount,April,90,$420.39,no
+K2034,email,discount,April,168,$779.87,no
+K2036,sms,discount,April,79,$729.00,yes
+K2039,direct mail,bundle,April,13,$700.05,no
+K2026,sms,discount,April,43,"$2,472.18",no

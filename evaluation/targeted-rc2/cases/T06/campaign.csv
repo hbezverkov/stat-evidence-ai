@@ -1,0 +1,51 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+73,direct mail,discount,April,94,60.58,no
+0012,direct mail,discount,April,126,769.68,yes
+0049,email,bundle,April,22,616.16,yes
+36,email,discount,April,146,644.01,yes
+0013,email,bundle,April,105,268.20,no
+0069,email,discount,April,172,362.30,no
+57,email,discount,April,23,454.74,no
+0051,email,discount,April,71,465.13,no
+0071,email,bundle,April,166,577.57,no
+39,direct mail,bundle,April,85,46.29,no
+0036,direct mail,discount,April,5,476.84,no
+0037,email,discount,April,177,144.17,no
+0039,email,discount,April,157,77.31,no
+56,direct mail,discount,April,126,480.87,no
+79,sms,bundle,April,136,946.34,no
+0057,direct mail,discount,April,102,684.11,no
+0010,email,bundle,April,103,180.29,yes
+71,direct mail,discount,April,58,617.53,no
+37,sms,bundle,April,87,828.68,no
+0040,email,discount,April,32,633.11,no
+0056,sms,discount,April,70,171.01,no
+0098,email,discount,April,178,945.30,no
+10,direct mail,discount,April,9,287.80,no
+0083,sms,bundle,April,3,488.09,no
+13,email,discount,April,87,613.87,yes
+0017,direct mail,discount,April,30,548.95,yes
+83,direct mail,discount,April,156,535.92,yes
+0025,email,bundle,April,107,697.24,no
+0059,email,discount,April,6,92.56,yes
+51,direct mail,bundle,April,23,436.86,no
+69,direct mail,discount,April,35,541.45,no
+0074,sms,discount,April,81,549.61,yes
+98,direct mail,bundle,April,107,233.60,yes
+0073,direct mail,bundle,April,74,889.16,no
+0079,sms,bundle,April,144,491.28,no
+46,sms,discount,April,120,828.85,no
+70,sms,bundle,April,60,468.63,no
+0090,email,discount,April,35,449.62,no
+12,sms,discount,April,13,895.06,yes
+0096,sms,bundle,April,126,56.74,yes
+0070,direct mail,bundle,April,102,252.25,no
+0050,sms,bundle,April,52,874.79,no
+49,email,bundle,April,54,840.58,no
+0038,sms,bundle,April,127,160.44,no
+0092,sms,discount,April,17,43.24,yes
+0019,direct mail,discount,April,117,683.06,no
+50,email,bundle,April,17,29.15,no
+11,email,discount,April,94,815.65,no
+0011,direct mail,bundle,April,13,871.46,no
+0046,sms,bundle,April,18,900.90,yes

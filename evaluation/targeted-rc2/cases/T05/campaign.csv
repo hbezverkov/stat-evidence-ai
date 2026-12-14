@@ -1,0 +1,61 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1183,sms,bundle,April,72,280.17,yes
+C2431,sms,bundle,April,20,440.05,no
+C8301,sms,bundle,April,12,324.01,no
+C9697,email,discount,April,130,107.62,no
+C8937,direct mail,bundle,April,150,764.33,no
+C3258,direct mail,bundle,April,4,777.14,no
+C1764,direct mail,discount,April,176,228.12,yes
+C8674,direct mail,bundle,April,163,794.84,no
+C8408,sms,bundle,April,167,803.08,no
+C3967,direct mail,bundle,April,100,800.13,no
+C7650,direct mail,discount,April,174,478.67,no
+C7229,email,discount,April,44,866.15,no
+C3084,sms,discount,April,108,143.38,no
+C1763,sms,bundle,April,82,892.50,yes
+c1764,direct mail,discount,April,35,240.58,no
+C7509,sms,bundle,April,5,912.43,no
+C8151,direct mail,bundle,April,179,260.61,no
+C5285,sms,discount,April,23,483.70,no
+C5079,direct mail,bundle,April,49,615.74,no
+C1150,direct mail,bundle,April,6,28.73,no
+c2838,direct mail,bundle,April,32,675.75,yes
+C7685,sms,discount,April,74,520.65,no
+c6614,email,bundle,April,21,358.48,no
+C5736,sms,bundle,April,69,596.09,yes
+C2697,email,bundle,April,140,903.86,no
+C6118,email,bundle,April,144,908.36,yes
+C1609,email,bundle,April,179,59.87,no
+C6736,direct mail,bundle,April,32,608.79,no
+C1942,sms,bundle,April,155,533.76,no
+C3332,sms,discount,April,86,314.76,no
+C3248,sms,bundle,April,104,232.98,no
+C3978,email,bundle,April,88,368.74,no
+C8875,email,bundle,April,24,784.05,no
+C4296,sms,bundle,April,93,234.03,no
+C7613,email,bundle,April,34,119.34,yes
+C6721,sms,bundle,April,4,777.88,yes
+C3560,direct mail,discount,April,101,338.93,yes
+C3206,direct mail,bundle,April,120,353.39,no
+C1512,direct mail,discount,April,61,699.79,no
+C4936,sms,discount,April,70,422.68,no
+C3202,sms,bundle,April,19,812.98,yes
+C1707,sms,discount,April,4,679.11,yes
+c5085,direct mail,discount,April,81,687.84,yes
+C6614,sms,discount,April,160,275.73,yes
+C8766,direct mail,discount,April,101,158.29,no
+C1485,email,bundle,April,69,634.60,yes
+C3615,sms,bundle,April,12,677.15,no
+C4306,sms,bundle,April,90,632.05,yes
+c6721,direct mail,bundle,April,61,121.68,no
+C1564,direct mail,bundle,April,160,613.44,no
+C2838,email,discount,April,87,479.07,yes
+C6448,sms,discount,April,149,898.90,no
+C4829,direct mail,bundle,April,9,754.40,no
+C5085,sms,discount,April,120,234.11,yes
+C1728,sms,bundle,April,87,36.45,no
+C3448,sms,bundle,April,60,554.86,no
+C9641,sms,bundle,April,56,45.75,no
+C2717,sms,bundle,April,51,46.63,yes
+C6564,direct mail,discount,April,21,205.84,yes
+c1763,sms,discount,April,159,133.47,yes

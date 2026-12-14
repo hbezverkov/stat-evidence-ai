@@ -1,0 +1,31 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+K2001,direct mail,bundle,April,33,"6,214.69",yes
+K2002,direct mail,bundle,April,117,"1,878.03",no
+K2003,email,discount,April,8,"8,140.79",no
+K2004,sms,bundle,April,121,"8.587,07",no
+K2005,email,discount,April,4,"5,694.77",no
+K2006,sms,discount,April,57,"4,887.57",no
+K2007,sms,bundle,April,109,"3,211.72",no
+K2008,sms,discount,April,8,"2,067.32",yes
+K2009,email,discount,April,80,"7,162.44",no
+K2010,email,bundle,April,1,"8,878.15",no
+K2011,direct mail,bundle,April,131,"5.077,12",no
+K2012,email,discount,April,2,"2,321.51",yes
+K2013,email,discount,April,2,"8.376,74",yes
+K2014,email,bundle,April,48,"7,291.08",no
+K2015,direct mail,discount,April,30,"1.152,83",yes
+K2016,direct mail,bundle,April,126,"7.215,55",yes
+K2017,direct mail,discount,April,179,"1,693.12",no
+K2018,sms,bundle,April,104,"3,756.70",yes
+K2019,direct mail,bundle,April,27,"6,743.52",yes
+K2020,direct mail,discount,April,45,"2,664.41",no
+K2021,email,discount,April,43,"2,211.83",yes
+K2022,sms,discount,April,50,"8,663.17",no
+K2023,sms,discount,April,134,"2,209.08",no
+K2024,sms,discount,April,52,"3,254.15",yes
+K2025,email,discount,April,140,"4.606,03",yes
+K2026,email,bundle,April,91,"5,253.09",yes
+K2027,email,discount,April,71,"5.370,72",no
+K2028,email,bundle,April,8,"1.305,37",no
+K2029,sms,bundle,April,117,"7,816.73",no
+K2030,email,bundle,April,86,"1.471,56",no
