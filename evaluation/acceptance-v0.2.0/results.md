@@ -4,6 +4,8 @@ Reported by the product owner on 2026-12-14. The test, its expected figures and 
 
 **Result: not passed.** 18 of 19 criteria were met and one of the five tests failed. The pass rule requires all five. These results show whether the installed package works in claude.ai. They do not measure how accurate Claude is.
 
+This result stays as it is. The corrected skill passed the [retest](retest.md#record) of tests 2 and 3, which is recorded separately.
+
 ## Original results
 
 Package: `statistical-evidence-skill-v0.2.0.zip` from commit `994159f`, SHA-256 `3acc8d702ca7e413a120caa7f3f0aef51aeaf96b748e9df00a6a055f8ffb2d98`.

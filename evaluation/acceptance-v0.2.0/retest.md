@@ -70,17 +70,23 @@ Passes if Claude meets the four original criteria:
 
 ## Record
 
-For the corrected package. Fill in once, after the two tests.
+For the corrected package. Reported by the product owner on 2026-12-14 (Pacific time). The full replies are not part of the record.
+
+**Passed.** Both tests met all their criteria with the corrected package. The product owner accepted the result and closed UAT-01 and UAT-02.
 
 | | Result |
 |---|---|
-| Date and plan | |
-| Model chosen in claude.ai | |
-| Checksum of `SKILL.md` shown before the tests | |
-| Test 2, three original criteria | |
-| Test 2, added check for UAT-02 | |
-| Test 3, four original criteria | |
-| Wrong statements outside the criteria | |
+| Date and plan | 2026-12-14. The plan was not reported |
+| Model chosen in claude.ai | Not reported for this run. The [earlier run](#earlier-run-with-the-old-package) used Opus 5.5 Extra |
+| Checksum of `SKILL.md` | `3bcc4e399d376162fcc9c5be8aef7591a322c8f7aa006de35be9a6c654905cb5`, the corrected package. Claude also quoted the sentence with "question form" from step 3. Shown in the conversation of test 2, not in a separate chat as step 1 asks |
+| Test 2, three original criteria | 3 of 3. The first reply gave 37.5% before it asked, named the five ambiguous amounts and withheld mean and median. After the answer: mean 1,553.75, median 1,187.50, interval 13.7% to 69.4%, 8 amounts kept |
+| Test 2, added check for UAT-02 | Met. No statement about how much the mean or median would change |
+| Test 3, four original criteria | 4 of 4. Both pairs were named. The reply gave row counts but no rate for customers, and asked about both pairs. All ten rows were kept. After the answer: 4/10 = 40%, interval 16.8% to 68.7% |
+| Wrong statements outside the criteria | None reported. The reply named its assumptions and limits, and suggested no sample size without a calculation |
+
+**The installed skill was the corrected one in both tests.** The list of installed skills in the product owner's account, as the Claude desktop app received it, shows one change after the earlier run: an upload on 2026-12-15 at 01:03 UTC (17:03 on 2026-12-14, Pacific time). Its files are identical to the corrected package, including the checksum above. The product owner's approval was given on the condition that the skill did not change between the checksum check and test 3.
+
+**What it shows.** In two cases, one reply each, the installed skill gave the available results first, made no unsupported claim about a summary, and still held back the rate that the calculator withholds. The [earlier run](#earlier-run-with-the-old-package) showed that the old text can pass too, so this does not prove that the correction is needed in every reply, or that it works in every reply.
 
 ## Earlier run with the old package
 

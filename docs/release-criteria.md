@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calculator of v0.2.0 is the one measured as v0.2.0-rc.2; only its version number has changed. **Verdict: not ready for release. Gates 1 to 11 pass, with the limits listed below. Gate 12, the installation test in claude.ai, did not pass on 2026-12-14.** The skill text was corrected, and the [retest](../evaluation/acceptance-v0.2.0/retest.md) is open. The release also needs the approval of the product owner.
+Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calculator of v0.2.0 is the one measured as v0.2.0-rc.2; only its version number has changed. **Verdict: ready for release, if CI passes on `main` and the packages built there match the tested skill. All 12 gates pass, with the limits listed below.** Gate 12 did not pass in the first run and passed after a correction and a [retest](../evaluation/acceptance-v0.2.0/retest.md#record). The release needs the final approval of the product owner.
 
 ## Gates
 
@@ -17,7 +17,7 @@ Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calcu
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. None of the 10 runs of the targeted evaluation requested a web page | Pass |
 | 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. The check `Release Quality Gate` must pass on the [newest commit](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) before it is merged | Pass |
 | 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. claude.ai accepted the package on 2026-12-14 | Pass |
-| 12 | The installation test in claude.ai passes | [18 of 19 criteria](../evaluation/acceptance-v0.2.0/results.md), one of five tests failed. All final figures were right. Two findings, UAT-01 and UAT-02, are in the text Claude writes, not in the calculator | **Not passed. Corrected, retest open** |
+| 12 | The installation test in claude.ai passes | First run: [18 of 19 criteria](../evaluation/acceptance-v0.2.0/results.md), one of five tests failed. All final figures were right. Two findings, UAT-01 and UAT-02, were in the text Claude writes, not in the calculator. After a correction of the skill text, the corrected package passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record) of tests 2 and 3. The product owner closed both findings | Pass |
 
 The result for rc.1 was "not ready": gate 8 failed. The reasons are kept in the [risk assessment](release-risk-assessment.md#assessment-of-v020-rc1).
 
@@ -95,7 +95,7 @@ See the [development guide](development.md). The mutation run takes a few minute
 ## To release
 
 1. The product owner accepts the [remaining risks](release-risk-assessment.md). *Done on 2026-12-14.*
-2. The product owner runs the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai. *Done on 2026-12-14: [not passed](../evaluation/acceptance-v0.2.0/results.md).* The corrected package must pass the [retest](../evaluation/acceptance-v0.2.0/retest.md), and the product owner approves the correction.
+2. The product owner runs the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai. *Done on 2026-12-14: [not passed](../evaluation/acceptance-v0.2.0/results.md). The corrected package passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record), and the product owner approved the result.*
 3. `Release Quality Gate` passes on the newest commit of pull request 2. It is merged into `main` with a merge commit, and CI passes on `main`.
 4. The packages are built from that commit of `main` and verified. Their skill files must be the ones that were tested in claude.ai.
 5. The product owner approves the tag `v0.2.0` and the GitHub release with the [release notes](releases/v0.2.0.md).

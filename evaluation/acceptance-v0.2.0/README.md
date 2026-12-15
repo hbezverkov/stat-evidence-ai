@@ -160,4 +160,4 @@ The skill then got an instruction on how to describe a p-value. Tests 4 and 5 we
 | Test 5 | Pass, 3 of 3 |
 | Wrong statements outside the criteria | Test 2: "the mean would change by a factor of about 1,000". The right factor is 4.71 (UAT-02) |
 
-**Not passed: 18 of 19 criteria.** The [results](results.md) have the findings, their cause and the correction. The [retest](retest.md) follows. The criteria above are unchanged.
+**Not passed: 18 of 19 criteria.** The [results](results.md) have the findings, their cause and the correction. The corrected skill passed the [retest](retest.md#record) of tests 2 and 3. The criteria above are unchanged.

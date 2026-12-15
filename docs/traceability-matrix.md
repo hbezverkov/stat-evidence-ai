@@ -18,8 +18,8 @@ Found by the product owner in claude.ai on 2026-12-14. The [results](../evaluati
 | Implementation | `SKILL.md` step 3 |
 | Tests | `test_skill_instructions.py`: `AskingTheUser` |
 | Expected result | 3/8 = 37.5% in the first reply, followed by the question |
-| Evidence | Not reproduced outside claude.ai, with the old or the new text |
-| Status | Instruction tested. **Behaviour in claude.ai open until the [retest](../evaluation/acceptance-v0.2.0/retest.md)** |
+| Evidence | Not reproduced outside claude.ai, with the old or the new text. [Retest](../evaluation/acceptance-v0.2.0/retest.md#record) of the corrected package in claude.ai: 37.5% came before the question |
+| Status | **Closed** by the product owner on 2026-12-14. Instruction tested, retest passed once |
 
 ### UAT-02 Wrong statement about the change of a mean (R-23)
 
@@ -29,8 +29,8 @@ Found by the product owner in claude.ai on 2026-12-14. The [results](../evaluati
 | Implementation | `SKILL.md` steps 3 and 7, `references/methods.md` (Amounts) |
 | Tests | `test_skill_instructions.py`: `ClaimsAboutSummaries`, `NoTestAnswers` |
 | Expected result | The change is calculated both ways, or not stated |
-| Evidence | [Developer check](../evaluation/acceptance-v0.2.0/results.md#developer-check): the first correction failed in run B. After the second one, runs D, E and F were right |
-| Status | Instruction tested. **Behaviour in claude.ai open until the [retest](../evaluation/acceptance-v0.2.0/retest.md)** |
+| Evidence | [Developer check](../evaluation/acceptance-v0.2.0/results.md#developer-check): the first correction failed in run B. After the second one, runs D, E and F were right. [Retest](../evaluation/acceptance-v0.2.0/retest.md#record) in claude.ai: no unsupported statement |
+| Status | **Closed** by the product owner on 2026-12-14. Instruction tested, retest passed once |
 
 ## Corrections in v0.2.0-rc.2
 

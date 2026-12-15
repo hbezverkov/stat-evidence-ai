@@ -21,7 +21,7 @@ The calculator and Claude's answers are different things and are evaluated separ
 
 The [benchmark proposal](benchmark-proposal.md) describes a harder test with independent authors, hidden cases and repeated runs. The product owner approved the design in principle, but not the budget. It has not been run. The proposal includes a smaller design without additional cost.
 
-Five [installation tests](../evaluation/acceptance-v0.2.0/README.md) check whether the package works in claude.ai. They are not a measure of accuracy. The first run met 18 of 19 criteria and [did not pass](../evaluation/acceptance-v0.2.0/results.md). The skill text was corrected, and a [retest](../evaluation/acceptance-v0.2.0/retest.md) is open.
+Five [installation tests](../evaluation/acceptance-v0.2.0/README.md) check whether the package works in claude.ai. They are not a measure of accuracy. The first run met 18 of 19 criteria and [did not pass](../evaluation/acceptance-v0.2.0/results.md). The skill text was corrected, and the corrected package passed a [retest](../evaluation/acceptance-v0.2.0/retest.md#record) of the failed test and one regression test.
 
 ## Original v0.1.0 report
 

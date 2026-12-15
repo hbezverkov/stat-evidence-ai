@@ -41,11 +41,11 @@
 | D-37 | 2026-12-14 | Merge only after the corrected package is confirmed as installed. The first retest ran with the old package (checksum shown in claude.ai), so it does not count, and the corrected package is tested once | The sentence check was skipped, and both packages show version 0.2.0 | Merge on the reported behaviour alone | Product owner (condition); engineering (evidence) |
 | D-38 | 2026-12-14 | Do not correct the sample size that Claude suggested without a calculation in test 3. Add it to SE-21 in v0.3.0 | v0.2.0 has no power calculation, and the finding does not block the release | Another correction round | Product owner |
 | D-39 | 2026-12-14 | Order the backlog for v0.3.0 by ten topics, starting with CSV and Excel tables. Established packages may be proposed, but nothing is added or built yet | More value for users than another reliability round | The earlier order, with power before description and without packages | Product owner |
+| D-40 | 2026-12-14 | Accept the retest of the corrected package, close UAT-01 and UAT-02, and merge pull request 2 with a merge commit. The first result of 18 of 19 stays in the record | Both tests passed with the installed package confirmed by checksum | Repeat all five tests | Product owner |
 
 ## Open decisions
 
-1. Whether the corrected package passes the [retest](../evaluation/acceptance-v0.2.0/retest.md) in claude.ai, so that pull request 2 can be merged. The first attempt ran with the old package.
-2. Whether to publish v0.2.0, with its tag and GitHub release.
-3. The scope of v0.3.0 and whether the calculator may use SciPy, statsmodels and openpyxl; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
-4. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
-5. Whether to ask OpenStax for permission (D-02).
+1. Whether to publish v0.2.0, with its tag and GitHub release.
+2. The scope of v0.3.0 and whether the calculator may use SciPy, statsmodels and openpyxl; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
+3. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
+4. Whether to ask OpenStax for permission (D-02).
