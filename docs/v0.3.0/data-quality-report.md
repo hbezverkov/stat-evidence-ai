@@ -139,8 +139,6 @@ Known limitations:
 | `personal_data_column_names` | review | Names such as `email` or `date_of_birth` |
 | `hidden_characters` | review | Cells with invisible characters such as zero-width spaces |
 | `flagged_text` | review | Long or multi-line text. Text in a data file is data, never an instruction |
-| `workbook_data_connections` | review | The workbook connects to external data: a connection or a query table, found by what declares it, whatever its part name. Nothing was opened |
-| `workbook_embedded_objects` | review | The workbook contains embedded objects: an OLE object, an embedded package or an ActiveX control, found the same way. They were not opened |
 | `workbook_formulas` | review | Cells with a formula. Their saved results were read; the formulas were not run, and the results can be out of date |
 | `formulas_without_saved_results` | review | Cells with a formula but no saved result. They are read as blank |
 | `merged_cells` | review | Merged cell ranges. Only the first cell of a range holds a value; the others are read as blank |
@@ -167,6 +165,8 @@ Known limitations:
 | `excel_reader_unavailable` | A workbook, but openpyxl 3.1 or defusedxml is not installed; the report names what is missing |
 | `macro_enabled_workbook` | The workbook contains macros; not read, and the macros were not run |
 | `workbook_with_external_links` | The workbook links to other files; not read |
+| `workbook_with_data_connections` | The workbook connects to external data: a connection or a query table, found by its usual part name or by what declares it, whatever its name. Not read, and nothing was opened (D-90) |
+| `workbook_with_embedded_objects` | The workbook contains an OLE object, an embedded package or an ActiveX control, found by its usual part name, by what declares it, or by a part that is an OLE compound file or a ZIP archive, whatever its name. Not read, and nothing was opened (D-90) |
 | `unsafe_workbook_xml` | A part of the workbook declares a document type (DTD), which entity expansion and external entities need; not read |
 | `workbook_exceeds_limits` | A part of the workbook holds more than its reader may keep in memory: a part read whole above `max_part_bytes`, more XML elements than `max_workbook_elements`, or more shared strings than `max_cells` |
 | `damaged_workbook` | The workbook cannot be read as a table; `details.reason` says why: `worksheet_not_well_formed`, `invalid_reference`, `too_many_rows`, `too_many_elements_in_a_row`, `no_element_in_first_mib`, `cells_skipped_by_reader`, `repeated_worksheet_name` or `not_readable` |
