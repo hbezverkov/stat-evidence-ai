@@ -646,5 +646,575 @@
     "original": "if len(set(titles)) < len(titles):  # Excel allows no two worksheets one name; a choice would be a guess",
     "mutant": "if len(set(titles)) != len(titles):  # Excel allows no two worksheets one name; a choice would be a guess",
     "reason": "A set of names is never longer than the list it was made from."
+  },
+  {
+    "file": "categorical.py",
+    "original": "if type(value) is not int or value < 1:",
+    "mutant": "if type(value) != int or value < 1:",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "categorical.py",
+    "original": "ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))",
+    "mutant": "ordered = sorted(counts.items(), key=lambda item: (~item[1], item[0]))",
+    "reason": "~c is -c - 1, so the counts sort in the same order."
+  },
+  {
+    "file": "categorical.py",
+    "original": "modal = [display(label) for label, count in ordered if count == top]",
+    "mutant": "modal = [display(label) for label, count in ordered if count >= top]",
+    "reason": "top is the largest count, so no count is greater than it."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if attribute == 'Type':",
+    "mutant": "if attribute >= 'Type':",
+    "reason": "attribute is a value of DECLARATIONS here, 'Type' or 'ContentType', and only 'Type' sorts at or after 'Type'."
+  },
+  {
+    "file": "interface.py",
+    "original": "if operation == 'probability_distribution':",
+    "mutant": "if operation >= 'probability_distribution':",
+    "reason": "operation is one of OPERATIONS, and only 'probability_distribution' sorts at or after it."
+  },
+  {
+    "file": "interface.py",
+    "original": "by_path, by_content = (profile_file, profile_bytes) if operation == 'data_quality_profile' else \\",
+    "mutant": "by_path, by_content = (profile_file, profile_bytes) if operation <= 'data_quality_profile' else \\",
+    "reason": "operation is 'data_quality_profile' or 'exploratory_analysis' here, and only the first sorts at or before 'data_quality_profile'."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'explore':",
+    "mutant": "if options.command >= 'explore':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore and distribution; profile has returned, and of the rest only 'explore' sorts at or after 'explore'."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'distribution':",
+    "mutant": "if options.command >= 'distribution':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore and distribution; profile and explore have returned, and of the rest only 'distribution' sorts at or after 'distribution'."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+    "mutant": "return Fraction(digits * 10 ** exponent) if exponent >= 1 else Fraction(digits, 10 ** -exponent)",
+    "reason": "When the exponent is 0 both branches give the same fraction."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+    "mutant": "return Fraction(digits * 10 ** exponent) if exponent > 0 else Fraction(digits, 10 ** -exponent)",
+    "reason": "When the exponent is 0 both branches give the same fraction."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value == -1:",
+    "reason": "Negative values are refused on the line before, and zero gives (0.0, None) through the general path too."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value < 0:",
+    "reason": "Negative values are refused on the line before, and zero gives (0.0, None) through the general path too."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value <= 0:",
+    "reason": "Negative values are refused on the line before, so only zero reaches this test."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+    "mutant": "shift = 111 - (numerator.bit_length() - denominator.bit_length())",
+    "reason": "The integer square root then has at least 56 significant bits; 55 already make the rounding with the last bit set correct, and the correctly rounded result is unique."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+    "mutant": "shift = 109 - (numerator.bit_length() - denominator.bit_length())",
+    "reason": "whole is then at least 2**108, so the root still has at least 55 significant bits, enough for the rounding with the last bit set."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift >= 1:",
+    "reason": "At shift 0 both branches divide the unshifted numerator by the unshifted denominator."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift >= -1:",
+    "reason": "shift is even after line 71, so it is never -1."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift > 0:",
+    "reason": "At shift 0 both branches divide the unshifted numerator by the unshifted denominator."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if remainder or root * root != whole:",
+    "mutant": "if remainder or root * root < whole:",
+    "reason": "math.isqrt gives the largest root whose square does not exceed whole, so the square is never greater."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 1 else Fraction(root << -shift // 2))",
+    "reason": "At shift 0 both branches give Fraction(root)."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift >= -1 else Fraction(root << -shift // 2))",
+    "reason": "shift is even after line 71, so it is never -1."
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift > 0 else Fraction(root << -shift // 2))",
+    "reason": "At shift 0 both branches give Fraction(root)."
+  },
+  {
+    "file": "exploration.py",
+    "original": "repeated = [numbers for numbers in records.values() if len(numbers) > 1]",
+    "mutant": "repeated = [numbers for numbers in records.values() if len(numbers) != 1]",
+    "reason": "Each list is created by its first append, so no list is shorter than 1."
+  },
+  {
+    "file": "exploration.py",
+    "original": "listed = sorted(patterns.items(), key=lambda item: (-item[1], item[0]))[:LISTED_PATTERNS]",
+    "mutant": "listed = sorted(patterns.items(), key=lambda item: (~item[1], item[0]))[:LISTED_PATTERNS]",
+    "reason": "~c is -c - 1, so the counts sort in the same order."
+  },
+  {
+    "file": "exploration.py",
+    "original": "order = sorted(sizes, key=lambda label: (-sizes[label], label))",
+    "mutant": "order = sorted(sizes, key=lambda label: (~sizes[label], label))",
+    "reason": "~c is -c - 1, so the sizes sort in the same order."
+  },
+  {
+    "file": "exploration.py",
+    "original": "if len(self.records[reason]) < LISTED_RECORDS:",
+    "mutant": "if len(self.records[reason]) is not LISTED_RECORDS:",
+    "reason": "No list grows beyond LISTED_RECORDS, so its length is LISTED_RECORDS exactly when it is not below it; is compares the cached small integer 10 (CPython-dependent)."
+  },
+  {
+    "file": "exploration.py",
+    "original": "if len(self.records[reason]) < LISTED_RECORDS:",
+    "mutant": "if len(self.records[reason]) != LISTED_RECORDS:",
+    "reason": "No list grows beyond LISTED_RECORDS, so != is the same as <."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.missing = dict(empty=sum(reason == 'empty' for _, reason in self.left_out),",
+    "mutant": "self.missing = dict(empty=sum(reason >= 'empty' for _, reason in self.left_out),",
+    "reason": "A reason is 'empty' or 'declared_missing_code', and only 'empty' sorts at or after 'empty'."
+  },
+  {
+    "file": "exploration.py",
+    "original": "declared_missing_code=sum(reason == 'declared_missing_code' for _, reason in self.left_out))",
+    "mutant": "declared_missing_code=sum(reason <= 'declared_missing_code' for _, reason in self.left_out))",
+    "reason": "A reason is 'empty' or 'declared_missing_code', and only the second sorts at or before 'declared_missing_code'."
+  },
+  {
+    "file": "exploration.py",
+    "original": "body = text[:-1].rstrip() if cell.kind == 'percent' else text",
+    "mutant": "body = text[:-1].rstrip() if cell.kind >= 'percent' else text",
+    "reason": "add_number receives only the kinds 'number' and 'percent', and 'number' sorts before 'percent'."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.kinds[cell.kind] += 1",
+    "mutant": "self.kinds[cell.kind] += 2",
+    "reason": "Only the keys of kinds are read (len and set), never the counts."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.kinds[cell.kind] += 1",
+    "mutant": "self.kinds[cell.kind] += 0",
+    "reason": "Adding 0 to a Counter still creates the key, and only the keys of kinds are read."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.currencies[cell.currency] += 1",
+    "mutant": "self.currencies[cell.currency] += 2",
+    "reason": "Only the keys of currencies are read (len, iteration, truthiness), never the counts."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.currencies[cell.currency] += 1",
+    "mutant": "self.currencies[cell.currency] += 0",
+    "reason": "Adding 0 to a Counter still creates the key, and only the keys of currencies are read."
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.readable_as[cell.readable_as] += 1",
+    "mutant": "self.readable_as[cell.readable_as] += 2",
+    "reason": "The counts of readable_as are only tested for truth, and 2 is true as 1 is."
+  },
+  {
+    "file": "exploration.py",
+    "original": "if any(finding['severity'] == 'decision' and finding['code'] not in COLUMN_DECISIONS",
+    "mutant": "if any(finding['severity'] <= 'decision' and finding['code'] not in COLUMN_DECISIONS",
+    "reason": "A severity is 'decision', 'review' or 'info' (SEVERITIES), and only 'decision' sorts at or before 'decision'."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if times > 1:",
+    "mutant": "if times != 1:",
+    "reason": "A Counter holds only counts of at least 1, so != 1 is the same as > 1."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "self.exponent = min((exponent for _, exponent in readings), default=0)",
+    "mutant": "self.exponent = min((exponent for _, exponent in readings), default= 1)",
+    "reason": "The default applies only to an empty column, which returns on line 85 before the exponent is used."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "self.exponent = min((exponent for _, exponent in readings), default=0)",
+    "mutant": "self.exponent = min((exponent for _, exponent in readings), default= -1)",
+    "reason": "The default applies only to an empty column, which returns on line 85 before the exponent is used."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "elif scaled.mean == 0:",
+    "mutant": "elif scaled.mean <= 0:",
+    "reason": "This branch is reached only when no value is negative, so the mean is not negative and <= 0 is the same as == 0."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if second == 0:",
+    "mutant": "if second <= 0:",
+    "reason": "second is a sum of squares, never negative."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return (value if sign >= 0 or value is None else -value), reason",
+    "mutant": "return (value if sign >= -1 or value is None else -value), reason",
+    "reason": "sign is the sum of the cubes of integer deviations that sum to 0; d**3 - d is a multiple of 6 for every integer d, so the sum is a multiple of 6 and never -1."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "position = proportion * (n + 1) if self.method == 'hyndman_fan_6' else 1 + proportion * (n - 1)",
+    "mutant": "position = proportion * (n + 1) if self.method <= 'hyndman_fan_6' else 1 + proportion * (n - 1)",
+    "reason": "The method is checked to be 'hyndman_fan_6' or 'hyndman_fan_7', and only the first sorts at or before 'hyndman_fan_6'."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if k >= n:",
+    "mutant": "if k == n:",
+    "reason": "A percentile is below 100, so position is below n + 1 (or n for hyndman_fan_7) and k is never above n."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method >= 'hyndman_fan_6' and position > n",
+    "reason": "For hyndman_fan_7, k >= n only when n is 1, where position is 1 and not above n, so the result is False either way; for hyndman_fan_6 both are true."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method <= 'hyndman_fan_6' and position > n",
+    "reason": "The method is checked to be 'hyndman_fan_6' or 'hyndman_fan_7', and only the first sorts at or before 'hyndman_fan_6'."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position != n",
+    "reason": "This line is reached only when floor(position) >= n, so position >= n and != is the same as >."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+    "mutant": "return values[k - 1] + (position % k) * (values[k] - values[k - 1]), False",
+    "reason": "Here 1 <= k <= position < k + 1 <= 2k, so position // k is 1 and position % k is position - k."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "modal = sorted(value for value, count in counts.items() if count == frequency)",
+    "mutant": "modal = sorted(value for value, count in counts.items() if count >= frequency)",
+    "reason": "frequency is the largest count, so no count is greater than it."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if ordered.doubled_median_deviation == 0:",
+    "mutant": "if ordered.doubled_median_deviation <= 0:",
+    "reason": "A median of absolute deviations is never negative."
+  },
+  {
+    "file": "descriptive.py",
+    "original": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])",
+    "mutant": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation // (2 * MODIFIED_Z['constant'])",
+    "reason": "Every doubled deviation is an integer, and an integer exceeds a threshold exactly when it exceeds its floor."
+  },
+  {
+    "file": "distributions.py",
+    "original": "LARGEST = 1.7976931348623157e308",
+    "mutant": "LARGEST = 1.7976931348623157e+308",
+    "reason": "The same number, written with the sign of its exponent."
+  },
+  {
+    "file": "distributions.py",
+    "original": "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+    "mutant": "((k, bernoulli_numbers( 17)[2 * k]) for k in range(1, 8))]",
+    "reason": "Only B_2 to B_14 are read, and each Bernoulli number is the same however many are computed."
+  },
+  {
+    "file": "distributions.py",
+    "original": "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+    "mutant": "((k, bernoulli_numbers( 15)[2 * k]) for k in range(1, 8))]",
+    "reason": "Only B_2 to B_14 are read, and each Bernoulli number is the same however many are computed."
+  },
+  {
+    "file": "distributions.py",
+    "original": "total += -term if k % 2 == 0 else term",
+    "mutant": "total += -term if k % 2 <= 0 else term",
+    "reason": "k % 2 is 0 or 1, so <= 0 is the same as == 0."
+  },
+  {
+    "file": "distributions.py",
+    "original": "+ stirling_correction(a) - stirling_correction(a + b))",
+    "mutant": "+ stirling_correction(a) % stirling_correction(a + b))",
+    "reason": "log_gamma_ratio is always called with b <= a, so stirling_correction(a + b) <= stirling_correction(a) < 2 stirling_correction(a + b); x % y is then x - y, and both are exact (Sterbenz lemma)."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if x <= 0:",
+    "mutant": "if x == 0:",
+    "reason": "incomplete_beta is never called with a negative x (nu / (nu + t**2), d1 F / (d1 F + d2) with F > 0, and 1 - p), so <= 0 is the same as == 0 there."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if y <= 0:",
+    "mutant": "if y == 0:",
+    "reason": "incomplete_beta is never called with a negative y (t**2 / (nu + t**2), d2 / (d1 F + d2) and p)."
+  },
+  {
+    "file": "distributions.py",
+    "original": "b, c = x + 1 - a, 1 / TINY",
+    "mutant": "b, c = x + 1 - a, 2 / TINY",
+    "reason": "The first step sets c = b + numerator / c with b >= 4 and |numerator| <= 5e5; divided by 1e300 or 2e300 the numerator is below half an ulp of b, so c = b either way."
+  },
+  {
+    "file": "distributions.py",
+    "original": "b, c = x + 1 - a, 1 / TINY",
+    "mutant": "b, c = x + 1 - a, 1 // TINY",
+    "reason": "The first step sets c = b + numerator / c with b >= 4 and |numerator| <= 5e5; divided by 1e300 or by 1 // 1e-300 the numerator is below half an ulp of b, so c = b either way."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 't':",
+    "mutant": "if name >= 't':",
+    "reason": "The names that reach this line are 't', 'chi_square' and 'f', and only 't' sorts at or after 't'."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return (1 - half, half) if x >= 0 else (half, 1 - half)",
+    "mutant": "return (1 - half, half) if x > 0 else (half, 1 - half)",
+    "reason": "They differ only at t = 0, where both give (0.5, 0.5)."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if x <= 0:",
+    "mutant": "if x < 0:",
+    "reason": "At x = 0 the chi-square and F tails are (0, 1) either way: the leading terms are 0 ** a = 0."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 'chi_square':",
+    "mutant": "if name <= 'chi_square':",
+    "reason": "The names that reach this line are 'chi_square' and 'f', and 'f' sorts after 'chi_square'."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return float(k == (0 if p == 0 else n))",
+    "mutant": "return float(k == (0 if p <= 0 else n))",
+    "reason": "In this branch p is 0 or 1, so <= 0 is the same as == 0."
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = struct.unpack('<q', struct.pack('<d', value))[0]",
+    "mutant": "bits = struct.unpack('<q', struct.pack('<d', value))[ -1]",
+    "reason": "The tuple has one element, so [-1] is [0]."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits >= 1 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == 0, where -(0 & mask) is 0 as well."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits >= -1 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == -1, a NaN; float_key is called with -LARGEST, 0.0 and LARGEST only."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits > 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == 0, where -(0 & mask) is 0 as well."
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) + -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63 and shares no bit with -2**63, so | and + give the same number."
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) ^ -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63 and shares no bit with -2**63, so | and ^ give the same number."
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) % -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63, and -key % -2**63 is -key - 2**63, as -key | -2**63 is."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return struct.unpack('<d', struct.pack('<q', bits))[0]",
+    "mutant": "return struct.unpack('<d', struct.pack('<q', bits))[ -1]",
+    "reason": "The tuple has one element, so [-1] is [0]."
+  },
+  {
+    "file": "distributions.py",
+    "original": "target = probability if probability < 0.5 else 1 - probability  # exact for probability >= 0.5",
+    "mutant": "target = probability if probability <= 0.5 else 1 - probability  # exact for probability >= 0.5",
+    "reason": "They differ only at probability 0.5, where probability and 1 - probability are both 0.5."
+  },
+  {
+    "file": "distributions.py",
+    "original": "while high_key - low_key > 1:",
+    "mutant": "while high_key - low_key != 1:",
+    "reason": "The difference of the keys halves and stays at least 1, so != 1 is the same as > 1."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return tail <= probability if upper else tail >= probability",
+    "mutant": "return tail <= probability if upper else tail > probability",
+    "reason": "This line is reached only when the tail differs from the probability by more than TIE_TOLERANCE times it."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return tail <= probability if upper else tail >= probability",
+    "mutant": "return tail < probability if upper else tail >= probability",
+    "reason": "This line is reached only when the tail differs from the probability by more than TIE_TOLERANCE times it."
+  },
+  {
+    "file": "distributions.py",
+    "original": "while high - low > 1:",
+    "mutant": "while high - low != 1:",
+    "reason": "The difference of the counts halves and stays at least 1, so != 1 is the same as > 1."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if b == 0:",
+    "mutant": "if b <= 0:",
+    "reason": "b = d - a with a / d = p <= 1, so b is never negative."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k == n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k == n are both false."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k > n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k > n are both false."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k is n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k is n are both false."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 'binomial':",
+    "mutant": "if name <= 'binomial':",
+    "reason": "The name has been checked to be 'normal', 't', 'chi_square', 'f' or 'binomial', and only 'binomial' sorts at or before 'binomial'."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if type(parameters['trials']) is not int or not 0 <= parameters['trials'] <= MAX_TRIALS:",
+    "mutant": "if type(parameters['trials']) != int or not 0 <= parameters['trials'] <= MAX_TRIALS:",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if function in ('quantile', 'upper_quantile') and name != 'binomial':",
+    "mutant": "if function in ('quantile', 'upper_quantile') and name > 'binomial':",
+    "reason": "Of 'normal', 't', 'chi_square', 'f' and 'binomial', every name but 'binomial' sorts after it."
+  },
+  {
+    "file": "distributions.py",
+    "original": "upper = function == 'upper_quantile'",
+    "mutant": "upper = function >= 'upper_quantile'",
+    "reason": "In this branch the function is 'quantile' or 'upper_quantile', and 'quantile' sorts before the other."
+  },
+  {
+    "file": "distributions.py",
+    "original": "result['result'] = float(parameters['mean']) if name == 'normal' else 0.0",
+    "mutant": "result['result'] = float(parameters['mean']) if name <= 'normal' else 0.0",
+    "reason": "In this branch the name is 'normal' or 't', and 't' sorts after 'normal'."
+  },
+  {
+    "file": "distributions.py",
+    "original": "if value != math.floor(value):",
+    "mutant": "if value > math.floor(value):",
+    "reason": "A finite value is never below its floor, so != is the same as >."
+  },
+  {
+    "file": "distributions.py",
+    "original": "result['result'] = lower_tail if function == 'cumulative_probability' else upper_tail",
+    "mutant": "result['result'] = lower_tail if function <= 'cumulative_probability' else upper_tail",
+    "reason": "Here the function is 'cumulative_probability' or 'upper_tail_probability', and only the first sorts at or before 'cumulative_probability'."
+  },
+  {
+    "file": "distributions.py",
+    "original": "FAR_T = 1e150",
+    "mutant": "FAR_T = 1e+150",
+    "reason": "1e150 plus or minus 1 rounds to 1e150, so the constant is unchanged."
+  },
+  {
+    "file": "distributions.py",
+    "original": "FAR_RATIO = 1e300",
+    "mutant": "FAR_RATIO = 1e+300",
+    "reason": "1e300 plus or minus 1 rounds to 1e300, so the constant is unchanged."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "mutant": "return lower, 1 + lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - lower, 1 + lower and 1 ** lower are all 1.0 as doubles."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "mutant": "return lower, 1 ** lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - lower, 1 + lower and 1 ** lower are all 1.0 as doubles."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "mutant": "return 1 + upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - upper, 1 + upper and 1 ** upper are all 1.0 as doubles."
+  },
+  {
+    "file": "distributions.py",
+    "original": "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "mutant": "return 1 ** upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - upper, 1 + upper and 1 ** upper are all 1.0 as doubles."
   }
 ]

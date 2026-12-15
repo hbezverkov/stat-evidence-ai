@@ -90,6 +90,8 @@ def describe(item, result):
     return {'file': Path(mutation['module_path']).name, 'line': mutation['start_pos'][0],
             'operator': mutation['operator_name'].removeprefix('core/'),
             'occurrence': mutation['occurrence'], 'outcome': result['test_outcome'],
+            # Cosmic Ray counts a mutant that exceeds the timeout as killed; such kills are counted apart.
+            'timed_out': result['test_outcome'] == 'killed' and (result.get('output') or '').strip() == 'timeout',
             'original': ' '.join(line[1:].strip() for line in changed if line[0] == '-'),
             'mutant': ' '.join(line[1:].strip() for line in changed if line[0] == '+')}
 
@@ -106,11 +108,13 @@ def summarize(mutants, explained):
     killed = len(mutants) - len(survivors)
     return {'mutants': len(mutants), 'killed': killed, 'survived': len(survivors),
             'documented_equivalent': len(survivors) - len(unexplained),
+            'killed_by_timeout': sum(m.get('timed_out', False) for m in mutants),
             'raw_score_percent': round(100 * killed / len(mutants), 2),
             'score_without_equivalents_percent': round(100 * killed / (killed + len(unexplained)), 2),
             'by_file': {name: dict(Counter(m['outcome'] for m in mutants if m['file'] == name))
                         for name in sorted({m['file'] for m in mutants})},
-            'unexplained_survivors': unexplained, 'stale_explanations': sorted(map(list, stale))}
+            'unexplained_survivors': unexplained, 'stale_explanations': sorted(map(list, stale)),
+            'killed_by_timeout_mutants': [m for m in mutants if m.get('timed_out')]}
 
 
 def main():

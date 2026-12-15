@@ -66,6 +66,8 @@ jobs:
           python -m coverage report
       - name: SciPy, Statsmodels and exact arithmetic (fails above 1e-12)
         run: python docs/validation/validate_engine.py
+      - name: Descriptive statistics and distributions against exact, 50-digit and SciPy references
+        run: python docs/validation/validate_statistics.py
       - name: Hand-picked faults (fails if one goes unnoticed)
         run: python docs/validation/check_test_strength.py
 
@@ -133,7 +135,8 @@ jobs:
   mutation:
     name: Mutation score
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # M2 has 9,624 mutants; 39 minutes on 16 workers of the development machine, 4 workers here (D-88).
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
