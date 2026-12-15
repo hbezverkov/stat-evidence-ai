@@ -12,7 +12,7 @@ Prompts, files, expected figures and criteria are those of the [original test](R
 
 ## 1. Replace the skill
 
-The corrected package has the same version number as the one tested before, because v0.2.0 has not been released. `--version` therefore cannot tell them apart. The [first attempt](#earlier-run-with-the-old-package) ran with the old package because this check was skipped. Do not skip it.
+The corrected package has the same version number as the one tested before, because v0.2.0 had not been released at the time. `--version` therefore cannot tell them apart. The [first attempt](#earlier-run-with-the-old-package) ran with the old package because this check was skipped. Do not skip it.
 
 1. Delete the installed `statistical-evidence` skill. Delete it rather than turning it off, because the help pages do not say what happens when two skills have the same name. Do the same for v0.1.0 if it is still there.
 2. Upload the corrected `statistical-evidence-skill-v0.2.0.zip` as described in the [installation guide](../../docs/installation.md#3-upload-the-skill) and turn it on. Its SHA-256 is `dbdfbcf345395f9c89232d7c1e92d65e45e0659b496a61548a72c80058528cc6`.

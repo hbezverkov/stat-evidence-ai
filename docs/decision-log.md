@@ -42,10 +42,29 @@
 | D-38 | 2026-12-14 | Do not correct the sample size that Claude suggested without a calculation in test 3. Add it to SE-21 in v0.3.0 | v0.2.0 has no power calculation, and the finding does not block the release | Another correction round | Product owner |
 | D-39 | 2026-12-14 | Order the backlog for v0.3.0 by ten topics, starting with CSV and Excel tables. Established packages may be proposed, but nothing is added or built yet | More value for users than another reliability round | The earlier order, with power before description and without packages | Product owner |
 | D-40 | 2026-12-14 | Accept the retest of the corrected package, close UAT-01 and UAT-02, and merge pull request 2 with a merge commit. The first result of 18 of 19 stays in the record | Both tests passed with the installed package confirmed by checksum | Repeat all five tests | Product owner |
+| D-41 | 2026-12-14 | Publish v0.2.0 as the latest stable release, with the annotated tag `v0.2.0` on the merge commit `a66fd90`. The [record](#publication-of-v020) below gives the details | All 12 [release gates](release-criteria.md) passed, CI passed on `main`, and the packages built from that commit contain the skill files tested in claude.ai | – | Product owner |
+| D-42 | 2026-12-14 | Record the publication in a documentation-only pull request. The calculator, the skill, the release files and the tag stay unchanged. Next: presentation of the portfolio and new statistical methods from the [backlog for v0.3.0](backlog-v0.3.0.md) | v0.2.0 is released; no v0.3.0 work has started | – | Product owner |
+
+## Publication of v0.2.0
+
+| Item | Record |
+|---|---|
+| Release | [StatEvidence AI v0.2.0 — Statistical Reliability Foundation](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0), stable and marked as the latest release |
+| Published | 2026-12-14 at 17:48 US Pacific time (2026-12-15 01:48 UTC), by the product owner's account after the product owner's approval |
+| Tag | `v0.2.0`, an annotated tag (object `00ac97a`) |
+| Approved release commit | [`a66fd90d565ba9d5ce3233095fb4ad7a857d3cd1`](https://github.com/hbezverkov/stat-evidence-ai/commit/a66fd90d565ba9d5ce3233095fb4ad7a857d3cd1), the merge commit of pull request 2 |
+| CI on that commit | [20 of 20 checks passed](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49438287956), including `Release Quality Gate`, before the tag was created |
+| Release gates | [All 12 passed](release-criteria.md). Gate 12 passed after a correction and a retest |
+| `statistical-evidence-skill-v0.2.0.zip` | 69,748 bytes, SHA-256 `ea6a10048bfeef52201b30e061729494e28c19bc6e5afd982be7019bcbc5dbb8` |
+| `stat-evidence-ai-v0.2.0.zip` | 890,639 bytes, SHA-256 `9190d8bef79881c7cfea495ed99bde4ebad9aa90e218d2f6c7e6032680a3dffc` |
+| `SHA256SUMS.txt` | 198 bytes, SHA-256 `3f98de10061be7f8106627be45184f22b537c716bd2d0302db67a41d42755cd3` |
+
+**Checks after publication.** All three files were downloaded from the release without signing in. Each is identical to the file built from the release commit, and GitHub's own checksum of each file agrees. `sha256sum -c SHA256SUMS.txt` passes for both ZIP files. The 15 files of the skill ZIP are identical, byte for byte, to the package that passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record) in claude.ai, and its `SKILL.md` has the checksum `3bcc4e39…` confirmed there. All 13 links in the release text open. The packages were also built three times from the release commit, with identical results. The rc.1, rc.2 and acceptance-test packages are kept unchanged.
 
 ## Open decisions
 
-1. Whether to publish v0.2.0, with its tag and GitHub release.
-2. The scope of v0.3.0 and whether the calculator may use SciPy, statsmodels and openpyxl; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
-3. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
-4. Whether to ask OpenStax for permission (D-02).
+1. The scope of v0.3.0 and whether the calculator may use SciPy, statsmodels and openpyxl; see the [backlog](backlog-v0.3.0.md#decisions-for-the-product-owner).
+2. Whether to run the smaller benchmark in the [benchmark proposal](benchmark-proposal.md#lower-cost-design) and who writes its cases.
+3. Whether to ask OpenStax for permission (D-02).
+
+Closed: whether to publish v0.2.0, with its tag and GitHub release (D-41).

@@ -6,8 +6,8 @@ The menu names come from Claude's help pages on [using skills](https://support.c
 
 You need `statistical-evidence-skill-v0.2.0.zip`. Do not unpack it.
 
-- If v0.2.0 is listed on the [Releases page](https://github.com/hbezverkov/stat-evidence-ai/releases), download it there.
-- Otherwise build it from this repository: `python tools/build_packages.py`. The file is then in `dist/`.
+- Download it from the [v0.2.0 release](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0). Its SHA-256 is `ea6a10048bfeef52201b30e061729494e28c19bc6e5afd982be7019bcbc5dbb8`.
+- Or build it from this repository: `python tools/build_packages.py`. The file is then in `dist/`. A build from another commit has another checksum, because the files carry the date of the commit.
 
 Compare the checksum with `SHA256SUMS.txt`. In PowerShell:
 

@@ -2,9 +2,9 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Every field of a v0.1.0 report keeps its name, meaning and value for the published examples.
 
-## [0.2.0]
+## [0.2.0] - 2026-12-14
 
-The release date is the date of the Git tag `v0.2.0`. Without that tag, this version is not released.
+[Released on GitHub](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0) on 2026-12-14, with the tag `v0.2.0` on commit `a66fd90`. Dates are US Pacific time.
 
 The calculator is the one of v0.2.0-rc.2. v0.2.0 contains everything listed under rc.1 and rc.2 below. New since rc.2:
 

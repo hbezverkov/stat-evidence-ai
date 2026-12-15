@@ -2,7 +2,7 @@
 
 **A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics.**
 
-> v0.2.0 | Portfolio prototype | The calculator needs only Python, no API key or packages | Published versions are on the [Releases page](https://github.com/hbezverkov/stat-evidence-ai/releases)
+> v0.2.0, released 2026-12-14 | Portfolio prototype | The calculator needs only Python, no API key or packages | [Download v0.2.0](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0) from the [Releases page](https://github.com/hbezverkov/stat-evidence-ai/releases)
 
 ## The problem
 AI assistants can write persuasive analytical summaries even when counts conflict, missing outcomes are treated as failures, or a statistical test does not fit the study design. A confident narrative is not a substitute for defensible evidence.
@@ -87,7 +87,7 @@ No external textbook content, private company data, or real customer records are
 | Release | Focus | Exit criteria |
 |---|---|---|
 | v0.1 (published in this repository) | Audit + binary comparison | Local regression tests pass; synthetic demo reproducible |
-| v0.2 | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
+| v0.2 ([released](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0) 2026-12-14) | Reliable audit and A/B results, reference index for implemented methods | [Backlog](docs/backlog-v0.2.0.md) P0 and P1 criteria met |
 | v0.3 (planned) | Statistics for graduate business analytics | [Backlog](docs/backlog-v0.3.0.md): CSV and Excel tables, descriptive statistics, distributions, intervals and tests for averages, and power. Then correlation and regression |
 | v0.4 | Agent evaluation | Fixed benchmark of 100+ original cases, harder than the pilot and repeated; compare base assistant vs skill |
 | v1.0 | Usability and distribution | Demonstrated installation, usability testing, security and license review |
