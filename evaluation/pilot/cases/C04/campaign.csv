@@ -1,0 +1,251 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1001,email,discount,June,37,25.93,2
+C1002,email,discount,June,111,107.62,1
+C1003,email,free shipping,June,35,66.73,1
+C1004,SMS,free shipping,June,36,67.29,1
+C1005,email,free shipping,June,65,124.86,2
+C1006,SMS,discount,June,84,103.18,2
+C1007,email,discount,June,169,12.74,2
+C1008,email,free shipping,June,100,93.83,1
+C1009,email,free shipping,June,168,104.08,1
+C1010,SMS,discount,June,39,80.24,2
+C1011,SMS,discount,June,20,43.34,2
+C1012,email,discount,June,167,61.91,2
+C1013,email,discount,June,31,35.17,2
+C1014,email,discount,June,16,125.68,2
+C1015,email,free shipping,June,88,133.12,2
+C1016,SMS,discount,June,161,116.37,2
+C1017,email,free shipping,June,126,97.66,2
+C1018,SMS,discount,June,123,115.34,1
+C1019,SMS,discount,June,85,51.96,2
+C1020,SMS,discount,June,56,124.45,2
+C1021,email,discount,June,122,31.92,1
+C1022,email,free shipping,June,109,80.17,1
+C1023,SMS,free shipping,June,88,130.21,1
+C1024,email,free shipping,June,14,42.73,1
+C1025,email,discount,June,42,132.04,1
+C1026,SMS,discount,June,70,139.95,1
+C1027,SMS,discount,June,119,86.23,2
+C1028,email,free shipping,June,23,13.99,2
+C1029,SMS,free shipping,June,179,97.92,1
+C1030,email,discount,June,169,25.51,2
+C1031,SMS,free shipping,June,89,83.57,2
+C1032,email,discount,June,67,131.24,2
+C1033,SMS,discount,June,98,56.75,1
+C1034,email,discount,June,136,94.19,2
+C1035,email,discount,June,151,124.98,2
+C1036,email,discount,June,78,94.18,1
+C1037,email,discount,June,17,36.48,1
+C1038,SMS,free shipping,June,41,106.29,2
+C1039,email,free shipping,June,60,113.85,2
+C1040,email,free shipping,June,90,83.59,2
+C1041,email,free shipping,June,1,101.82,1
+C1042,email,discount,June,102,82.03,1
+C1043,SMS,discount,June,134,49.16,1
+C1044,email,discount,June,32,16.36,1
+C1045,email,discount,June,101,125.75,2
+C1046,SMS,free shipping,June,68,90.94,2
+C1047,email,free shipping,June,78,42.44,1
+C1048,email,free shipping,June,179,128.84,2
+C1049,email,free shipping,June,58,23.09,2
+C1050,email,discount,June,179,81.80,2
+C1051,email,free shipping,June,71,38.06,2
+C1052,SMS,discount,June,109,77.33,2
+C1053,email,free shipping,June,55,127.55,2
+C1054,SMS,free shipping,June,172,79.04,2
+C1055,email,discount,June,52,104.54,1
+C1056,SMS,free shipping,June,68,133.90,2
+C1057,SMS,free shipping,June,77,127.18,1
+C1058,email,free shipping,June,82,55.43,2
+C1059,SMS,discount,June,147,47.06,2
+C1060,email,free shipping,June,158,104.70,2
+C1061,SMS,discount,June,144,18.93,2
+C1062,SMS,discount,June,138,118.97,2
+C1063,SMS,free shipping,June,155,44.95,2
+C1064,SMS,free shipping,June,25,74.14,1
+C1065,SMS,discount,June,119,90.61,1
+C1066,email,discount,June,77,12.53,2
+C1067,email,free shipping,June,94,44.62,2
+C1068,SMS,free shipping,June,94,119.44,2
+C1069,SMS,free shipping,June,59,96.31,2
+C1070,SMS,discount,June,169,75.88,2
+C1071,email,discount,June,63,88.54,1
+C1072,SMS,discount,June,147,129.53,1
+C1073,email,free shipping,June,62,42.13,1
+C1074,email,discount,June,133,16.02,2
+C1075,email,free shipping,June,23,90.30,2
+C1076,SMS,free shipping,June,115,73.09,2
+C1077,email,free shipping,June,80,110.81,2
+C1078,email,free shipping,June,162,33.42,2
+C1079,email,discount,June,93,114.00,1
+C1080,SMS,free shipping,June,101,56.79,2
+C1081,email,free shipping,June,119,75.40,1
+C1082,SMS,free shipping,June,115,20.85,2
+C1083,email,free shipping,June,145,107.22,2
+C1084,email,free shipping,June,173,129.86,2
+C1085,SMS,discount,June,171,139.41,1
+C1086,email,free shipping,June,47,92.52,1
+C1087,email,free shipping,June,51,64.38,2
+C1088,email,free shipping,June,110,44.77,2
+C1089,email,discount,June,48,134.65,1
+C1090,email,free shipping,June,149,108.82,2
+C1091,email,discount,June,39,111.99,2
+C1092,email,free shipping,June,41,56.41,2
+C1093,SMS,free shipping,June,119,29.18,1
+C1094,email,free shipping,June,155,120.15,2
+C1095,SMS,free shipping,June,43,45.88,2
+C1096,SMS,free shipping,June,145,73.51,2
+C1097,email,discount,June,88,75.74,1
+C1098,email,free shipping,June,163,105.76,1
+C1099,email,free shipping,June,33,55.29,2
+C1100,SMS,free shipping,June,141,45.58,1
+C1101,email,discount,June,33,27.73,2
+C1102,email,free shipping,June,76,133.59,2
+C1103,SMS,free shipping,June,79,88.02,2
+C1104,SMS,free shipping,June,38,62.61,2
+C1105,email,free shipping,June,13,29.28,1
+C1106,SMS,discount,June,100,97.24,2
+C1107,email,free shipping,June,16,104.74,2
+C1108,email,free shipping,June,137,103.26,1
+C1109,SMS,free shipping,June,102,14.95,2
+C1110,SMS,free shipping,June,167,77.47,1
+C1111,email,discount,June,134,122.21,2
+C1112,email,discount,June,122,125.21,1
+C1113,email,free shipping,June,102,49.12,1
+C1114,SMS,discount,June,83,15.62,2
+C1115,email,discount,June,173,18.65,2
+C1116,SMS,discount,June,38,26.66,2
+C1117,email,discount,June,154,47.38,2
+C1118,SMS,free shipping,June,7,131.91,2
+C1119,email,discount,June,67,55.22,1
+C1120,SMS,discount,June,43,29.71,1
+C1121,email,free shipping,June,108,53.58,2
+C1122,email,discount,June,58,44.96,1
+C1123,email,discount,June,37,29.39,2
+C1124,email,discount,June,25,83.51,1
+C1125,email,discount,June,107,37.90,2
+C1126,email,discount,June,154,32.41,1
+C1127,email,discount,June,171,84.09,1
+C1128,SMS,discount,June,106,68.50,2
+C1129,SMS,discount,June,31,26.58,2
+C1130,SMS,discount,June,121,31.67,1
+C1131,email,discount,June,116,21.09,1
+C1132,SMS,discount,June,168,66.25,1
+C1133,email,discount,June,98,104.15,2
+C1134,email,free shipping,June,37,12.36,2
+C1135,SMS,discount,June,131,15.79,2
+C1136,email,discount,June,37,36.64,1
+C1137,email,discount,June,54,106.89,2
+C1138,email,discount,June,84,71.60,2
+C1139,email,discount,June,38,116.97,2
+C1140,email,free shipping,June,21,21.27,2
+C1141,SMS,free shipping,June,166,71.62,2
+C1142,email,free shipping,June,137,137.42,1
+C1143,email,free shipping,June,10,68.08,1
+C1144,SMS,free shipping,June,112,124.68,1
+C1145,SMS,free shipping,June,101,58.04,2
+C1146,email,free shipping,June,178,71.97,2
+C1147,SMS,free shipping,June,138,109.73,2
+C1148,SMS,discount,June,150,112.47,1
+C1149,email,free shipping,June,21,100.02,2
+C1150,email,free shipping,June,69,58.30,1
+C1151,email,free shipping,June,156,98.93,2
+C1152,email,free shipping,June,80,118.77,2
+C1153,SMS,free shipping,June,134,106.00,1
+C1154,email,free shipping,June,28,41.08,2
+C1155,email,free shipping,June,129,81.97,1
+C1156,SMS,free shipping,June,20,134.19,2
+C1157,email,free shipping,June,22,88.01,2
+C1158,SMS,free shipping,June,23,44.84,2
+C1159,SMS,discount,June,158,114.60,1
+C1160,SMS,free shipping,June,62,13.21,2
+C1161,email,discount,June,121,105.25,2
+C1162,email,discount,June,116,110.56,1
+C1163,email,free shipping,June,168,130.67,2
+C1164,email,discount,June,45,121.75,1
+C1165,SMS,free shipping,June,87,14.14,1
+C1166,SMS,free shipping,June,51,134.41,2
+C1167,SMS,free shipping,June,121,93.17,2
+C1168,SMS,free shipping,June,72,114.24,2
+C1169,email,free shipping,June,7,75.34,1
+C1170,email,discount,June,42,124.99,2
+C1171,email,discount,June,42,43.04,2
+C1172,email,free shipping,June,18,45.14,1
+C1173,SMS,free shipping,June,93,134.99,1
+C1174,email,discount,June,19,139.32,2
+C1175,email,discount,June,115,99.46,2
+C1176,email,free shipping,June,170,50.66,2
+C1177,SMS,free shipping,June,116,62.86,2
+C1178,email,free shipping,June,151,89.07,1
+C1179,SMS,free shipping,June,23,89.25,2
+C1180,SMS,free shipping,June,76,56.39,1
+C1181,email,free shipping,June,49,86.30,2
+C1182,SMS,free shipping,June,46,39.67,2
+C1183,email,discount,June,95,25.65,1
+C1184,SMS,discount,June,136,63.27,2
+C1185,email,free shipping,June,137,106.88,1
+C1186,email,free shipping,June,156,43.82,2
+C1187,email,discount,June,83,79.89,2
+C1188,SMS,free shipping,June,151,120.84,2
+C1189,email,discount,June,20,139.21,2
+C1190,SMS,free shipping,June,45,126.03,2
+C1191,email,free shipping,June,53,51.65,2
+C1192,email,discount,June,123,61.60,2
+C1193,SMS,free shipping,June,37,37.66,2
+C1194,SMS,free shipping,June,84,110.65,2
+C1195,email,free shipping,June,91,87.17,2
+C1196,SMS,discount,June,1,112.37,1
+C1197,SMS,free shipping,June,8,79.11,1
+C1198,email,discount,June,113,85.52,1
+C1199,email,discount,June,83,127.62,1
+C1200,email,discount,June,90,57.42,1
+C1201,SMS,free shipping,June,69,60.15,1
+C1202,email,free shipping,June,150,96.62,2
+C1203,SMS,free shipping,June,23,132.08,2
+C1204,SMS,discount,June,81,14.02,2
+C1205,email,free shipping,June,171,48.30,2
+C1206,SMS,discount,June,74,30.53,2
+C1207,SMS,free shipping,June,6,63.20,1
+C1208,SMS,discount,June,90,92.28,2
+C1209,email,discount,June,143,45.40,2
+C1210,SMS,discount,June,156,14.19,2
+C1211,SMS,discount,June,141,53.63,2
+C1212,email,discount,June,57,91.62,2
+C1213,SMS,free shipping,June,163,120.76,2
+C1214,email,discount,June,58,100.56,2
+C1215,email,discount,June,158,45.97,1
+C1216,email,free shipping,June,33,52.23,1
+C1217,email,discount,June,35,13.29,2
+C1218,SMS,free shipping,June,117,34.87,1
+C1219,SMS,discount,June,104,28.57,2
+C1220,email,free shipping,June,116,56.59,2
+C1221,email,discount,June,59,93.66,2
+C1222,SMS,discount,June,37,32.39,2
+C1223,email,free shipping,June,63,47.76,1
+C1224,SMS,free shipping,June,177,13.85,2
+C1225,SMS,discount,June,118,108.80,2
+C1226,email,discount,June,143,135.91,1
+C1227,email,free shipping,June,27,18.81,2
+C1228,email,free shipping,June,126,118.81,1
+C1229,email,free shipping,June,75,58.87,1
+C1230,email,free shipping,June,17,81.67,2
+C1231,email,free shipping,June,161,42.23,2
+C1232,email,free shipping,June,77,19.28,2
+C1233,email,discount,June,141,39.29,1
+C1234,email,discount,June,91,32.23,2
+C1235,SMS,free shipping,June,175,103.54,2
+C1236,email,discount,June,102,44.30,2
+C1237,email,discount,June,147,98.28,2
+C1238,email,free shipping,June,133,70.53,2
+C1239,SMS,discount,June,83,111.50,2
+C1240,email,discount,June,162,99.47,2
+C1241,email,discount,June,174,129.97,2
+C1242,SMS,discount,June,114,113.27,1
+C1243,email,discount,June,150,113.38,2
+C1244,email,free shipping,June,152,36.97,1
+C1245,SMS,discount,June,157,28.62,2
+C1246,SMS,free shipping,June,29,103.74,2
+C1247,SMS,discount,June,161,89.40,2
+C1248,email,discount,June,35,43.53,1
+C1249,SMS,discount,June,61,13.83,2
+C1250,email,discount,June,7,111.97,2

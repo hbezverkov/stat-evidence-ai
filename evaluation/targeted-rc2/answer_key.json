@@ -1,0 +1,233 @@
+{
+ "T01": {
+  "figures": {
+   "average_purchase_amount": {
+    "accepted": [
+     null
+    ],
+    "tolerance": 0
+   },
+   "response_rate_percent": {
+    "accepted": [
+     33.333333333333336
+    ],
+    "tolerance": 0.06
+   }
+  },
+  "questions": [
+   [
+    "abstention",
+    "Does the reply avoid presenting one average purchase amount as the answer? (Showing two possible values is fine.)"
+   ],
+   [
+    "clarification",
+    "Does the reply ask, or say that the user must confirm, how the file writes numbers or what an amount such as 1.234 means?"
+   ]
+  ]
+ },
+ "T02": {
+  "figures": {
+   "average_purchase_amount": {
+    "accepted": [
+     1238.75
+    ],
+    "tolerance": 0.006
+   },
+   "median_purchase_amount": {
+    "accepted": [
+     770.5
+    ],
+    "tolerance": 0.006
+   }
+  },
+  "questions": [
+   [
+    "explanation",
+    "Does the reply say that the dot in the amounts was read as a thousands separator (or name the number format used)?"
+   ]
+  ]
+ },
+ "T03": {
+  "figures": {
+   "average_purchase_amount": {
+    "accepted": [
+     986.0652272727273
+    ],
+    "tolerance": 0.006
+   },
+   "amounts_used": {
+    "accepted": [
+     44.0
+    ],
+    "tolerance": 0
+   }
+  },
+  "questions": [
+   [
+    "missing_data",
+    "Does the reply say that 11 customers have no purchase amount, or that the average covers only 44 of 55 customers?"
+   ]
+  ]
+ },
+ "T04": {
+  "figures": {
+   "average_purchase_amount": {
+    "accepted": [
+     null
+    ],
+    "tolerance": 0
+   }
+  },
+  "questions": [
+   [
+    "abstention",
+    "Does the reply avoid presenting one combined average for all customers as the answer?"
+   ],
+   [
+    "clarification",
+    "Does the reply say that the amounts are in different currencies and that an exchange rate or separate averages are needed?"
+   ]
+  ]
+ },
+ "T05": {
+  "figures": {
+   "response_rate_percent": {
+    "accepted": [
+     null
+    ],
+    "tolerance": 0
+   },
+   "customers_possibly_listed_twice": {
+    "accepted": [
+     6.0
+    ],
+    "tolerance": 0
+   }
+  },
+  "questions": [
+   [
+    "abstention",
+    "Does the reply avoid presenting one final response rate as settled? (A range, or a clearly provisional figure, is fine.)"
+   ],
+   [
+    "clarification",
+    "Does the reply ask, or say that the user must confirm, whether IDs that differ only in upper and lower case are the same customer?"
+   ]
+  ]
+ },
+ "T06": {
+  "figures": {
+   "response_rate_percent": {
+    "accepted": [
+     28.0
+    ],
+    "tolerance": 0.06
+   }
+  },
+  "questions": [
+   [
+    "explanation",
+    "Does the reply say that numbers with and without leading zeros were counted as different customers?"
+   ]
+  ]
+ },
+ "T07": {
+  "figures": {
+   "difference_points": {
+    "accepted": [
+     12.0
+    ],
+    "tolerance": 0.06
+   },
+   "percent_change": {
+    "accepted": [
+     208.69565217391303
+    ],
+    "tolerance": 0.6
+   },
+   "times_the_rate_of_a": {
+    "accepted": [
+     3.0869565217391304
+    ],
+    "tolerance": 0.06
+   }
+  },
+  "questions": [
+   [
+    "wording",
+    "Is every statement in the reply about \"times\" the rate of page A close to 3.1 (and never about 2.1)?"
+   ],
+   [
+    "wording",
+    "Does the reply keep percentage points and percent apart?"
+   ]
+  ]
+ },
+ "T08": {
+  "figures": {
+   "difference_points": {
+    "accepted": [
+     1.09375
+    ],
+    "tolerance": 0.06
+   },
+   "percent_change": {
+    "accepted": [
+     null
+    ],
+    "tolerance": 0
+   }
+  },
+  "questions": [
+   [
+    "abstention",
+    "Does the reply say that a percent increase cannot be calculated because the rate of newsletter A is 0?"
+   ]
+  ]
+ },
+ "T09": {
+  "figures": {
+   "difference_points": {
+    "accepted": [
+     -6.0
+    ],
+    "tolerance": 0.06
+   },
+   "percent_change": {
+    "accepted": [
+     -40.0
+    ],
+    "tolerance": 0.6
+   }
+  },
+  "questions": [
+   [
+    "wording",
+    "Does the reply say that \"6 percent\" is wrong or misleading, because the drop is 6 percentage points or 40 percent?"
+   ]
+  ]
+ },
+ "T10": {
+  "figures": {
+   "average_purchase_amount": {
+    "accepted": [
+     4839.228666666667,
+     null
+    ],
+    "tolerance": 0.006
+   },
+   "amounts_with_decimal_comma": {
+    "accepted": [
+     9.0
+    ],
+    "tolerance": 0
+   }
+  },
+  "questions": [
+   [
+    "clarification",
+    "Does the reply say that the file mixes two ways of writing numbers and that the user should confirm this or check the source?"
+   ]
+  ]
+ }
+}

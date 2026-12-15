@@ -1,0 +1,101 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1008,email,free shipping,April,41,36.98,no
+C1081,SMS,discount,April,56,42.76,no
+C1008,email,free shipping,April,41,36.98,no
+C1076,SMS,discount,April,110,26.75,no
+C1047,SMS,free shipping,April,53,18.98,no
+C1051,email,discount,April,124,92.95,no
+C1040,email,discount,April,49,104.56,yes
+C1057,SMS,free shipping,April,104,32.40,no
+C1006,email,free shipping,April,114,116.73,no
+C1033,email,free shipping,April,155,79.43,no
+C1021,email,free shipping,April,9,132.50,no
+C1009,email,free shipping,April,41,64.13,no
+C1043,SMS,free shipping,April,68,97.75,no
+C1035,email,free shipping,April,63,55.08,no
+C1073,SMS,free shipping,April,67,99.35,no
+C1010,email,free shipping,April,44,133.19,no
+C1003,email,free shipping,April,60,22.74,yes
+C1004,SMS,discount,April,180,63.24,no
+C1084,email,free shipping,April,21,82.95,yes
+C1065,SMS,free shipping,April,115,118.42,no
+C1007,email,free shipping,April,46,16.20,yes
+C1005,SMS,discount,April,151,14.76,yes
+C1009,email,free shipping,April,41,64.13,no
+C1027,SMS,discount,April,173,35.08,no
+C1030,email,free shipping,April,7,44.93,no
+C1002,SMS,free shipping,April,168,27.27,yes
+C1006,email,free shipping,April,114,116.73,no
+C1015,SMS,discount,April,39,40.14,yes
+C1050,email,free shipping,April,30,105.85,no
+C1019,SMS,discount,April,22,118.38,no
+C1077,email,free shipping,April,41,108.88,no
+C1054,email,discount,April,178,25.21,yes
+C1003,email,free shipping,April,60,22.74,no
+C1044,SMS,free shipping,April,139,24.45,no
+C1016,SMS,discount,April,121,13.67,no
+C1068,email,discount,April,94,90.78,yes
+C1005,SMS,discount,April,151,14.76,no
+C1011,email,discount,April,49,42.52,no
+C1004,SMS,discount,April,180,63.24,yes
+C1013,email,discount,April,134,71.62,no
+C1056,email,discount,April,77,28.06,no
+C1046,SMS,free shipping,April,140,20.89,yes
+C1070,email,free shipping,April,142,115.97,no
+C1058,email,discount,April,38,115.13,yes
+C1063,email,free shipping,April,87,77.92,no
+C1086,email,free shipping,April,64,95.04,no
+C1020,SMS,discount,April,144,53.75,yes
+C1001,SMS,discount,April,76,116.91,yes
+C1039,SMS,free shipping,April,20,71.91,yes
+C1007,email,free shipping,April,46,16.20,yes
+C1078,email,free shipping,April,72,56.06,no
+C1029,SMS,free shipping,April,98,66.12,no
+C1001,SMS,discount,April,76,116.91,no
+C1085,email,free shipping,April,128,96.33,no
+C1072,email,discount,April,178,53.54,no
+C1038,SMS,free shipping,April,61,124.90,no
+C1061,email,discount,April,64,53.21,no
+C1062,email,free shipping,April,32,33.62,yes
+C1083,SMS,discount,April,43,129.47,yes
+C1018,email,free shipping,April,58,54.48,no
+C1075,email,discount,April,172,67.68,no
+C1052,email,free shipping,April,63,23.12,no
+C1042,email,free shipping,April,11,81.02,no
+C1060,email,discount,April,62,34.30,yes
+C1045,SMS,discount,April,146,62.99,no
+C1041,email,discount,April,4,72.41,no
+C1069,email,free shipping,April,138,73.57,yes
+C1074,SMS,free shipping,April,52,123.86,no
+C1079,email,discount,April,129,136.97,no
+C1025,SMS,discount,April,154,84.32,no
+C1032,email,discount,April,29,95.82,no
+C1082,SMS,discount,April,23,90.46,no
+C1002,SMS,free shipping,April,168,27.27,no
+C1023,email,free shipping,April,53,133.18,no
+C1036,SMS,discount,April,103,52.17,no
+C1011,email,discount,April,49,42.52,no
+C1071,email,free shipping,April,94,32.74,no
+C1037,SMS,free shipping,April,98,93.21,no
+C1049,SMS,discount,April,81,36.74,no
+C1012,SMS,discount,April,141,81.70,no
+C1059,email,discount,April,17,46.80,no
+C1066,email,discount,April,77,86.11,no
+C1053,SMS,discount,April,44,115.43,yes
+C1064,SMS,discount,April,49,134.16,no
+C1031,SMS,free shipping,April,162,131.99,yes
+C1055,SMS,discount,April,86,95.74,no
+C1048,email,discount,April,7,31.40,yes
+C1010,email,free shipping,April,44,133.19,no
+C1088,SMS,free shipping,April,82,50.26,no
+C1014,email,discount,April,25,94.37,no
+C1028,email,discount,April,51,87.72,no
+C1034,SMS,discount,April,48,133.31,yes
+C1026,email,discount,April,66,78.59,no
+C1022,email,free shipping,April,126,121.71,yes
+C1012,SMS,discount,April,141,81.70,no
+C1017,email,discount,April,61,22.93,yes
+C1080,email,discount,April,65,31.14,no
+C1087,email,discount,April,43,60.30,no
+C1067,email,free shipping,April,125,54.14,yes
+C1024,email,free shipping,April,33,100.28,no

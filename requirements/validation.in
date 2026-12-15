@@ -1,0 +1,6 @@
+# Reference libraries for the independent cross-checks, and coverage measurement.
+# SciPy and Statsmodels stay at the versions used for the published validation.
+coverage==7.18.0
+scipy==1.17.0
+statsmodels==0.14.6
+pandas<3

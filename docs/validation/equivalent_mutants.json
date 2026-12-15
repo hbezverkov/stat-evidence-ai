@@ -1,0 +1,104 @@
+[
+  {
+    "file": "proportions.py",
+    "original": "if (type(successes) is not int or type(total) is not int",
+    "mutant": "if (type(successes) != int or type(total) is not int",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "proportions.py",
+    "original": "if (type(successes) is not int or type(total) is not int",
+    "mutant": "if (type(successes) is not int or type(total) != int",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "proportions.py",
+    "original": "or total <= 0 or not 0 <= successes <= total):",
+    "mutant": "or total == 0 or not 0 <= successes <= total):",
+    "reason": "A negative total is still rejected, because no count can satisfy 0 <= successes <= total."
+  },
+  {
+    "file": "proportions.py",
+    "original": "for x in range(drawn + 1):",
+    "mutant": "for x in range(drawn + 2):",
+    "reason": "The weight is 0 after x = drawn, so one more step adds nothing."
+  },
+  {
+    "file": "comparison.py",
+    "original": "fisher_two_sided_p=test['two_sided_p'] if test['method'] == 'fisher_exact' else None,",
+    "mutant": "fisher_two_sided_p=test['two_sided_p'] if test['method'] <= 'fisher_exact' else None,",
+    "reason": "The only other method name, pooled_two_proportion_z, sorts after fisher_exact."
+  },
+  {
+    "file": "comparison.py",
+    "original": "return interval_excludes_zero != (p_value < SIGNIFICANCE_LEVEL)",
+    "mutant": "return interval_excludes_zero is not (p_value < SIGNIFICANCE_LEVEL)",
+    "reason": "Both sides are always True or False, which are single objects."
+  },
+  {
+    "file": "campaign_audit.py",
+    "original": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']",
+    "mutant": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result <= 'invalid']",
+    "reason": "The other results, no, unknown and yes, all sort after invalid."
+  },
+  {
+    "file": "campaign_file.py",
+    "original": "if len(columns) != len(set(columns)) or not set(REQUIRED).issubset(columns):",
+    "mutant": "if len(columns) > len(set(columns)) or not set(REQUIRED).issubset(columns):",
+    "reason": "A list never has fewer items than the set of its items."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'audit':",
+    "mutant": "if options.command >= 'audit':",
+    "reason": "The only other command, ab, sorts before audit."
+  },
+  {
+    "file": "campaign_audit.py",
+    "original": "subject = '1 group has' if small == 1 else f'{small} groups have'",
+    "mutant": "subject = '1 group has' if small <= 1 else f'{small} groups have'",
+    "reason": "The line only runs when small is at least 1."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "return [ids for ids in groups.values() if len(ids) > 1]",
+    "mutant": "return [ids for ids in groups.values() if len(ids) != 1]",
+    "reason": "A group always holds at least one ID."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) > 1]",
+    "mutant": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) != 1]",
+    "reason": "The set is built from at least two IDs, so it is never empty."
+  },
+  {
+    "file": "amounts.py",
+    "original": "return (None, 'ambiguous_number_format') if len(values) > 1 else (values.pop(), None)",
+    "mutant": "return (None, 'ambiguous_number_format') if len(values) != 1 else (values.pop(), None)",
+    "reason": "The function is only called with at least one reading."
+  },
+  {
+    "file": "amounts.py",
+    "original": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark == ',' else ',')",
+    "mutant": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark <= ',' else ',')",
+    "reason": "The only other decimal mark, the point, sorts after the comma."
+  },
+  {
+    "file": "customer_ids.py",
+    "original": "if len(set(map(SIMPLIFICATIONS[difference], ids))) == 1]",
+    "mutant": "if len(set(map(SIMPLIFICATIONS[difference], ids))) <= 1]",
+    "reason": "The set is built from at least two IDs, so it is never empty."
+  },
+  {
+    "file": "amounts.py",
+    "original": "**(amount.readings if amount.problem == 'ambiguous_number_format' else {}))",
+    "mutant": "**(amount.readings if amount.problem <= 'ambiguous_number_format' else {}))",
+    "reason": "Every other problem listed here sorts after ambiguous_number_format."
+  },
+  {
+    "file": "comparison.py",
+    "original": "effect['caution'] = (f\"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change \"",
+    "mutant": "effect['caution'] = (f\"Only {a} success{'' if a <= 1 else 'es'} in arm A: one more or one fewer would change \"",
+    "reason": "The line only runs when arm A has at least 1 success."
+  }
+]

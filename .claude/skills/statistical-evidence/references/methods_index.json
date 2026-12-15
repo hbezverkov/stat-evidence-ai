@@ -1,0 +1,110 @@
+{
+  "about": "One entry per method implemented in scripts/statevidence. Descriptions and examples are original. Follow the links for the sources' own text.",
+  "methods": [
+    {
+      "id": "wilson_interval",
+      "name": "Wilson 95% interval for one proportion",
+      "report_fields": ["overall.observed_rate_wilson_95", "groups.*.observed_rate_wilson_95", "a.wilson_95", "b.wilson_95"],
+      "use_when": "One rate needs a range that reflects its sample size, including small samples and rates near 0% or 100%.",
+      "do_not_use_when": "Judging the difference between two rates. Use the Newcombe interval for that.",
+      "assumptions": ["The units are independent.", "The units are a random sample of the group the rate describes.", "Every unit has the same yes/no outcome definition."],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.2.4.1. Confidence intervals",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+          "expected_text": ["7.2.4.1.", "Confidence intervals", "Wilson"],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-14"
+        }
+      ],
+      "worked_example": {
+        "problem": "45 of 120 trial users of an app upgraded to the paid plan. What range of upgrade rates fits this result?",
+        "counts": [45, 120],
+        "expected": [0.293524297864468, 0.464230493740208],
+        "expected_from": "Statsmodels 0.14.6, proportion_confint(method='wilson')",
+        "answer": "37.5% (45/120), 95% interval 29.4% to 46.4%."
+      }
+    },
+    {
+      "id": "newcombe_interval",
+      "name": "Newcombe 95% interval for a difference between two independent proportions",
+      "report_fields": ["difference_ci_95_percentage_points"],
+      "use_when": "Two independent groups are compared and the size of the difference matters.",
+      "do_not_use_when": "The same units appear in both groups, or units were assigned in clusters such as stores or households.",
+      "assumptions": ["The units are independent within and between the groups.", "The groups come from random assignment or random sampling.", "The sample size was fixed in advance."],
+      "sources": [
+        {
+          "title": "Newcombe RG (1998), Statistics in Medicine 17(8), 873-890",
+          "section": "Interval estimation for the difference between independent proportions: comparison of eleven methods",
+          "url": "https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I",
+          "check_url": "https://api.crossref.org/works/10.1002%2F%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I",
+          "expected_text": ["Interval estimation for the difference between independent proportions", "Newcombe", "Statistics in Medicine"],
+          "licence": "Publisher's copyright. Cite only. The article was not read for this project; only its bibliographic record was checked.",
+          "read_for_this_project": false,
+          "checked": "2026-12-14"
+        }
+      ],
+      "worked_example": {
+        "problem": "45 of 120 users upgraded with the old checkout and 62 of 125 with the new one, after random assignment. How large could the real difference be?",
+        "counts": [45, 120, 62, 125],
+        "expected": [-0.00307613962097969, 0.2397951273546684],
+        "expected_from": "Statsmodels 0.14.6, confint_proportions_2indep(method='newcomb')",
+        "answer": "+12.1 percentage points (49.6% minus 37.5%), 95% interval -0.3 to +24.0 points. No difference is still just possible."
+      }
+    },
+    {
+      "id": "fisher_exact_test",
+      "name": "Fisher exact test, two-sided",
+      "report_fields": ["significance_test", "fisher_two_sided_p"],
+      "use_when": "Two independent groups are compared and the total is 10,000 units or fewer, or an arm has fewer than 10 expected successes or failures.",
+      "do_not_use_when": "The units are paired or repeated. A large p-value must not be read as proof of no effect, because the test is conservative.",
+      "assumptions": ["The units are independent.", "Each unit falls into exactly one of two outcomes.", "The sample size was fixed in advance."],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.3.3. How can we determine whether two processes produce the same proportion of defectives?",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm",
+          "expected_text": ["7.3.3.", "How can we determine whether two processes produce the same proportion of defectives?", "Fisher"],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-14"
+        }
+      ],
+      "worked_example": {
+        "problem": "42 customers were randomly sent one of two renewal reminders. 9 of 20 renewed after reminder A and 3 of 22 after reminder B. Is the gap larger than chance would usually give?",
+        "counts": [9, 20, 3, 22],
+        "expected": [0.040040827609671044],
+        "expected_from": "SciPy 1.17.0, fisher_exact",
+        "answer": "45.0% against 13.6%, p = 0.040. Significant at the 5% level, but with 42 customers the size of the difference is very uncertain, so report its interval too."
+      }
+    },
+    {
+      "id": "pooled_two_proportion_z_test",
+      "name": "Pooled two-proportion z-test, two-sided",
+      "report_fields": ["significance_test"],
+      "use_when": "Two independent groups are compared, the total is above 10,000 units, and each arm has at least 10 expected successes and 10 expected failures under the pooled rate.",
+      "do_not_use_when": "The expected counts are smaller, or the units are paired, clustered or checked repeatedly while the test runs.",
+      "assumptions": ["The units are independent within and between the groups.", "Each arm has at least 10 expected successes and failures under the pooled rate.", "The sample size was fixed in advance."],
+      "sources": [
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "17.3.3 Hypothesis test for the difference between two proportions",
+          "url": "https://openintrostat.github.io/ims/inference-two-props.html",
+          "expected_text": ["17.3.3", "Hypothesis test for the difference between two proportions", "pooled proportion"],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-14"
+        }
+      ],
+      "worked_example": {
+        "problem": "640 of 8,000 newsletter readers clicked the old subject line and 720 of 8,200 clicked the new one, after random assignment. Is the gap larger than chance would usually give?",
+        "counts": [640, 8000, 720, 8200],
+        "expected": [1.7909734340619392, 0.07329755820817019],
+        "expected_from": "Statsmodels 0.14.6, proportions_ztest",
+        "answer": "8.00% against 8.78%, z = 1.79, p = 0.073. Not significant at the 5% level, which does not show that the lines perform equally."
+      }
+    }
+  ]
+}

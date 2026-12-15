@@ -1,0 +1,37 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+K2001,sms,discount,April,100,$634.36,yes
+K2002,direct mail,discount,April,105,$213.63,yes
+K2003,email,discount,April,85,€437.23,no
+K2004,email,discount,April,64,€706.93,no
+K2005,sms,discount,April,126,€707.35,no
+K2006,email,discount,April,155,€114.51,yes
+K2007,direct mail,bundle,April,124,$373.27,no
+K2008,email,bundle,April,69,€45.30,yes
+K2009,direct mail,discount,April,62,$253.75,no
+K2010,sms,bundle,April,13,$141.34,no
+K2011,sms,bundle,April,150,$910.30,no
+K2012,direct mail,discount,April,105,€560.07,no
+K2013,direct mail,discount,April,132,$491.10,no
+K2014,email,discount,April,95,$614.07,no
+K2015,sms,bundle,April,116,€595.36,yes
+K2016,email,bundle,April,150,$750.99,no
+K2017,email,discount,April,179,$152.95,no
+K2018,sms,bundle,April,109,$830.68,no
+K2019,email,discount,April,73,€623.95,no
+K2020,direct mail,discount,April,10,€736.61,no
+K2021,sms,discount,April,42,€848.86,no
+K2022,sms,bundle,April,9,€670.92,yes
+K2023,sms,bundle,April,20,€637.34,no
+K2024,direct mail,discount,April,123,$508.30,no
+K2025,sms,bundle,April,121,$629.01,yes
+K2026,email,discount,April,34,$215.67,no
+K2027,sms,bundle,April,53,$71.95,no
+K2028,direct mail,discount,April,158,€42.13,no
+K2029,email,bundle,April,146,$796.53,no
+K2030,direct mail,bundle,April,34,€495.39,no
+K2031,email,bundle,April,180,€385.52,no
+K2032,email,discount,April,160,$525.44,no
+K2033,email,bundle,April,27,€509.69,yes
+K2034,sms,bundle,April,45,$625.94,no
+K2035,direct mail,bundle,April,91,€174.71,no
+K2036,sms,bundle,April,91,€897.45,no

@@ -1,13 +1,152 @@
 name: Python tests
-on: [push, pull_request]
+# A commit in a pull request gets one run, so that each check name appears once.
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  unit-tests:
+    name: Unit tests (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      # No install step: the engine and its tests use the standard library only.
       - run: python -m unittest discover -s tests -v
+
+  validation:
+    name: Coverage and cross-checks (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # The locked versions of SciPy and NumPy need Python 3.12 or newer.
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the locked tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/validation.txt
+          python -m pip check
+      - name: Branch coverage of the engine (fails below 95%)
+        run: |
+          python -m coverage run -m unittest discover -s tests
+          python -m coverage report
+      - name: SciPy, Statsmodels and exact arithmetic (fails above 1e-12)
+        run: python docs/validation/validate_engine.py
+      - name: Hand-picked faults (fails if one goes unnoticed)
+        run: python docs/validation/check_test_strength.py
+
+  documents:
+    name: Documents and evaluation results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Links, product description and answer key fingerprint
+        run: python docs/validation/check_documents.py
+      - name: Pilot answer key by a second route
+        run: python evaluation/pilot/check_key.py
+      - name: Pilot tables from the published data
+        run: python evaluation/pilot/score.py
+      - name: Targeted evaluation, answer key and tables
+        run: |
+          python evaluation/targeted-rc2/check_key.py
+          python evaluation/targeted-rc2/score.py
+
+  packages:
+    name: Release packages (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    outputs:
+      Linux: ${{ steps.checksums.outputs.Linux }}
+      Windows: ${{ steps.checksums.outputs.Windows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Build and verify both packages (nothing is published)
+        run: python tools/build_packages.py
+      - id: checksums
+        shell: bash
+        run: echo "$RUNNER_OS=$(cut -c1-64 dist/SHA256SUMS.txt | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+  reproducible:
+    name: Same packages on Linux and Windows
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare the checksums
+        env:
+          LINUX: ${{ needs.packages.outputs.Linux }}
+          WINDOWS: ${{ needs.packages.outputs.Windows }}
+        run: |
+          echo "Linux   $LINUX"
+          echo "Windows $WINDOWS"
+          test -n "$LINUX" && test "$LINUX" = "$WINDOWS"
+
+  mutation:
+    name: Mutation score
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install the locked tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
+      - name: Generated mutants (fails below 85%)
+        run: python docs/validation/run_mutation_tests.py --workers 4
+
+  # The only check that branch protection needs. Its name must not change.
+  release-quality-gate:
+    name: Release Quality Gate
+    # A skipped check counts as passed on GitHub, so this job must always run.
+    if: ${{ always() }}
+    needs: [unit-tests, validation, documents, packages, reproducible, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every mandatory job must have succeeded
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: python3 tools/quality_gate.py

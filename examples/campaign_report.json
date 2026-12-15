@@ -10,12 +10,21 @@
     "purchase_amount": 7,
     "responded": 1
   },
-  "duplicate_id_extra_rows": 0,
-  "missing_ids": 0,
   "invalid_days": 0,
-  "invalid_amounts": 0,
-  "negative_amounts": 0,
+  "missing_ids": 0,
+  "duplicate_id_extra_rows": 0,
+  "customer_ids": {
+    "policy": "Compared as text after removing surrounding spaces. Values are never converted to numbers and never merged. Differences in differ_in make two IDs ambiguous unless listed in confirmed_distinct.",
+    "confirmed_distinct": [],
+    "identical_extra_rows": 0,
+    "identical_after_trimming_extra_rows": 0,
+    "ambiguous_groups": 0,
+    "ambiguous_rows": 0,
+    "ambiguous_differences": {},
+    "examples": []
+  },
   "customer_rates_blocked": false,
+  "rates_blocked_reasons": [],
   "outcome_counts": {
     "yes": 5,
     "no": 5,
@@ -30,6 +39,10 @@
     "invalid": 1,
     "known_denominator": 10,
     "observed_rate": 0.5,
+    "observed_rate_wilson_95": [
+      0.236593090512564,
+      0.7634069094874361
+    ],
     "all_row_rate_bounds": [
       0.4166666666666667,
       0.5833333333333334
@@ -46,10 +59,15 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.3333333333333333,
+        "observed_rate_wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
         "all_row_rate_bounds": [
           0.3333333333333333,
           0.3333333333333333
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "email",
@@ -60,10 +78,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.5,
+        "observed_rate_wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "social",
@@ -74,10 +97,15 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.75
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": null,
@@ -88,10 +116,12 @@
         "invalid": 1,
         "known_denominator": 0,
         "observed_rate": null,
+        "observed_rate_wilson_95": null,
         "all_row_rate_bounds": [
           0.0,
           1.0
-        ]
+        ],
+        "small_group": true
       }
     ],
     "offer_type": [
@@ -104,10 +134,15 @@
         "invalid": 1,
         "known_denominator": 6,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.299993315138392,
+          0.9032285888942195
+        ],
         "all_row_rate_bounds": [
           0.5714285714285714,
           0.7142857142857143
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "loyalty",
@@ -118,10 +153,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.25,
+        "observed_rate_wilson_95": [
+          0.04558726080970055,
+          0.6993581574175981
+        ],
         "all_row_rate_bounds": [
           0.2,
           0.4
-        ]
+        ],
+        "small_group": true
       }
     ],
     "campaign_month": [
@@ -134,10 +174,15 @@
         "invalid": 1,
         "known_denominator": 3,
         "observed_rate": 0.3333333333333333,
+        "observed_rate_wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
         "all_row_rate_bounds": [
           0.25,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "January",
@@ -148,10 +193,15 @@
         "invalid": 0,
         "known_denominator": 4,
         "observed_rate": 0.5,
+        "observed_rate_wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.5
-        ]
+        ],
+        "small_group": true
       },
       {
         "group": "March",
@@ -162,17 +212,63 @@
         "invalid": 0,
         "known_denominator": 3,
         "observed_rate": 0.6666666666666666,
+        "observed_rate_wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ],
         "all_row_rate_bounds": [
           0.5,
           0.75
-        ]
+        ],
+        "small_group": true
       }
     ]
+  },
+  "group_notes": [
+    "9 groups have fewer than 30 known outcomes (small_group). Those rates are very uncertain; do not rank them.",
+    "Comparing many groups increases false positives. Treat differences between groups as questions for a planned test, not as findings."
+  ],
+  "invalid_amounts": 0,
+  "negative_amounts": 0,
+  "amount_parsing": {
+    "number_format": "not_declared",
+    "total_records": 12,
+    "parsed_records": 5,
+    "missing_records": 7,
+    "ambiguous_records": 0,
+    "invalid_records": 0,
+    "excluded_records": 7,
+    "exclusion_reasons": {
+      "missing": 7
+    },
+    "effect_on_statistics": "possible",
+    "withheld_reasons": [],
+    "only_readable_as": {
+      "decimal_point": 0,
+      "decimal_comma": 0
+    },
+    "currency_symbols": {},
+    "without_currency_symbol": 0,
+    "examples": []
   },
   "observed_amounts": {
     "n": 5,
     "mean": 53.0,
     "median": 55.0
+  },
+  "outcome_map": {},
+  "unrecognized_outcomes": {
+    "distinct_values": 1,
+    "most_common": [
+      {
+        "value": "pending",
+        "count": 1
+      }
+    ]
+  },
+  "flagged_text": {
+    "count": 0,
+    "first": []
   },
   "warnings": [
     "Missing amounts were not imputed as zero.",

@@ -1,0 +1,121 @@
+customer_id,channel,offer_type,campaign_month,days_since_last_purchase,purchase_amount,responded
+C1001,SMS,free shipping,August,64,,yes
+C1002,SMS,discount,August,107,127.72,yes
+C1003,SMS,discount,August,110,35.09,no
+C1004,SMS,discount,August,126,,no
+C1005,email,discount,August,133,24.12,no
+C1006,SMS,free shipping,August,135,16.67,yes
+C1007,SMS,discount,August,162,,no
+C1008,email,discount,August,99,N/A,no
+C1009,email,discount,August,113,12.81,yes
+C1010,SMS,discount,August,180,,yes
+C1011,SMS,discount,August,106,75.58,no
+C1012,SMS,free shipping,August,166,124.26,yes
+C1013,email,discount,August,94,,no
+C1014,SMS,free shipping,August,137,112.74,no
+C1015,email,discount,August,102,103.47,no
+C1016,email,discount,August,93,,no
+C1017,email,discount,August,51,34.94,yes
+C1018,email,free shipping,August,5,67.82,yes
+C1019,SMS,free shipping,August,46,,no
+C1020,email,discount,August,132,37.92,no
+C1021,SMS,free shipping,August,95,13.15,no
+C1022,email,discount,August,131,,no
+C1023,email,discount,August,97,50.41,no
+C1024,SMS,free shipping,August,34,132.13,yes
+C1025,SMS,discount,August,66,,no
+C1026,email,free shipping,August,77,-20.19,no
+C1027,SMS,free shipping,August,141,96.83,no
+C1028,SMS,free shipping,August,133,,no
+C1029,email,discount,August,17,96.17,yes
+C1030,email,discount,August,72,101.01,no
+C1031,email,discount,August,110,,no
+C1032,email,discount,August,118,82.21,no
+C1033,SMS,discount,August,38,134.74,yes
+C1034,SMS,free shipping,August,89,,yes
+C1035,SMS,discount,August,21,30.66,yes
+C1036,SMS,free shipping,August,47,120.87,no
+C1037,SMS,discount,August,178,,no
+C1038,email,discount,August,92,80.12,no
+C1039,email,free shipping,August,17,135.56,yes
+C1040,SMS,discount,August,179,,no
+C1041,email,free shipping,August,47,N/A,no
+C1042,email,discount,August,72,137.97,no
+C1043,email,discount,August,126,,yes
+C1044,SMS,discount,August,36,22.27,no
+C1045,SMS,free shipping,August,20,119.78,no
+C1046,email,free shipping,August,119,,no
+C1047,email,free shipping,August,62,77.33,no
+C1048,email,free shipping,August,56,45.65,no
+C1049,email,discount,August,126,,yes
+C1050,SMS,free shipping,August,125,135.62,no
+C1051,SMS,free shipping,August,67,137.98,no
+C1052,SMS,discount,August,10,,no
+C1053,SMS,discount,August,167,109.69,no
+C1054,email,discount,August,16,84.58,no
+C1055,SMS,free shipping,August,89,,no
+C1056,SMS,discount,August,84,31.02,no
+C1057,SMS,discount,August,141,68.72,no
+C1058,email,discount,August,37,,yes
+C1059,SMS,discount,August,53,20.30,no
+C1060,email,free shipping,August,33,29.76,no
+C1061,SMS,discount,August,116,,no
+C1062,email,free shipping,August,162,15.17,yes
+C1063,SMS,free shipping,August,145,52.08,no
+C1064,SMS,free shipping,August,107,,no
+C1065,email,free shipping,August,24,121.52,yes
+C1066,SMS,free shipping,August,84,111.13,no
+C1067,email,free shipping,August,94,,no
+C1068,email,discount,August,112,28.63,no
+C1069,email,discount,August,48,94.64,yes
+C1070,email,free shipping,August,9,,yes
+C1071,email,free shipping,August,38,79.51,no
+C1072,email,discount,August,49,30.52,no
+C1073,SMS,free shipping,August,32,,no
+C1074,email,discount,August,63,101.92,yes
+C1075,email,discount,August,63,84.81,no
+C1076,email,free shipping,August,141,,no
+C1077,email,discount,August,113,29.20,no
+C1078,email,free shipping,August,48,98.67,no
+C1079,SMS,discount,August,53,,yes
+C1080,SMS,discount,August,81,91.05,no
+C1081,SMS,discount,August,163,12.14,yes
+C1082,email,discount,August,35,,no
+C1083,SMS,free shipping,August,68,-29.97,no
+C1084,email,discount,August,82,32.28,yes
+C1085,SMS,free shipping,August,84,,no
+C1086,SMS,discount,August,144,58.76,no
+C1087,SMS,discount,August,164,18.60,no
+C1088,email,free shipping,August,95,,no
+C1089,SMS,discount,August,10,22.05,yes
+C1090,email,discount,August,176,66.44,yes
+C1091,SMS,discount,August,175,,no
+C1092,email,discount,August,129,133.63,no
+C1093,email,free shipping,August,6,76.52,no
+C1094,email,free shipping,August,27,,no
+C1095,SMS,discount,August,142,54.35,no
+C1096,SMS,discount,August,148,127.81,no
+C1097,SMS,free shipping,August,45,,no
+C1098,email,discount,August,170,34.50,no
+C1099,SMS,free shipping,August,47,39.68,yes
+C1100,SMS,free shipping,August,125,,no
+C1101,SMS,discount,August,32,132.67,no
+C1102,email,discount,August,79,131.78,no
+C1103,email,free shipping,August,167,,no
+C1104,email,free shipping,August,100,45.02,yes
+C1105,email,discount,August,155,13.77,no
+C1106,SMS,discount,August,23,,no
+C1107,email,discount,August,164,82.67,no
+C1108,email,free shipping,August,72,26.39,yes
+C1109,email,free shipping,August,12,,no
+C1110,SMS,discount,August,80,44.52,no
+C1111,SMS,free shipping,August,158,120.69,yes
+C1112,email,discount,August,58,,yes
+C1113,SMS,discount,August,27,84.02,yes
+C1114,SMS,discount,August,1,20.62,no
+C1115,email,free shipping,August,44,,yes
+C1116,SMS,free shipping,August,149,51.32,no
+C1117,email,discount,August,168,49.50,yes
+C1118,email,free shipping,August,25,,no
+C1119,SMS,free shipping,August,151,101.05,no
+C1120,SMS,discount,August,154,65.29,no
