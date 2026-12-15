@@ -63,19 +63,18 @@ The calculator also marks when the interval and the test disagree, so that borde
 
 ## Architecture
 
-The user's question and data go to Claude with the skill. Claude runs the calculator and looks up the method in the reference index. The calculator returns figures, or withholds them with a reason, and Claude then asks the user. Claude's explanation goes to a person who decides. Automated checks test the calculator, and separate evaluations test Claude's answers.
+The user's question and data go to Claude with the skill. Claude runs the calculator and looks up the method in the reference index. The calculator returns figures, or withholds them with a reason, and Claude then asks the user. Claude's explanation goes to a person who decides. Automated checks test the calculator, and separate evaluations test Claude's answers:
 
 ```mermaid
-flowchart LR
-    U["User question and CSV data"] --> S["Claude with the Agent Skill<br/>decision, unit, denominator, assumptions"]
+flowchart TB
+    U["User question and CSV data"] --> S["Claude with the Agent Skill<br/>decision, unit, denominator, assumptions<br/>asks when the data can be read in two ways"]
     S -->|runs| C["Python calculator<br/>audit and A/B comparison"]
-    C -->|"figures, or a reason to withhold one"| S
     S -->|looks up| R["Reference index<br/>4 methods, sources, worked examples"]
-    S -.->|"asks when the data can be read in two ways"| U
-    S --> E["Explanation<br/>evidence table, limits, next step"]
+    C -->|"figures, or a reason to withhold one"| E["Explanation by Claude<br/>evidence table, limits, next step"]
+    R --> E
     E --> H["Human review and decision"]
-    T["Software verification<br/>tests, cross-checks, coverage, mutation"] -.->|checks| C
-    V["AI evaluations<br/>pilot, targeted, claude.ai acceptance"] -.->|checks| E
+    C -.->|checked by| T["Software verification<br/>tests, cross-checks, coverage, mutation"]
+    E -.->|checked by| V["AI evaluations<br/>pilot, targeted, claude.ai acceptance"]
 
     classDef person fill:#FFFFFF,stroke:#0A1E46,stroke-width:2px,color:#0A1E46
     classDef claude fill:#0A1E46,stroke:#18F8D0,stroke-width:2px,color:#FFFFFF
