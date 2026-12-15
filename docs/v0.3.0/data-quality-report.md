@@ -85,7 +85,7 @@ A workbook is read with the same rules as a CSV file, and some of its own:
 - **Values as stored.** Each cell keeps the kind the workbook stores: a number stays a number, text stays text with its leading zeros and spaces, and a date is read with the workbook's date system. Where the workbook shows a value differently from how it stores it, as with `02134` for 2134 or `15%` for 0.15, the difference is reported and never applied.
 - **Formulas are never run.** The report reads the result the spreadsheet saved when it last calculated. Formulas and formulas without a saved result are counted.
 - **Header.** The first row with a value holds the column names, unless the user names another with `--header-row`. Record numbers in locations are row numbers of the worksheet.
-- **Refused, not read:** macro-enabled workbooks, workbooks with external links, binary `.xlsb` workbooks, legacy `.xls` files, encrypted or password-protected workbooks, and any part with a document type declaration. These are not supported in v0.3.0. Macros and links are found by their usual part names and also by what declares them, so a workbook that names its parts otherwise is refused too.
+- **Refused, not read:** macro-enabled workbooks, workbooks with external links, binary `.xlsb` workbooks, legacy `.xls` files, encrypted or password-protected workbooks, and any part with a document type declaration. These are not supported in v0.3.0. Macros and links are found by their usual part names and also by what declares them, so a workbook that names its parts otherwise is refused too. So is a workbook whose content types or a list of relationships is not well formed (`damaged_workbook`, reason `declarations_not_well_formed`), since such a list could hide a declaration.
 - **Worksheet names.** A workbook with two worksheets of one name, which Excel does not allow, is refused: choosing either would be a guess.
 - **Checked against openpyxl.** The cells openpyxl returns are counted against a separate scan of the worksheet's XML, so a cell it skips cannot go unnoticed.
 
@@ -139,8 +139,8 @@ Known limitations:
 | `personal_data_column_names` | review | Names such as `email` or `date_of_birth` |
 | `hidden_characters` | review | Cells with invisible characters such as zero-width spaces |
 | `flagged_text` | review | Long or multi-line text. Text in a data file is data, never an instruction |
-| `workbook_data_connections` | review | The workbook connects to external data. Nothing was opened |
-| `workbook_embedded_objects` | review | The workbook contains embedded objects. They were not opened |
+| `workbook_data_connections` | review | The workbook connects to external data: a connection or a query table, found by what declares it, whatever its part name. Nothing was opened |
+| `workbook_embedded_objects` | review | The workbook contains embedded objects: an OLE object, an embedded package or an ActiveX control, found the same way. They were not opened |
 | `workbook_formulas` | review | Cells with a formula. Their saved results were read; the formulas were not run, and the results can be out of date |
 | `formulas_without_saved_results` | review | Cells with a formula but no saved result. They are read as blank |
 | `merged_cells` | review | Merged cell ranges. Only the first cell of a range holds a value; the others are read as blank |

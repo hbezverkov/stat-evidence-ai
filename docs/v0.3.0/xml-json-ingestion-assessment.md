@@ -1,6 +1,6 @@
 # Assessment: reading XML and JSON files
 
-This assessment is for the product owner, who asked on 2026-12-15 whether the engine could read XML and JSON files and what that would cost. It covers feasibility, dependencies, security risks, effort and priority, and looks ahead to instrument exports and CDISC ODM-XML. **Status: assessment only.** No code was written, and none will be until the product owner approves. The capabilities are listed as C-29 and C-30 in the [capability matrix](capability-matrix.md#c-29-xml-ingestion), as optional extensions of M1.
+This assessment is for the product owner, who asked on 2026-12-15 whether the engine could read XML and JSON files and what that would cost. It covers feasibility, dependencies, security risks, effort and priority, and looks ahead to instrument exports and CDISC ODM-XML. **Status: assessment only.** No code was written, and none will be until the product owner approves. The capabilities are listed as C-29 and C-30 in the [capability matrix](capability-matrix.md#c-29-xml-ingestion), as optional extensions of M1. The M2 approval of 2026-12-15 asked for every point below to be covered; the [checklist](#coverage-of-the-points-of-the-m2-approval) shows where each one is answered.
 
 ## Summary
 
@@ -74,6 +74,62 @@ The standard library's `json` module can do what is needed, with options that it
 | Instructions planted in values or names | Both | No value is repeated in the report, as for CSV files | Existing tests extended |
 | Personal data | Both | Same checks as for CSV files | Existing tests extended |
 
+## Supported subsets
+
+What a first version would read, and what it would refuse or report. Anything outside the subset is refused with a reason, never read in part.
+
+| | XML (C-29) | JSON (C-30) |
+|---|---|---|
+| Encodings | UTF-8 and UTF-16, as declared in the XML declaration or by a byte order mark; any other declared encoding is refused | UTF-8, as RFC 8259 requires for JSON exchanged between systems; a byte order mark is reported and removed only if the user confirms |
+| Structure | One record element per mapping, named by namespace and local name; fields are child elements or attributes, at paths relative to the record | A top-level array of objects, an array at a key path the user declares, or JSON Lines (one object per line) |
+| Field values | Text content of an element without child elements, or an attribute value, as written | Strings, numbers (kept as written), `true`, `false` and `null`, each with its kind |
+| Nested structures | A field path may go down several levels; an element with children used as a field is reported as a structure, not flattened | A key path may go into nested objects; an array or object used as a field is reported as a structure, not flattened or joined |
+| Not supported | Document type declarations (refused), XInclude, XSLT, schema validation, XPath predicates, mixed content as a field, several record elements in one mapping | Comments, trailing commas, single quotes, `NaN` and `Infinity` (all refused, since they are not JSON); several arrays of records in one mapping |
+
+## Malformed files
+
+- **XML that is not well formed** is refused with the line and column where expat stopped, as the engine already refuses a damaged worksheet. No partial table is profiled: records before the error could be read, but the user could not tell which part of the file is missing.
+- **JSON with a syntax error** is refused with the line and column that Python's `json` module reports. Python's defaults accept some text that is not JSON, such as `NaN`, and the reader would refuse it.
+- **JSON Lines** with one malformed line is refused, naming the line, as a malformed CSV record is refused today (`malformed_csv`). Skipping the line would remove a record without the user's decision.
+- **Empty files, a top-level value that is not an array or object, and an empty array** are reported as no table, as for an empty CSV file.
+
+## Integration with the engine
+
+**The internal representation.** Every reader of the engine produces the same table: column names, records of cell texts with their record numbers, and for workbooks the kind of value each cell stores. A mapped XML or JSON file would produce the same table, so the profile, the column roles and the exploratory analysis work on it unchanged:
+
+- **Columns** are the field names of the mapping.
+- **Record numbers** count records in the order of the file. Each location also gives the line of the record (XML and JSON Lines) or its index in the array (JSON).
+- **Values** stay text as written. JSON values also keep their kind, as workbook cells do: the string `"00123"` stays text, and the number `123.40` stays a number written `123.40`. XML has only text, as CSV does.
+- **Missing kinds** stay apart: an absent element or key, an empty element or string, `xsi:nil="true"` and JSON `null` are four different findings. None is turned into another.
+
+**The data quality schema.** In version 1.1.0 of the data quality contract, a minor version, nothing is removed or renamed:
+
+- `input.format` gains `xml`, `json` and `json_lines`.
+- `decisions` gains `mapping`.
+- New findings cover unmapped elements and keys, repeated fields, structured values, duplicate keys, nil values and units in attributes.
+- New rejections cover a document type declaration, a malformed file and a mapping that matches nothing.
+
+The exploration contract would not change, since it reads the table the profile produced.
+
+## Verification strategy
+
+Following the [verification strategy](verification-strategy.md) of v0.3.0, the library that reads a file is never the source of the values it is checked against:
+
+1. **Hand-written fixtures**, each with its expected table written down separately: namespaces with and without prefixes, attributes, repeated elements, nesting, arrays at a key path, JSON Lines, every kind of missing value.
+2. **One adversarial fixture per attack and per limit:** external entities in each form, both kinds of entity expansion, depth just above the limit, many attributes, long names, long text, duplicate keys, numbers beyond the precision of a double, lone surrogates, planted instructions in values and names.
+3. **Round trip against the CSV reader:** random tables are written as XML and JSON by a separate writer in the tests, read back with a mapping, and compared with the report of the same table read as CSV. Any difference other than the format fields is a failure.
+4. **Random bytes and truncated files,** as `test_data_quality_properties.py` does for CSV files: every input gives a report or a rejection, never an exception.
+5. **Mutation analysis** of the new modules, and hand-picked faults in `check_test_strength.py`.
+6. **Contract tests** of every report against the 1.1.0 schema.
+
+## Commercial relevance
+
+These are hypotheses; no customer has been asked:
+
+- **JSON** is a common export format of web APIs, analytics tools and business software. Reading it would remove a conversion step before profiling. Whether users need this more than other capabilities is unknown.
+- **XML** appears in exports of older business systems, in laboratory instruments and in clinical data (ODM). These users have strict requirements for data provenance, which the engine's "report, never transform" rule fits, but they also expect validated systems, which the engine is not.
+- No interviews, adoption data or willingness-to-pay data exist. The [product requirements](product-requirements.md) list how such evidence would be collected.
+
 ## Instrument XML and CDISC ODM-XML
 
 Both are possible later applications in engineering and life sciences. **No compatibility with any industry format is claimed, and none would be without dedicated verification.**
@@ -95,6 +151,30 @@ That discovery would take an estimated 2 to 3 days. Clinical data are regulated;
 2. **JSON first, when a user needs it.** It is smaller and needs no new parser; it could be a minor addition after v0.3.0.
 3. **Generic XML after JSON,** with the mapping designed for both.
 4. **ODM and instrument formats only after discovery** with potential users, and never with a claim of compatibility before dedicated verification.
+
+**Recommended milestone.** JSON reading in v0.4.0, as the first milestone after the release of v0.3.0, and generic XML in the next one, with the mapping designed for both from the start. The ODM discovery can happen at any time, since it needs no code.
+
+## Coverage of the points of the M2 approval
+
+| Point | Where it is answered |
+|---|---|
+| XML namespaces, attributes, nesting, repeated elements | [How the requirements would be met](#how-the-requirements-would-be-met); [supported subsets](#supported-subsets) |
+| Explicit mapping | The same two sections |
+| Units and instrument data | [How the requirements would be met](#how-the-requirements-would-be-met) (units reported, never converted); [instrument XML](#instrument-xml-and-cdisc-odm-xml) |
+| Malformed XML | [Malformed files](#malformed-files) |
+| XXE, entity expansion, excessive nesting, resource exhaustion | [Security risks](#security-risks); [XML](#xml) |
+| Embedded instructions | [Security risks](#security-risks) (instructions planted in values or names) |
+| JSON arrays of records, nested objects, JSON Lines | [Supported subsets](#supported-subsets); [JSON](#json) |
+| JSON missing keys and null | [Integration with the engine](#integration-with-the-engine) (four kinds of missing value) |
+| Duplicate keys, large numbers, nesting, malformed data, resource exhaustion | [JSON](#json); [security risks](#security-risks); [malformed files](#malformed-files) |
+| Integration with the internal representation and the data quality schemas | [Integration with the engine](#integration-with-the-engine) |
+| Supported subsets | [Supported subsets](#supported-subsets) |
+| Dependencies | [Dependencies](#dependencies) |
+| Security controls | [Security risks](#security-risks) |
+| Verification strategy | [Verification strategy](#verification-strategy) |
+| Effort | [Summary](#summary) |
+| Commercial relevance | [Commercial relevance](#commercial-relevance) |
+| Recommended milestone | [Recommendation](#recommendation) |
 
 ## Decisions for the product owner
 

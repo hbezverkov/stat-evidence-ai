@@ -1,6 +1,6 @@
 # StatEvidence AI v0.3.0: plan and progress
 
-This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestones M0 and M1 are done on the branch `feature/v0.3.0-statistical-engine`, after the product owner's [decisions A to F](#decisions-of-the-product-owner). The branch is pushed for CI in a draft pull request (decision D); nothing of v0.3.0 is merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020). M2 waits for the product owner's approval ([decisions after M1](#decisions-after-m1)).
+This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestones M0 and M1 are done on the branch `feature/v0.3.0-statistical-engine`, after the product owner's [decisions A to F](#decisions-of-the-product-owner). The M1 baseline is commit `aaafd48`, recorded without a tag (D-68). The product owner approved M2 with conditions on 2026-12-15. M2 is implemented and tested on the same branch and waits at the M2 approval gate ([completion report](m2-completion-report.md)); M3 is not started. The branch is pushed for CI in a draft pull request (decision D); nothing of v0.3.0 is merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020).
 
 **Goal of v0.3.0.** A general statistical engine that runs on its own, without a language model, an AI subscription or a network connection. The AI layer, today the Claude skill, explains its results but never calculates them. See the [architecture](architecture.md#adr-01-separate-the-deterministic-engine-from-the-ai-layer).
 
@@ -23,7 +23,7 @@ Every record in this folder uses these words in this sense:
 | [Baseline](baseline.md) | Was v0.2.0 intact before the first change? |
 | [Product requirements](product-requirements.md) | Vision, scope, personas and jobs (hypotheses), requirements, [release acceptance criteria](product-requirements.md#release-acceptance-criteria-for-v030), [commercialization readiness](product-requirements.md#commercialization-readiness), [milestones](product-requirements.md#milestones) and [estimated costs](product-requirements.md#estimated-development-costs) |
 | [Capability matrix](capability-matrix.md) | 30 capabilities with 14 attributes each, the [minimum viable scope](capability-matrix.md#minimum-viable-scope), the [stretch capabilities](capability-matrix.md#stretch-capabilities) and the [gap analysis](capability-matrix.md#gap-analysis) |
-| [Architecture](architecture.md) | Layers, versioned contracts, [decision records](architecture.md#architecture-decisions) ADR-01 to ADR-16 and the [dependency assessment](architecture.md#dependency-assessment) |
+| [Architecture](architecture.md) | Layers, versioned contracts, [decision records](architecture.md#architecture-decisions) ADR-01 to ADR-17 and the [dependency assessment](architecture.md#dependency-assessment), including [SciPy for distributions](architecture.md#scipy-for-distributions) |
 | [Method registry](method-registry.md) | Each released and planned method with its source, or "none found" |
 | [Data quality report](data-quality-report.md) | How to run `profile` on CSV files and workbooks, the user's decisions, every finding and rejection, limits and privacy |
 | [Security verification](security-verification.md) | Each threat that the product owner named, with its controls, the tests that show them, and what is not verified |
@@ -31,9 +31,9 @@ Every record in this folder uses these words in this sense:
 | [Check in claude.ai](claude-ai-check.md) | Decision E: what was checked here, and a 10-minute manual check for the product owner |
 | [XML and JSON assessment](xml-json-ingestion-assessment.md) | Feasibility, dependencies, security risks, effort and priority; not approved, no code |
 | [Verification strategy](verification-strategy.md) | Software, method and interpretation quality kept apart; the [AI evaluation strategy](verification-strategy.md#ai-interpretation-quality) |
-| [Risk register](risk-register.md) | Risks K-19 to K-40, in addition to the unchanged v0.2.0 register |
+| [Risk register](risk-register.md) | Risks K-19 to K-44, in addition to the unchanged v0.2.0 register |
 | [Backlog and traceability](backlog.md) | The [ordered backlog](backlog.md#prioritized-backlog) and the [path](backlog.md#traceability) from each requirement to code and tests |
-| [Decision log](../decision-log.md) | Decisions D-43 to D-67 of v0.3.0, after the unchanged D-01 to D-42 |
+| [Decision log](../decision-log.md) | Decisions D-43 to D-89 of v0.3.0, after the unchanged D-01 to D-42 |
 
 Customer evidence: none. Personas, jobs and commercial relevance are hypotheses; no interviews, adoption, market or willingness-to-pay data exist.
 
@@ -131,6 +131,8 @@ Engineering asked for these six decisions after the first part of M1. The option
 **Decided:** the 21 capabilities are a maximum. Priority: CSV and Excel ingestion, data quality, exploratory analysis, descriptive statistics, confidence intervals, hypothesis testing, method selection, assumption assessment, structured evidence and reporting, academic reference traceability. The minimum viable scope is documented apart from the stretch capabilities ([capability matrix](capability-matrix.md#minimum-viable-scope)). XML and JSON reading are to be assessed as optional M1 extensions, not built until approved. M2 needs the product owner's approval.
 
 ## Decisions after M1
+
+These were the decisions open at the end of M1; the product owner decided them on 2026-12-15 in the M2 approval, except those still listed as [open decisions](../decision-log.md#open-decisions). The decisions open at the M2 gate are in the [M2 completion report](m2-completion-report.md#22-decisions-requiring-approval).
 
 Each recommendation is engineering's; the decision is the product owner's.
 

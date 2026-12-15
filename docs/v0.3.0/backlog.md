@@ -17,10 +17,10 @@ Prepared 2026-12-15 for milestone M0 and updated at the end of M1. It orders the
 | 9 | SE-46 | Application interface for other programs (decision C) | Architecture | P0 | M | M1 | Implemented and tested |
 | 10 | SE-47 | Limits on what the workbook reader holds in memory | C-02 | P0 | M | M1 | Implemented and tested |
 | 11 | SE-34 | Check of packages in claude.ai, by the product owner (decision E) | Architecture | P1 | S | M1 | [Instructions](claude-ai-check.md) written; not done |
-| 12 | SE-19 | Describe a numeric column | C-07 | P0 | S | M2 | Planned |
-| 13 | SE-36 | Explore a whole table | C-06 | P0 | M | M2 | Planned |
-| 14 | SE-18 | Probability distributions | C-08 | P1 (stretch, decision F) | S to M | M2 | Planned |
-| 15 | SE-43 | Missing-value codes declared by the user for an analysis | C-04 | P0 | S | M2 | Planned |
+| 12 | SE-19 | Describe a numeric column | C-07 | P0 | S | M2 | Implemented and tested |
+| 13 | SE-36 | Explore a whole table | C-06 | P0 | M | M2 | Implemented and tested |
+| 14 | SE-18 | Probability distributions | C-08 | P1 (stretch, decision F) | S to M | M2 | Implemented and tested for five distributions; Poisson planned (D-83) |
+| 15 | SE-43 | Missing-value codes declared by the user for an analysis | C-04 | P0 | S | M2 | Implemented and tested |
 | 16 | SE-37 | Estimate a mean or a proportion with its interval | C-10, C-11 | P0 | M | M3 | Planned |
 | 17 | SE-44 | One-sample tests for a mean and a proportion | C-12, C-15 | P0 | M | M3 | Planned |
 | 18 | SE-20 | Welch two-sample and paired comparisons of means | C-13, C-14 | P0 | M | M3 | Planned |
@@ -58,10 +58,14 @@ From each requirement in the [product requirements](product-requirements.md#requ
 | V3-R-11 v0.2.0 unchanged | – | `analyze.py` and the v0.2.0 modules | All v0.2.0 test files, unchanged | Tested |
 | V3-R-12 Roles declared by the user | SE-17b | `column_roles.py` | `test_column_roles.py` | Tested for `profile` |
 | V3-R-13 Excel worksheets | SE-35b, SE-47 | `workbook_reader.py`, `workbook_sheet.py`, `workbook_archive.py` | `test_workbook_reading.py` (the classes that read worksheets need openpyxl and are skipped without it) | Tested |
-| V3-R-14 to V3-R-21 | SE-19 to SE-44 | – | – | Planned |
+| V3-R-14 Describe numeric and categorical columns | SE-19, SE-36, SE-43 | `descriptive.py`, `categorical.py`, `exact_numbers.py`, `exploration.py` | `test_numeric_summary.py`: `NistReferenceDatasets`, `Definitions`, `Percentiles`, `Outliers`, `SmallAndDegenerateSamples`; `test_categorical_summary.py`; `test_exact_numbers.py`; `test_exploration.py`; `docs/validation/validate_statistics.py` | Tested |
+| V3-R-15 Six distributions | SE-18 | `distributions.py` | `test_distributions.py`: `PrintedTables`, `ClosedForms`, `Quantiles`, `Requests`; `docs/validation/validate_statistics.py` | Five of six tested; Poisson planned (D-83), so the requirement is open |
+| V3-R-16 to V3-R-18, V3-R-21 | SE-20, SE-21, SE-27, SE-37, SE-44 | – | – | Planned |
+| V3-R-19 Assumptions listed | SE-36 | `exploration.py` (`assumptions_not_checked`, unit and number-format checks) | `test_exploration.py`: `MissingValues` (`test_how_numbers_are_written_must_be_clear`, `test_percentages_and_currencies_are_never_mixed`) | Tested for exploration; open for M3 and M4 |
+| V3-R-20 Reference entry with a worked example | SE-26 | `references/methods_index.json` (D-84) | `test_methods_index.py`; `docs/validation/check_sources.py` | Entries for the four M2 methods; their sections were checked by Claude for number, title and the terms cited, not read in full by a person |
 | V3-R-22 Skill text: profile first | SE-41 | `SKILL.md` | `test_contracts.py`: `SkillText` (consistency with the engine only) | Implemented; not evaluated |
-| V3-R-23 JSON Schemas | SE-40 | `schemas/` | `test_contracts.py`: `Validator`, `ReportSchema`, `InterfaceSchemas` | Tested |
-| V3-R-24 Application interface | SE-46 | `interface.py` | `test_interface.py`: `Success`, `Errors` | Tested |
+| V3-R-23 JSON Schemas | SE-40 | `schemas/` | `test_contracts.py`: `Validator`, `ReportSchema`, `InterfaceSchemas`; `test_analysis_contracts.py` (exploration 1.0.0, distribution 1.0.0, interface 1.1.0) | Tested |
+| V3-R-24 Application interface | SE-46 | `interface.py` (1.0.0; 1.1.0 adds `exploratory_analysis` and `probability_distribution`, D-81) | `test_interface.py`: `Success`, `Errors`; `test_analysis_contracts.py`; `test_command_line_analysis.py` | Tested |
 | V3-R-25 Processing apart from findings | – | `data_quality.py` | `test_data_quality.py`: `CleanFile`; `test_contracts.py`: `ReportSchema` | Tested |
 
 The command line is tested in `test_data_quality.py`: `CommandLine`. Hand-picked faults for these requirements are in `docs/validation/check_test_strength.py`, after the comment "Data quality report (v0.3.0 M1)".

@@ -1,6 +1,6 @@
 # Statistical method registry: v0.3.0
 
-Prepared 2026-12-15 for milestone M0. One row per method that the engine has or may get. **Only the first four methods exist; they were released in v0.2.0.** Everything else is planned and may change when its source is read.
+Prepared 2026-12-15 for milestone M0 and updated in M2. One row per method that the engine has or may get. **The first four methods were released in v0.2.0. Four more were implemented and tested in M2 and are not released.** Everything else is planned and may change when its source is read.
 
 A method enters the engine only with: an ID that its results carry, a source that a person has read, the assumptions it needs, a reference for verification that does not share code with the implementation, a stated tolerance and an entry in `references/methods_index.json`. The verification approach is in the [verification strategy](verification-strategy.md).
 
@@ -15,15 +15,23 @@ A method enters the engine only with: an ID that its results carry, a source tha
 | `fisher_exact_test` | Fisher's exact test, two-sided | C-13, C-15 | See `methods_index.json` | SciPy; exact sums | Released |
 | `pooled_two_proportion_z_test` | Pooled two-proportion z-test, two-sided | C-13, C-15 | See `methods_index.json` | statsmodels | Released |
 
+## Implemented and tested in M2, not released
+
+Each method has an entry in `methods_index.json`, with sources whose text was checked on 2026-12-15 and a worked example that the engine reproduces (`test_methods_index.py`). Validation record: [M2 statistics](../validation/m2-statistics-validation.md).
+
+| ID | Method | Capability | Source | Independent verification | Status |
+|---|---|---|---|---|---|
+| `numeric_summary` | Count, sum, mean, median, variances and standard deviations (sample and population), standard error, coefficient of variation, quartiles and percentiles (Hyndman and Fan 6 or 7, named), range, median absolute deviation, skewness and kurtosis (each definition named), modes | C-07 | NIST [1.3.5.1](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm), [1.3.5.6](https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm), [1.3.5.11](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm) | NIST StRD univariate certified values (9 datasets); exact fractions on 400 random datasets; NumPy and SciPy | Implemented, tested |
+| `category_summary` | Counts and shares of categories, rare categories, similar labels | C-07 | IMS 2e [chapter 4](https://openintrostat.github.io/ims/explore-categorical.html) | Exact counts; independent count in the tests | Implemented, tested |
+| `outlier_rule` | Quartile fences (1.5 and 3 interquartile ranges) and the modified z-score above 3.5; flagged, never removed | C-06 | NIST [7.1.6](https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm), [1.3.5.17](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) | Constructed data; NumPy percentiles with the same definition | Implemented, tested |
+| `probability_distribution` | Normal, t, chi-square, F, binomial: cumulative and upper tail probability, quantile, upper quantile, binomial probability | C-08 | NIST [1.3.6.6](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm), [1.3.6.7](https://www.itl.nist.gov/div898/handbook/eda/section3/eda367.htm) | 50-digit references from the DLMF formulas; SciPy 1.17.0; closed forms; published table values | Implemented, tested |
+
 ## Planned
 
 | ID (proposed) | Method | Capability | Source | Independent verification | Milestone |
 |---|---|---|---|---|---|
 | `data_quality_profile` | Data quality report (not a statistical method) | C-01 to C-05 | [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180); [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection) | Generated tables, independent counts, random input | M1: implemented and tested |
-| `numeric_summary` | Count, mean, median, standard deviation, quartiles (definition named), range | C-07 | NIST [1.3.5.1](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm), [1.3.5.6](https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm) | NIST StRD univariate certified values; exact fractions | M2 |
-| `category_summary` | Counts and shares of categories | C-07 | IMS 2e [chapter 4](https://openintrostat.github.io/ims/explore-categorical.html) | Exact counts | M2 |
-| `outlier_rule` | Values outside a stated fence, reported not removed | C-06 | NIST [1.3.5.17](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) | Constructed data | M2 |
-| `distribution` | Normal, t, chi-square, F, binomial, Poisson: probability, cumulative probability, quantile | C-08 | NIST [1.3.6](https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm) | Published table values; exact sums for discrete distributions | M2 |
+| `poisson_distribution` | Poisson: probability, cumulative probability, quantile | C-08 | NIST [1.3.6.6.19](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm) | Exact sums; published table values | After M2 (D-83) |
 | `one_mean_t_interval` | t interval for one mean | C-10, C-11 | NIST [1.3.5.2](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm); IMS 2e [chapter 19](https://openintrostat.github.io/ims/inference-one-mean.html) | Published examples; coverage simulation | M3 |
 | `one_sample_t_test` | One-sample t test | C-12 | NIST [7.2.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm) | Published examples | M3 |
 | `one_proportion_test` | Exact binomial test and score test for one proportion | C-12, C-15 | NIST [7.2.4](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm); IMS 2e [chapter 16](https://openintrostat.github.io/ims/inference-one-prop.html) | Exact binomial sums | M3 |

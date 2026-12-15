@@ -82,13 +82,13 @@ Status words are defined in the [overview](README.md#status-words). The requirem
 | V3-R-11 | `audit` and `ab` keep every option and output field of v0.2.0 | The 251 tests of v0.2.0 pass unchanged | All | Tested |
 | V3-R-12 | The user declares the role of each column used in an analysis | Analysis commands refuse undeclared roles | C-05 | Implemented and tested for `profile`, which records the roles and checks the values. The criterion applies to the analysis commands of M2 to M4 |
 | V3-R-13 | Read `.xlsx` worksheets safely, or refuse them, per decision A | Depends on the decision | C-02 | Implemented and tested with openpyxl and defusedxml, under the controls that decision A lists ([ADR-11](architecture.md#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package)) |
-| V3-R-14 | Describe numeric and categorical columns, with `n` and excluded cells | NIST certified values agree | C-06, C-07 | Planned (M2) |
-| V3-R-15 | Probabilities and quantiles of six distributions | Published values agree within the stated tolerance | C-08 | Planned (M2) |
+| V3-R-14 | Describe numeric and categorical columns, with `n` and excluded cells | NIST certified values agree | C-06, C-07 | Implemented and tested (M2) |
+| V3-R-15 | Probabilities and quantiles of six distributions | Published values agree within the stated tolerance | C-08 | Five distributions implemented and tested (M2); Poisson planned (D-83), so the criterion is not yet met |
 | V3-R-16 | Every estimate has an interval and a method name | Tests check every result | C-10, C-11 | Planned (M3) |
 | V3-R-17 | One-sample, Welch two-sample, paired and one-proportion tests | Independent references agree; assumptions listed | C-12 to C-15 | Planned (M3) |
 | V3-R-18 | Sample size and power for proportions and means | Simulation reaches the stated power | C-22, C-23 | Planned (M4) |
-| V3-R-19 | Each result lists checked and user-confirmable assumptions | Constructed violations trigger each check | C-26 | Planned (M2 to M4) |
-| V3-R-20 | Each method has a reference entry with an original worked example | Index tests pass; a person read each cited section | C-28 | Planned (each method) |
+| V3-R-19 | Each result lists checked and user-confirmable assumptions | Constructed violations trigger each check | C-26 | Tested for exploration (M2); planned for M3 and M4 |
+| V3-R-20 | Each method has a reference entry with an original worked example | Index tests pass; a person read each cited section | C-28 | Entries and passing index tests for the M2 methods (D-84); not met until a person reads each cited section |
 | V3-R-21 | A rules table maps question and design to the implemented methods | The design table written beforehand agrees | C-25 | Planned (M5) |
 | V3-R-22 | The skill text tells Claude to profile a file first and to ask for each decision | Development cases published | C-27 | Implemented in `SKILL.md` on the branch (M1) and tested for consistency with the engine; not evaluated: the development cases are M5 |
 | V3-R-23 | The report and the interface are described by versioned JSON Schemas, and every report matches its schema | Reports of many inputs pass a validator that does not come from the engine | Architecture | Implemented and tested (added 2026-12-15, decision C) |
@@ -133,7 +133,7 @@ Assessed 2026-12-15. **Overall: not ready for a commercial offer.** That is expe
 |---|---|---|---|
 | M0 | Baseline, requirements, architecture, plan | The records in this folder; decisions listed | Done on the branch; awaiting review |
 | M1 | Data foundation: CSV, Excel per decision A, data quality report, column roles, skill text for profiling | V3-R-01 to V3-R-13; V3-R-23 to V3-R-25 added by decision C and the product owner's instruction | Implemented and tested on the branch; see the [M1 results](README.md#m1-results) |
-| M2 | Descriptive statistics, exploration, distributions | V3-R-14, V3-R-15, V3-R-19 for these methods | Not started; needs approval |
+| M2 | Descriptive statistics, exploration, distributions | V3-R-14, V3-R-15, V3-R-19 for these methods | Approved with conditions on 2026-12-15; implemented and tested on the branch, waiting at the M2 approval gate |
 | M3 | Estimation and one- and two-sample inference | V3-R-16, V3-R-17 | Not started |
 | M4 | Sample size and power | V3-R-18 | Not started |
 | M5 | Method selection, skill text, development cases | V3-R-21, V3-R-22 | Not started |

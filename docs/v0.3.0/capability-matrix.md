@@ -15,9 +15,9 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-03 | Data quality auditing | Implemented and tested | P0 | L | v0.3.0, M1 |
 | C-04 | Missing data assessment | Implemented and tested (reporting only) | P0 | S | v0.3.0, M1. Imputation is not planned |
 | C-05 | Variable type identification | Value kinds and roles declared by the user implemented and tested | P0 | M | v0.3.0, M1 |
-| C-06 | Exploratory data analysis | Planned | P0 | M | v0.3.0, M2 |
-| C-07 | Descriptive statistics | Planned | P0 | S | v0.3.0, M2 |
-| C-08 | Probability distributions | Planned | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F. Size depends on [decision B](README.md#decisions-of-the-product-owner) |
+| C-06 | Exploratory data analysis | Implemented and tested in M2: `explore` with declared roles, missing values by kind, duplicates, constant columns, potential outliers flagged and never removed, groups of a declared column (up to 50) | P0 | M | v0.3.0, M2 |
+| C-07 | Descriptive statistics | Implemented and tested in M2: summaries of measurements, with every convention named, and of categories ([method registry](method-registry.md#implemented-and-tested-in-m2-not-released)) | P0 | S | v0.3.0, M2 |
+| C-08 | Probability distributions | Implemented and tested in M2: normal, t, chi-square, F and binomial, in the standard library ([SciPy assessment](architecture.md#scipy-for-distributions)). Poisson is planned (D-83) | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F |
 | C-09 | Sampling distributions | Planned | P1 | S | Explanations in v0.3.0; no separate command |
 | C-10 | Point estimation | Planned | P0 | S | v0.3.0, M3 |
 | C-11 | Confidence intervals | Wilson and Newcombe released in v0.2.0; others planned | P0 | M | v0.3.0, M3 |
@@ -53,8 +53,8 @@ The ten priorities of decision F, in their order. v0.3.0 is not released without
 |---|---|---|
 | 1. CSV and Excel ingestion | C-01, C-02 | Implemented and tested |
 | 2. Data quality | C-03, C-04, C-05 | Implemented and tested |
-| 3. Exploratory data analysis | C-06 | Planned (M2) |
-| 4. Descriptive statistics | C-07 | Planned (M2) |
+| 3. Exploratory data analysis | C-06 | Implemented and tested (M2) |
+| 4. Descriptive statistics | C-07 | Implemented and tested (M2) |
 | 5. Confidence intervals | C-10, C-11 | Wilson and Newcombe released in v0.2.0; the rest planned |
 | 6. Hypothesis testing | C-12 to C-15 | Two proportions released in v0.2.0; the rest planned |
 | 7. Method selection | C-25 | Planned |

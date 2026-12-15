@@ -1,6 +1,6 @@
 # Architecture: v0.3.0
 
-Prepared 2026-12-15 for milestone M0 and updated at the end of M1. It describes how the campaign calculator of v0.2.0 grows into a general statistical engine. The first layers (ingestion of CSV files and `.xlsx` worksheets, validation, profiling, the data quality report and the application interface) are implemented and tested on the branch `feature/v0.3.0-statistical-engine`. Everything else here is a plan.
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1 and during M2. It describes how the campaign calculator of v0.2.0 grows into a general statistical engine. Implemented and tested on the branch `feature/v0.3.0-statistical-engine`: ingestion of CSV files and `.xlsx` worksheets, validation, profiling, the data quality report and the application interface (M1); descriptive statistics, the exploration report and five probability distributions (M2). None of it is released. Everything else here is a plan.
 
 ## Principles
 
@@ -34,14 +34,14 @@ Arrows point from a layer to the layers it uses. No lower layer imports a higher
 | Ingestion | Read bytes within limits; recognise the format; decode without guessing; split records; read one worksheet of a workbook | `statevidence/input_file.py`, `delimited_table.py`, `workbook_check.py`, `workbook_archive.py`, `workbook_sheet.py`, `workbook_reader.py`; v0.2.0: `campaign_file.py` | Implemented and tested (CSV; `.xlsx` with the optional packages) |
 | Validation | Say what each cell holds; find hidden characters, formula-like text, personal data; check values against the roles the user declares | `cell_values.py`, `personal_data.py`, `column_roles.py`; v0.2.0: `amounts.py`, `outcomes.py`, `customer_ids.py`, `untrusted_text.py` | Implemented and tested |
 | Profiling | Summarise columns and duplicate records | `column_profile.py`, `duplicate_records.py` | Implemented and tested |
-| Statistical computation | Estimates, intervals, tests, power | v0.2.0: `proportions.py`, `comparison.py` | v0.2.0 methods released; the rest planned |
+| Statistical computation | Descriptive statistics, distributions, estimates, intervals, tests, power | `exact_numbers.py`, `descriptive.py`, `categorical.py`, `distributions.py`; v0.2.0: `proportions.py`, `comparison.py` | v0.2.0 methods released; descriptive statistics and the normal, t, chi-square, F and binomial distributions implemented and tested (M2); the rest planned |
 | Method selection | Map a question and declared roles to a method | – | Planned (C-25) |
 | Assumption assessment | Checked and user-confirmable assumptions per method | v0.2.0: independence statement in `analyze.py` | Planned (C-26) |
 | Evidence and reference management | Method index, sources and licences | `references/methods_index.json`, `references/sources.md` | v0.2.0 released; entries for new methods planned |
 | Visualization | Chart data from results; images only in an application | – | Deferred (C-24) |
-| Structured results and reporting | Findings, status, contracts and their JSON Schemas | `data_quality.py`, `quality_findings.py`, `schemas/`; v0.2.0: `campaign_audit.py` | Data quality report implemented and tested |
-| AI interpretation | Ask, explain, cite, keep to the numbers | `SKILL.md` | v0.2.0 released; on this branch, step 2 tells Claude to profile a table first and how to act on its status |
-| Application integration | Command line; the application interface for other callers | `analyze.py`, `interface.py` | `profile` command and interface added; `audit` and `ab` unchanged |
+| Structured results and reporting | Findings, status, contracts and their JSON Schemas | `data_quality.py`, `quality_findings.py`, `exploration.py`, `schemas/`; v0.2.0: `campaign_audit.py` | Data quality and exploration reports implemented and tested |
+| AI interpretation | Ask, explain, cite, keep to the numbers | `SKILL.md` | v0.2.0 released; on this branch, step 2 tells Claude to profile a table first, how to act on its status and how to run and report `explore`, and step 7 how to use `distribution` |
+| Application integration | Command line; the application interface for other callers | `analyze.py`, `interface.py` | `profile`, `explore` and `distribution` commands and interface 1.1.0 added; `audit` and `ab` unchanged |
 
 A test (`tests/test_engine_independence.py`) checks principle 2: every engine module imports only the Python standard library and its own package, the workbook reader is imported only when a workbook is read, and no module imports a networking module.
 
@@ -54,6 +54,10 @@ A test (`tests/test_engine_independence.py`) checks principle 2: every engine mo
 | `python scripts/analyze.py profile PATH [--encoding E] [--delimiter D] [--number-format F] [--date-order O] [--key COLUMN ...] [--sheet NAME] [--header-row ROW] [--role COLUMN=ROLE ...]` | Command line; JSON on standard output; exit status 2 with `Error: …` for invalid options or an unreadable path |
 | `statevidence.data_quality.profile_file(path, …, limits=LIMITS, sheet=None, header_row=None, roles=None)` | Python function for local files |
 | `statevidence.data_quality.profile_bytes(data, file_name, …)` | Python function for data already in memory, such as an upload to a future application |
+| `python scripts/analyze.py explore PATH [the options of profile] [--missing-code COLUMN=CODE ...] [--missing-code-all CODE ...] [--group-by COLUMN] [--percentiles P,P,...] [--percentile-method M] [--rare-count N] [--max-categories N] [--max-groups N]` | Command line; the exploration report as JSON |
+| `statevidence.exploration.explore_file(path, limits=LIMITS, **options)` and `explore_bytes(data, file_name, …)` | Python functions; unknown options raise `TypeError`, bad values `ValueError` |
+| `python scripts/analyze.py distribution NAME FUNCTION VALUE [--parameter NAME=VALUE ...]` | Command line; one value of one distribution; exit status 2 also when a result cannot be given reliably |
+| `statevidence.distributions.distribution_report(name, function, parameters, value)` | Python function; `ValueError` for a bad request, `NotComputable` (an `ArithmeticError`) when the engine refuses rather than approximates |
 | `statevidence.interface.handle(request, allow_paths=False, limits=LIMITS)` | The application interface: a request object in, a response object out ([ADR-15](#adr-15-a-provider-independent-application-interface)) |
 | `audit` and `ab` | Unchanged from v0.2.0 |
 
@@ -64,7 +68,9 @@ Invalid options raise `ValueError` (exit status 2). Every problem with the file 
 | Contract | Version | Produced by | Described in |
 |---|---|---|---|
 | `data_quality` | 1.0.0 | `profile` | [Data quality report](data-quality-report.md); schema `statevidence/schemas/data-quality-report-1.0.0.schema.json` |
-| Interface request and response | 1.0.0 | `interface.handle` | Schemas `interface-request-1.0.0.schema.json` and `interface-response-1.0.0.schema.json` in the same folder |
+| `exploration` | 1.0.0 | `explore`; the operation `exploratory_analysis` | Schema `exploration-1.0.0.schema.json`; it embeds the data quality report unchanged |
+| `probability_distribution` | 1.0.0 | `distribution`; the operation `probability_distribution` | Schema `distribution-1.0.0.schema.json` |
+| Interface request and response | 1.1.0 | `interface.handle` | Schemas `interface-request-1.1.0.schema.json` and `interface-response-1.1.0.schema.json`. The 1.0.0 schemas stay unchanged in the same folder; a 1.0.0 request gives the same result, and only `interface_version` differs |
 | Campaign audit | v0.2.0 output, no contract field | `audit` | [references/methods.md](../../.claude/skills/statistical-evidence/references/methods.md) |
 | Two-proportion comparison | v0.2.0 output, no contract field | `ab` | [references/methods.md](../../.claude/skills/statistical-evidence/references/methods.md) |
 
@@ -108,7 +114,7 @@ The schemas use JSON Schema draft 2020-12. The tests check every report they pro
 
 ### ADR-09 Runtime dependencies for statistical methods
 
-**Status:** accepted with modifications (decision B, 2026-12-15). See the [dependency assessment](#dependency-assessment). **Decision:** dependencies are modular. The standard-library core must work without any optional package. NumPy, SciPy, statsmodels, pandas (for controlled data manipulation, never to interpret raw customer data) and, later, matplotlib are approved for evaluation; each needs the ten-point assessment of decision B and its own decision record before it is used. Working, verified calculations of v0.2.0 are not replaced without need, and results computed with a package are verified against published examples, analytical solutions or another independent implementation, never against the same package. **In M1** no statistical method uses a package; only the workbook reader does (ADR-11).
+**Status:** accepted with modifications (decision B, 2026-12-15). See the [dependency assessment](#dependency-assessment). **Decision:** dependencies are modular. The standard-library core must work without any optional package. NumPy, SciPy, statsmodels, pandas (for controlled data manipulation, never to interpret raw customer data) and, later, matplotlib are approved for evaluation; each needs the ten-point assessment of decision B and its own decision record before it is used. Working, verified calculations of v0.2.0 are not replaced without need, and results computed with a package are verified against published examples, analytical solutions or another independent implementation, never against the same package. **In M1** no statistical method uses a package; only the workbook reader does (ADR-11). **In M2** neither descriptive statistics nor distributions use one; SciPy stays a reference in CI ([SciPy for distributions](#scipy-for-distributions), D-78).
 
 ### ADR-10 Version number during development
 
@@ -149,7 +155,7 @@ The schemas use JSON Schema draft 2020-12. The tests check every report they pro
 
 ### ADR-15 A provider-independent application interface
 
-**Status:** accepted (decision C). **Decision:** `statevidence.interface.handle(request)` takes a request object (operation, input, options) and returns a response object (interface version, operation, `ok`, result, error), both plain JSON data described by versioned schemas. Content is passed as base64 with a file name; a file path is accepted only when the caller allows it, as the command line does, so that a service cannot be made to read its own files. Limits are the caller's, never the request's. Errors have codes (`invalid_request`, `unknown_operation`, `invalid_option`, `paths_not_allowed`, `input_too_large`, `file_not_found`, `file_not_readable`, `insufficient_memory`, `internal_error`) and never repeat the text of an engine fault; a message is at most 300 characters. **Extension points:** a website or an API service calls `handle` behind its own authentication, quotas and logging; a new operation adds a name to `OPERATIONS` and a minor version of the interface. **Not built in M1:** a website, an HTTP API, Copilot integration.
+**Status:** accepted (decision C). **Decision:** `statevidence.interface.handle(request)` takes a request object (operation, input, options) and returns a response object (interface version, operation, `ok`, result, error), both plain JSON data described by versioned schemas. Content is passed as base64 with a file name; a file path is accepted only when the caller allows it, as the command line does, so that a service cannot be made to read its own files. Limits are the caller's, never the request's. Errors have codes (`invalid_request`, `unknown_operation`, `invalid_option`, `paths_not_allowed`, `input_too_large`, `file_not_found`, `file_not_readable`, `insufficient_memory`, `internal_error`) and never repeat the text of an engine fault; a message is at most 300 characters. **Extension points:** a website or an API service calls `handle` behind its own authentication, quotas and logging; a new operation adds a name to `OPERATIONS` and a minor version of the interface. **Not built in M1:** a website, an HTTP API, Copilot integration. **Interface 1.1.0 (M2)** adds the operations `exploratory_analysis` and `probability_distribution`, each with its own options, and the error `not_computable` for a result the engine refuses to approximate (D-81).
 
 ### ADR-16 A path to extract the engine into a package
 
@@ -162,6 +168,10 @@ The schemas use JSON Schema draft 2020-12. The tests check every report they pro
 5. Run the release checks of v0.2.0 against the built skill package, not the source tree.
 
 **Licensing.** The Community engine stays under the MIT licence; any other edition needs the product owner's approval.
+
+### ADR-17 Labels and statistics in exploration reports
+
+**Status:** proposed (D-77); **needs the product owner's approval.** Implemented on the branch so that it can be reviewed. **Decision:** an exploration report shows what a summary cannot do without: the labels of `category` and `outcome` columns and of groups, and statistics that are values of the data, such as the minimum, maximum, modes, percentiles and outlier fences. Labels are shown in the safe display form of v0.2.0 (one line, at most 60 characters, with a flag that says why one was shortened) and counted as written, never converted, trimmed or merged. The values of `identifier` columns are never shown, only counts and record numbers. A column without a declared role is not summarised, so its values are not shown either. The data quality report keeps ADR-06 unchanged and is embedded in the exploration report as it is. **Reason:** the M2 approval asks for frequencies, the most frequent categories and minimum and maximum; without labels these cannot be read. **Risks and controls:** a label can be personal data or a planted instruction ([K-43](risk-register.md)). Labels are shown only for columns the user declared as category or outcome; the skill tells Claude that labels are data, not instructions; the report repeats the data quality report's findings of possible personal data. **Alternative not chosen:** replace each label with a code and keep the mapping outside the report, which keeps ADR-06 but makes the report useless to Claude and to a reader.
 
 ## Dependency assessment
 
@@ -204,6 +214,25 @@ The packages are not part of the skill package: the user, or the environment tha
 **Maintenance.** Each package adds updates to follow, licence notices to ship and a supply-chain risk. openpyxl and defusedxml had no new release for more than 18 months and 5 years at the check; that is not a defect, but their maintenance cannot be assumed.
 
 **Computational limits.** The standard-library core is slower than NumPy for large data; the measured limits above are set for that. Methods with iterative numerics (regression with several predictors, exact tests on large tables) are where SciPy or statsmodels would bring the most accuracy and speed, and where an own implementation needs the hardest verification.
+
+### SciPy for distributions
+
+The M2 approval asks to evaluate SciPy before implementing numerical algorithms from scratch. It was evaluated for the five distributions of M2 on 2026-12-15, from the wheel installed for validation (`requirements/validation.txt`) and the check on PyPI in the table above. It is not used at run time (D-78).
+
+| Point | SciPy 1.17.0 with NumPy 2.5.5 |
+|---|---|
+| 1. Licence | BSD-3-Clause for SciPy. The Windows wheel bundles OpenBLAS, LAPACK and the GCC runtime library, which its `LICENSE.txt` lists under the GPL version 3 with the GCC Runtime Library Exception; the check on PyPI noted libquadmath under the LGPL in the wheels. NumPy: BSD-3-Clause and four permissive licences |
+| 2. Python versions | SciPy 1.17.0 declares Python 3.11 or later and NumPy 2.5.5 declares 3.12 or later; the engine supports 3.10 to 3.14 |
+| 3. Vulnerabilities | None reported on PyPI on 2026-12-15 for the newest releases; the pinned releases were not checked separately |
+| 4. Maintenance and dependencies | Actively released; SciPy needs NumPy; both are compiled packages with platform-specific wheels |
+| 5. Version constraints | Pinned with hashes in `requirements/validation.txt` for CI only |
+| 6. Intended use | A reference implementation for validation; not imported by the engine |
+| 7. Reproducible installation | `python -m pip install --require-hashes -r requirements/validation.txt`; a wheel for each platform and Python version |
+| 8. Independent verification | Would need the same 50-digit references as the engine's own code. On the M2 grid SciPy and the engine agree to within 1e-9 relative; the largest difference that passed is 8.12e-10, an F critical value at p = 1e-10. In 32 other F critical values at p = 1e-10 they differ by more: for F(1, 1), SciPy's own tail function gives 1.000000082740371e-10 at SciPy's quantile and gives back p at the engine's, and the closed form for 2 degrees of freedom confirms the engine |
+| 9. Behaviour when unavailable | The core must work without it (decision B), so a standard-library implementation would be needed anyway |
+| 10. Decision record | D-78; validation in [m2-statistics-validation.md](../validation/m2-statistics-validation.md) |
+
+**Result.** The five distributions need only erfc and the regularised incomplete beta and gamma functions, which the Digital Library of Mathematical Functions gives with known convergence. The standard-library implementation agrees with 50-digit references to within 5.02e-13 relative on the tested grid, runs on every supported Python version and in any sandbox, and adds no licence notices. Far in the tails, where t² would overflow or χ²/2 would lose its digits, each tail is the first term of its series, which is the whole tail there to double precision, and a quantile at or beyond the largest double is refused (D-89). The mutation analysis of M2 revealed these inputs, which lay outside the grid validated until then. SciPy brings the most where an own implementation is hardest to verify, such as regression with several predictors or exact tests on large tables; it should be evaluated again for those methods.
 
 ## Integration paths
 
