@@ -111,22 +111,28 @@ class ReportSchema(unittest.TestCase):
 
 
 class InterfaceSchemas(unittest.TestCase):
-    def test_the_schemas_list_the_operations_options_and_error_codes(self):
-        given, answer = load(SCHEMAS, 'interface-request-1.0.0.schema.json'), load(SCHEMAS, 'interface-response-1.0.0.schema.json')
-        self.assertEqual(given['properties']['operation']['enum'], list(OPERATIONS))
-        self.assertEqual(sorted(given['properties']['options']['properties']), sorted(OPTIONS))
-        self.assertEqual(answer['oneOf'][1]['properties']['error']['properties']['code']['enum'], list(MESSAGES))
+    """The schemas of interface 1.0.0 stay as they were published; test_analysis_contracts checks 1.1.0."""
 
-    def test_responses_match_the_schema(self):
+    def test_the_1_0_0_schemas_still_describe_the_profile_operation(self):
+        given, answer = load(SCHEMAS, 'interface-request-1.0.0.schema.json'), load(SCHEMAS, 'interface-response-1.0.0.schema.json')
+        self.assertEqual(given['properties']['operation']['enum'], ['data_quality_profile'])
+        self.assertEqual(sorted(given['properties']['options']['properties']), sorted(OPTIONS))
+        self.assertEqual(answer['oneOf'][1]['properties']['error']['properties']['code']['enum'],
+                         [code for code in MESSAGES if code != 'not_computable'])
+        self.assertEqual(OPERATIONS[0], 'data_quality_profile')
+
+    def test_profile_responses_match_the_1_0_0_schema_apart_from_the_version(self):
         content = base64.b64encode(b'a,b\n1,2\n').decode('ascii')
         requests = (dict(operation='data_quality_profile', input=dict(content_base64=content, file_name='a.csv')),
                     dict(operation='data_quality_profile', input=dict(content_base64=content, file_name='a.csv'),
                          options=dict(weight=1)),
-                    dict(operation='other'), [], dict(operation='data_quality_profile', input=dict(path='a.csv')))
+                    [], dict(operation='data_quality_profile', input=dict(path='a.csv')))
         for given in requests:
             with self.subTest(given=given):
-                self.assertEqual(errors(handle(given), load(SCHEMAS, 'interface-response-1.0.0.schema.json'), SCHEMAS),
-                                 [])
+                response = handle(given)
+                self.assertEqual(response['interface_version'], '1.1.0')
+                self.assertEqual(errors(dict(response, interface_version='1.0.0'),
+                                        load(SCHEMAS, 'interface-response-1.0.0.schema.json'), SCHEMAS), [])
 
     def test_the_request_schema_agrees_with_the_interface_on_the_form(self):
         content = base64.b64encode(b'a\n1\n').decode('ascii')

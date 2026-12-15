@@ -24,6 +24,7 @@ from .input_file import DECLARABLE_ENCODINGS, FileProblem, checked, decode_text,
 from .personal_data import column_name_suggests_personal_data
 from .quality_findings import SEVERITIES, make_finding, make_rejection
 from .untrusted_text import LISTED_FLAGS, display, display_column, reason_to_flag
+from .workbook_archive import declared_parts
 from .workbook_check import inspect_archive, refuse_document_types
 
 CONTRACT_VERSION = '1.0.0'
@@ -98,7 +99,9 @@ def decisions(encoding, delimiter, number_format, date_order, key, sheet, header
                 key=list(key), sheet=sheet, header_row=header_row, roles=dict(roles or {}))
 
 
-def profile(file_name, load, limits, decided):
+def profile(file_name, load, limits, decided, analyse=None):
+    """analyse(header, records, kinds), if given, is called once the table has been read and profiled, while
+    its records are in memory; the exploratory analysis uses it to read the same table."""
     check_options(decided)
     name = PurePath(file_name).name
     report = dict(report='data_quality', contract_version=CONTRACT_VERSION, engine_version=__version__,
@@ -109,7 +112,7 @@ def profile(file_name, load, limits, decided):
                   decisions=decided, limits=limits._asdict(), table=None, columns=[], duplicates=None,
                   workbook=None, rejection=None, findings=[])
     try:
-        read_and_profile(load, report, limits)
+        read_and_profile(load, report, limits, analyse)
     except FileProblem as problem:
         if problem.code in DECISIONS_BEFORE_READING:
             report['findings'].append(make_finding(problem.code, details=problem.details))
@@ -136,12 +139,12 @@ def check_options(decided):
     check_roles(decided['roles'])
 
 
-def read_and_profile(load, report, limits):
+def read_and_profile(load, report, limits, analyse=None):
     data = load()  # held only here, so that it can be freed once the text is decoded
     source = report['input']
     source.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), format=identify_format(data))
     if source['format'] == 'zip':
-        read_workbook(data, report, limits)
+        read_workbook(data, report, limits, analyse)
         return
     if source['format'] == 'ole2':
         raise FileProblem('legacy_or_protected_office_file')
@@ -158,9 +161,11 @@ def read_and_profile(load, report, limits):
     report['findings'] += structure_findings(table, len(table.header))
     describe_table(report, table.header, table.records, 1)
     report['table']['blank_lines'] = len(table.blank_lines)
+    if analyse:
+        analyse(table.header, table.records, None)
 
 
-def read_workbook(data, report, limits):
+def read_workbook(data, report, limits, analyse=None):
     """The archive is checked first; the worksheet is read only if every check passes."""
     from .workbook_reader import read_worksheet  # imported here: it needs the optional package openpyxl
     source, decided = report['input'], report['decisions']
@@ -170,11 +175,9 @@ def read_workbook(data, report, limits):
     report['findings'] += [make_finding(code) for code, feature in WORKBOOK_FINDINGS if workbook[feature]]
     if workbook['format'] != 'excel_workbook':
         raise FileProblem('unsupported_format', format=workbook['format'])
-    if workbook['macros']:
-        raise FileProblem('macro_enabled_workbook')
-    if workbook['external_links']:
-        raise FileProblem('workbook_with_external_links')
+    refuse_macros_and_links(workbook)
     refuse_document_types(data)
+    add_declared_parts(workbook, report['findings'], declared_parts(data, limits))
     report['findings'] += unused_options(decided, NOT_FOR_WORKBOOKS)
     sheet = read_worksheet(data, decided['sheet'], decided['header_row'], limits)
     workbook.update(sheet.facts)
@@ -182,6 +185,24 @@ def read_workbook(data, report, limits):
     describe_table(report, sheet.header, sheet.records, sheet.facts['header_row'], sheet.kinds)
     report['findings'] += [make_finding(code, count, locations[:LISTED_LOCATIONS])
                            for code, count, locations in sheet.findings if count]
+    if analyse:
+        analyse(sheet.header, sheet.records, sheet.kinds)
+
+
+def add_declared_parts(workbook, findings, declared):
+    """Parts found by what declares them, whatever their names (K-40): data connections and embedded objects are
+    reported, macros and links refused."""
+    findings += [make_finding(code) for code, feature in WORKBOOK_FINDINGS if declared[feature] and not workbook[feature]]
+    for feature, found in declared.items():
+        workbook[feature] = workbook[feature] or found
+    refuse_macros_and_links(workbook)
+
+
+def refuse_macros_and_links(workbook):
+    if workbook['macros']:
+        raise FileProblem('macro_enabled_workbook')
+    if workbook['external_links']:
+        raise FileProblem('workbook_with_external_links')
 
 
 def unused_options(decided, names):

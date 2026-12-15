@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import support  # noqa: F401  makes the statevidence package importable when this file runs alone
 from statevidence import interface
 from statevidence.data_quality import LIMITS
 from statevidence.interface import handle
@@ -27,7 +28,7 @@ class Success(unittest.TestCase):
     def test_a_profile_of_content(self):
         response = handle(request(key=['id'], roles={'amount': 'measurement'}))
         self.assertEqual((response['ok'], response['error'], response['operation'], response['interface_version']),
-                         (True, None, 'data_quality_profile', '1.0.0'))
+                         (True, None, 'data_quality_profile', '1.1.0'))
         report = response['result']
         self.assertEqual((report['status'], report['input']['file_name'], report['decisions']['key']),
                          ('no_findings', 'data.csv', ['id']))
@@ -119,6 +120,69 @@ class Errors(unittest.TestCase):
         """To 300 characters, as ADR-15 says."""
         response = handle(request(key=['k' * 1000]))
         self.assertEqual(len(response['error']['message']), 300)
+
+
+def exploration(content=CSV, **options):
+    return dict(request(content, **options), operation='exploratory_analysis')
+
+
+def distribution(**options):
+    return dict(operation='probability_distribution', options=options)
+
+
+class Operations(unittest.TestCase):
+    """Interface 1.1.0 adds an exploratory analysis of a file and a probability distribution without a file."""
+
+    def test_an_exploration_of_content(self):
+        response = handle(exploration(roles={'amount': 'measurement', 'id': 'identifier'}, missing_codes={'amount': ['NA']}))
+        report = response['result']
+        self.assertEqual((response['ok'], response['operation'], report['report'], report['status']),
+                         (True, 'exploratory_analysis', 'exploration', 'summaries_available'))
+        self.assertEqual(report['columns'][1]['summary']['statistics']['mean'], 11)
+        json.dumps(response, allow_nan=False)
+
+    def test_requests_decoded_from_json_text(self):
+        """A caller sends JSON text, so the operation names are new strings, not the constants of this file."""
+        reports = dict(data_quality_profile='data_quality', exploratory_analysis='exploration',
+                       probability_distribution='probability_distribution')
+        for made in (request(), exploration(roles={'amount': 'measurement'}),
+                     distribution(distribution='normal', function='quantile', value=0.975)):
+            decoded = json.loads(json.dumps(made))
+            with self.subTest(operation=decoded['operation']):
+                response = handle(decoded)
+                self.assertEqual((response['ok'], response['result']['report']),
+                                 (True, reports[made['operation']]))
+
+    def test_each_operation_takes_only_its_own_options(self):
+        self.assertEqual(error_of(handle(request(group_by='id'))), ('invalid_request', 'options.group_by'))
+        self.assertEqual(error_of(handle(exploration(rare_count='5'))), ('invalid_request', 'options.rare_count'))
+        self.assertEqual(error_of(handle(exploration(rare_count=0))), ('invalid_option', 'options'))
+        self.assertEqual(error_of(handle(distribution(distribution='t', function='quantile', value=0.9, key=['a']))),
+                         ('invalid_request', 'options.key'))
+
+    def test_a_distribution_without_a_file(self):
+        response = handle(distribution(distribution='normal', function='quantile', value=0.975))
+        # The double nearest the exact quantile of the double 0.975, found with an 80-digit erf: the exact
+        # quantile lies 0.13 of a unit in the last place above it. 1.959963984540054 belongs to the decimal 0.975.
+        self.assertEqual((response['ok'], response['operation'], response['result']['result']),
+                         (True, 'probability_distribution', 1.9599639845400538))
+        given = dict(distribution(distribution='normal', function='quantile', value=0.975), input=request()['input'])
+        self.assertEqual(error_of(handle(given)), ('invalid_request', 'input'))
+
+    def test_distribution_requests_the_engine_refuses(self):
+        cases = ((dict(distribution='normal', function='quantile', value='0.5'), ('invalid_request', 'options.value')),
+                 (dict(distribution='normal', function='quantile'), ('invalid_option', 'options')),
+                 (dict(distribution='normal', function='quantile', value=True), ('invalid_option', 'options')),
+                 (dict(distribution='gamma', function='quantile', value=0.5), ('invalid_option', 'options')),
+                 (dict(distribution='t', function='quantile', value=0.5, parameters={'degrees_of_freedom': 0.1}),
+                  ('invalid_option', 'options')),
+                 (dict(distribution='binomial', function='quantile', value=0.5,
+                       parameters={'trials': 100_001, 'probability': 0.5}), ('not_computable', 'options')))
+        for options, expected in cases:
+            with self.subTest(options=options):
+                response = handle(distribution(**options))
+                self.assertEqual((response['ok'], error_of(response)), (False, expected))
+        self.assertIn('too close to call', handle(distribution(**cases[-1][0]))['error']['message'])
 
 
 if __name__ == '__main__':

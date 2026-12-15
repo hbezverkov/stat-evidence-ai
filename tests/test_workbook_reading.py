@@ -16,6 +16,7 @@ import unittest
 import warnings
 import zipfile
 from unittest import mock
+from xml.parsers import expat
 
 from support import finding, profile_bytes
 from workbook_files import (DATE, DATE_TIME, DURATION, MAIN, OFFICE, PACKAGE_RELATIONSHIPS, PERCENT, RELATIONSHIPS,
@@ -26,7 +27,7 @@ from statevidence.data_quality import LIMITS
 from statevidence.input_file import FileProblem
 from statevidence.workbook_reader import (as_text, excel_reader, format_code, number_text, read_worksheet,
                                           used_width, without_images, zeros_added)
-from statevidence.workbook_archive import STRING_TAG, CheckedArchive, count_elements
+from statevidence.workbook_archive import STRING_TAG, CheckedArchive, count_elements, declared_parts
 from statevidence.workbook_check import inspect_archive, refuse_document_types
 from statevidence.workbook_sheet import scan_worksheet
 
@@ -36,6 +37,16 @@ EPOCH_1900, EPOCH_1904 = datetime.date(1899, 12, 30), datetime.date(1904, 1, 1)
 LINK_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml'
 VBA_TYPE = 'application/vnd.ms-office.vbaProject'
 VBA_RELATIONSHIP = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+# Kinds of part checked against Microsoft's Open XML SDK (data/parts/*.json at commit 431ab05) on 2026-12-15;
+# the Strict prefix against LibreOffice (oox/source/core/relations.cxx) and the ECMA-376 examples.
+STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
+CONNECTIONS_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.connections+xml'
+QUERY_TABLE_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.queryTable+xml'
+ACTIVEX_TYPE = 'application/vnd.ms-office.activeX+xml'
+ACTIVEX_BINARY = 'http://schemas.microsoft.com/office/2006/relationships/activeXControlBinary'
+SHEET_RELATIONSHIPS = 'xl/worksheets/_rels/sheet1.xml.rels'
+RELATIONSHIP_LIST = 'application/vnd.openxmlformats-package.relationships+xml'
+NOTHING_DECLARED = dict(macros=False, external_links=False, data_connections=False, embedded_objects=False)
 
 
 def codes(report):
@@ -71,9 +82,29 @@ def with_relationship(kind, target):
         '</Relationships>', f'<Relationship Id="rIdMore" Type="{kind}" Target="{target}"/></Relationships>')
 
 
+def relationships(*declarations, external=False):
+    """A list of relationships, one for each (type, target) pair."""
+    mode = ' TargetMode="External"' if external else ''
+    items = ''.join(f'<Relationship Id="rId{i}" Type="{kind}" Target="{target}"{mode}/>'
+                    for i, (kind, target) in enumerate(declarations, 1))
+    return f'<Relationships xmlns="{PACKAGE_RELATIONSHIPS}">{items}</Relationships>'
+
+
 def with_content_type(declaration):
     """The content types of a workbook of one worksheet, with one more Default or Override."""
     return content_types(1, False, False).replace('</Types>', declaration + '</Types>')
+
+
+def element_count(xml):
+    count = 0
+
+    def start(*_):
+        nonlocal count
+        count += 1
+    parser = expat.ParserCreate()
+    parser.StartElementHandler = start
+    parser.Parse(xml, True)
+    return count
 
 
 class Availability(unittest.TestCase):
@@ -233,6 +264,132 @@ class Declarations(unittest.TestCase):
         self.assertIsNone(self.rejection(extra={'[Content_Types].xml': with_content_type(printer)}))
 
 
+class ConnectionsAndObjects(unittest.TestCase):
+    """K-40: data connections and embedded objects are found by the relationships and content types that declare
+    them, whatever their part names, before any part is read as a table; they are reported, never opened. The same
+    read finds macros and links in lists of relationships that openpyxl never reads. The workbooks are built by
+    hand, with part names that Excel would not use."""
+
+    def kinds(self, parts, limits=LIMITS):
+        return declared_parts(workbook(('Data', table(['a'], [1])), extra=parts), limits)
+
+    def test_data_connections_whatever_the_names_of_their_parts(self):
+        cases = {
+            'a relationship of the workbook': {
+                'xl/_rels/workbook.xml.rels': with_relationship(f'{OFFICE}/connections', 'q/z.xml')},
+            'a relationship in Strict form': {
+                'xl/_rels/workbook.xml.rels': with_relationship(f'{STRICT}/connections', 'q/z.xml')},
+            'a query table of the worksheet': {SHEET_RELATIONSHIPS: relationships((f'{OFFICE}/queryTable', '../q/t'))},
+            'a content type in capitals': {'[Content_Types].xml': with_content_type(
+                f'<Override PartName="/q/z.xml" ContentType="{CONNECTIONS_TYPE.upper()}"/>')},
+            'a query table by extension': {'[Content_Types].xml': with_content_type(
+                f'<Default Extension="qt" ContentType="{QUERY_TABLE_TYPE}"/>')}}
+        for label, parts in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.kinds(parts), dict(NOTHING_DECLARED, data_connections=True))
+
+    def test_embedded_objects_whatever_the_names_of_their_parts(self):
+        cases = {'an OLE object': (f'{OFFICE}/oleObject', '../o/1.dat'),
+                 'an OLE object in Strict form': (f'{STRICT}/oleObject', '../o/1.dat'),
+                 'an OLE object linked to another file': (f'{OFFICE}/oleObject', 'file:///C:/other.docx'),
+                 'an embedded package': (f'{OFFICE}/package', '../o/2.docx'),
+                 'an ActiveX control': (f'{OFFICE}/control', '../o/3.xml'),
+                 'the binary data of an ActiveX control': (ACTIVEX_BINARY, '../o/4.bin')}
+        for label, declaration in cases.items():
+            with self.subTest(label):
+                found = self.kinds({SHEET_RELATIONSHIPS: relationships(declaration, external='file:' in declaration[1])})
+                self.assertEqual(found, dict(NOTHING_DECLARED, embedded_objects=True))
+        control = with_content_type(f'<Override PartName="/o/3.xml" ContentType="{ACTIVEX_TYPE}"/>')
+        self.assertEqual(self.kinds({'[Content_Types].xml': control}), dict(NOTHING_DECLARED, embedded_objects=True))
+
+    def test_lists_of_relationships_in_any_folder_and_letter_case_are_read(self):
+        drawing = {'xl/drawings/_rels/drawing9.xml.rels': relationships((VBA_RELATIONSHIP, 'x.bin'))}
+        self.assertEqual(self.kinds(drawing), dict(NOTHING_DECLARED, macros=True))
+        capitals = {'XL/Other/_RELS/Part.XML.RELS': relationships((f'{OFFICE}/externalLink', 'l.xml'))}
+        self.assertEqual(self.kinds(capitals), dict(NOTHING_DECLARED, external_links=True))
+        declared = {'[Content_Types].xml': with_content_type(
+                        '<Override PartName="/XL/List.xml" '
+                        'ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'),
+                    'xl/list.xml': relationships((f'{OFFICE}/oleObject', 'o.bin'))}
+        self.assertEqual(self.kinds(declared), dict(NOTHING_DECLARED, embedded_objects=True))
+
+    def test_lists_of_relationships_declared_by_any_extension_are_read(self):
+        declared = {'[Content_Types].xml': with_content_type(f'<Default Extension="LST" ContentType="{RELATIONSHIP_LIST}"/>'),
+                    'q/links.lst': relationships((f'{OFFICE}/externalLink', 'l.xml'))}
+        self.assertEqual(self.kinds(declared), dict(NOTHING_DECLARED, external_links=True))
+
+    def test_only_default_and_override_elements_of_the_content_types_declare_lists(self):
+        """The root element and an element outside the namespace of content types declare nothing, so the parts
+        they name are not read: they are not XML, and reading them would refuse the workbook."""
+        namespace = 'xmlns="http://schemas.openxmlformats.org/package/2006/content-types"'
+        types = with_content_type(f'<Default xmlns="" Extension="dat" ContentType="{RELATIONSHIP_LIST}"/>').replace(
+            f'<Types {namespace}>',
+            f'<Types {namespace} ContentType="{RELATIONSHIP_LIST}" PartName="/q/a.bin" Extension="bin">')
+        self.assertIn('PartName="/q/a.bin"', types)
+        parts = {'[Content_Types].xml': types, 'q/a.bin': b'\x00\x01', 'q/b.dat': b'\x00\x01'}
+        self.assertEqual(self.kinds(parts), NOTHING_DECLARED)
+
+    def test_parts_that_are_not_lists_of_declarations_are_not_read(self):
+        """A part whose name sorts before [Content_Types].xml, and one whose name ends in a dot, are not XML."""
+        self.assertEqual(self.kinds({'0.bin': b'\x00\x01', 'q/c.': b'\x00\x01'}), NOTHING_DECLARED)
+
+    def test_every_element_of_the_lists_counts_once_towards_the_limit(self):
+        data = workbook(('Data', table(['a'], [1])))
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            total = sum(element_count(archive.read(name)) for name in archive.namelist()
+                        if name == '[Content_Types].xml' or name.endswith('.rels'))
+        self.assertEqual(declared_parts(data, LIMITS._replace(max_workbook_elements=total)), NOTHING_DECLARED)
+        self.assertEqual(problem(lambda: declared_parts(data, LIMITS._replace(max_workbook_elements=total - 1)))[0],
+                         'workbook_exceeds_limits')
+
+    def test_ordinary_parts_and_links_to_web_pages_are_not_reported(self):
+        ordinary = relationships((f'{OFFICE}/drawing', '../drawings/drawing1.xml'),
+                                 (f'{OFFICE}/printerSettings', '../p/1.bin'), (f'{OFFICE}/comments', '../c1.xml'))
+        web_page = relationships((f'{OFFICE}/hyperlink', 'https://example.com/'), external=True)
+        for parts in ({}, {SHEET_RELATIONSHIPS: ordinary}, {SHEET_RELATIONSHIPS: web_page}):
+            with self.subTest(parts=list(parts)):
+                self.assertEqual(self.kinds(parts), NOTHING_DECLARED)
+
+    def test_a_list_of_declarations_that_is_not_well_formed_is_refused(self):
+        for name in ('[Content_Types].xml', SHEET_RELATIONSHIPS):
+            with self.subTest(name):
+                self.assertEqual(problem(lambda: self.kinds({name: '<Relationships><Relationship Type='})),
+                                 ('damaged_workbook', {'reason': 'declarations_not_well_formed', 'part': name}))
+
+    def test_lists_of_declarations_are_read_within_the_limits(self):
+        many = relationships(*[(f'{OFFICE}/image', f'../m/{i}.png') for i in range(40)])
+        too_long = LIMITS._replace(max_part_bytes=len(many) - 1)
+        self.assertEqual(problem(lambda: self.kinds({SHEET_RELATIONSHIPS: many}, too_long)),
+                         ('workbook_exceeds_limits', {'reason': 'part_bytes', 'part': SHEET_RELATIONSHIPS,
+                                                      'limit': len(many) - 1}))
+        self.assertEqual(self.kinds({SHEET_RELATIONSHIPS: many}, LIMITS._replace(max_part_bytes=len(many))),
+                         NOTHING_DECLARED)
+        few_elements = LIMITS._replace(max_workbook_elements=40)
+        self.assertEqual(problem(lambda: self.kinds({SHEET_RELATIONSHIPS: many}, few_elements))[0],
+                         'workbook_exceeds_limits')
+
+    @needs_reader
+    def test_the_report_names_them_and_the_worksheet_is_still_read(self):
+        found = relationships((f'{OFFICE}/queryTable', '../q/t'), (f'{OFFICE}/oleObject', '../o/1.dat'))
+        report = profile_bytes(workbook(('Data', table(['a'], [1])), extra={SHEET_RELATIONSHIPS: found}),
+                               name='book.xlsx')
+        self.assertIsNone(report['rejection'])
+        self.assertEqual((report['workbook']['data_connections'], report['workbook']['embedded_objects']),
+                         (True, True))
+        self.assertEqual([code for code in codes(report) if code.startswith('workbook_')],
+                         ['workbook_data_connections', 'workbook_embedded_objects'])
+        self.assertEqual(report['table']['records'], 1)
+        usual_names = {'xl/connections.xml': '<x/>', 'xl/embeddings/oleObject1.bin': b'x',
+                       'xl/_rels/workbook.xml.rels': with_relationship(f'{OFFICE}/connections', 'connections.xml'),
+                       SHEET_RELATIONSHIPS: relationships((f'{OFFICE}/oleObject', '../embeddings/oleObject1.bin'))}
+        both = profile_bytes(workbook(('Data', table(['a'], [1])), extra=usual_names), name='book.xlsx')
+        self.assertEqual([code for code in codes(both) if code.startswith('workbook_')],
+                         ['workbook_data_connections', 'workbook_embedded_objects'])
+        hidden_macro = {'xl/drawings/_rels/drawing9.xml.rels': relationships((VBA_RELATIONSHIP, 'x.bin'))}
+        refused = profile_bytes(workbook(('Data', table(['a'], [1])), extra=hidden_macro), name='book.xlsx')
+        self.assertEqual(refused['rejection']['code'], 'macro_enabled_workbook')
+
+
 class SheetScan(unittest.TestCase):
     """The standard-library scan that checks openpyxl's cell count and finds formulas, merged and hidden cells."""
 
@@ -366,6 +523,20 @@ class ElementCounts(unittest.TestCase):
         """expat 2.6 and later hold back a long token until more data comes or the parse is finished."""
         self.assertEqual(self.count('<a><!--' + 'c' * 300_000 + '--><b/><c/></a>', 10), 3)
         self.assertEqual(self.count('\x00 not XML <a/>', 10), 0)
+
+    def test_a_part_that_declares_macros_or_a_link_is_refused_as_it_is_measured(self):
+        """The second line of defence. The check of every list of declarations before the reader starts
+        (declared_parts) refuses these first, so only a part measured directly reaches this one."""
+        package_ = 'http://schemas.openxmlformats.org/package/2006'
+        relationship = (f'<Relationships xmlns="{package_}/relationships"><Relationship Id="r" Type="{{}}" '
+                        'Target="x.bin"/></Relationships>')
+        content_type = f'<Types xmlns="{package_}/content-types"><Override PartName="/x" ContentType="{{}}"/></Types>'
+        for xml, code in ((relationship.format(VBA_RELATIONSHIP), 'macro_enabled_workbook'),
+                          (content_type.format(VBA_TYPE), 'macro_enabled_workbook'),
+                          (content_type.format(LINK_TYPE), 'workbook_with_external_links')):
+            with self.subTest(xml=xml):
+                self.assertEqual(problem(lambda: self.count(xml, 10))[0], code)
+        self.assertEqual(self.count(content_type.format(CONNECTIONS_TYPE), 10), 2)  # reported elsewhere, not refused
 
     def test_the_byte_and_element_limits_of_a_part_read_whole_include_the_limit(self):
         part = '<a><b/></a>'  # two elements in eleven bytes

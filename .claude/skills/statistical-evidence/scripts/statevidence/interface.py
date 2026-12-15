@@ -9,16 +9,28 @@ not_established fields, what it does and does not show.
 A file is passed by its content. A path on this machine is accepted only when the caller allows it, as a
 command line may; a service that takes requests from others must not, or a request could read its files.
 The limits are the caller's, never the request's, so that a request cannot raise them.
+
+Interface 1.1.0 adds two operations to 1.0.0: exploratory_analysis of a file, and probability_distribution,
+which takes no file. A request of 1.0.0 gives the same result; only interface_version changes.
 """
 import base64
 import binascii
 
 from .data_quality import LIMITS, profile_bytes, profile_file
+from .distributions import NotComputable, distribution_report
+from .exploration import explore_bytes, explore_file
 
-INTERFACE_VERSION = '1.0.0'
-OPERATIONS = ('data_quality_profile',)
+INTERFACE_VERSION = '1.1.0'
+OPERATIONS = ('data_quality_profile', 'exploratory_analysis', 'probability_distribution')
+FILE_OPERATIONS = ('data_quality_profile', 'exploratory_analysis')
 OPTIONS = {'encoding': str, 'delimiter': str, 'number_format': str, 'date_order': str, 'key': list, 'sheet': str,
-           'header_row': int, 'roles': dict}
+           'header_row': int, 'roles': dict}  # the options of data_quality_profile, as in interface 1.0.0
+EXPLORATION_OPTIONS = dict(OPTIONS, missing_codes=dict, missing_codes_all_columns=list, group_by=str,
+                           percentiles=list, percentile_method=str, rare_count=int, max_categories=int,
+                           max_groups=int)
+DISTRIBUTION_OPTIONS = {'distribution': str, 'parameters': dict, 'function': str, 'value': (int, float)}
+OPERATION_OPTIONS = {'data_quality_profile': OPTIONS, 'exploratory_analysis': EXPLORATION_OPTIONS,
+                     'probability_distribution': DISTRIBUTION_OPTIONS}
 MESSAGES = {
     'invalid_request': 'The request does not have the expected form: {problem}.',
     'unknown_operation': 'Unknown operation; use one of: ' + ', '.join(OPERATIONS) + '.',
@@ -29,6 +41,7 @@ MESSAGES = {
     'file_not_readable': 'The file could not be opened.',
     'insufficient_memory': 'There was not enough memory to process the file. Try a smaller file.',
     'internal_error': 'The engine failed unexpectedly. The request was not processed.',
+    'not_computable': 'The result cannot be given reliably: {problem}',
 }
 LONGEST_MESSAGE = 300
 
@@ -40,16 +53,17 @@ class RequestError(Exception):
 
 
 def handle(request, allow_paths=False, limits=LIMITS):
-    """request: {'operation': 'data_quality_profile', 'input': {...}, 'options': {...}}, where input is
-    {'content_base64': ..., 'file_name': ...} or, if allow_paths, {'path': ...}. Never raises for a bad
-    request or a bad file: the response says what went wrong."""
+    """request: {'operation': ..., 'input': {...}, 'options': {...}}. For an operation on a file, input is
+    {'content_base64': ..., 'file_name': ...} or, if allow_paths, {'path': ...}; probability_distribution
+    takes no input. Never raises for a bad request or a bad file: the response says what went wrong."""
     operation = request.get('operation') if isinstance(request, dict) else None
     try:
         source, options = check_request(request, allow_paths, limits)
-        result = profile_file(source, limits=limits, **options) if isinstance(source, str) else \
-            profile_bytes(source[0], source[1], limits=limits, **options)
+        result = run(operation, source, options, limits)
     except RequestError as error:
         return failure(operation, error.code, error.field, **error.details)
+    except NotComputable as error:
+        return failure(operation, 'not_computable', 'options', problem=str(error))
     except ValueError as error:
         return failure(operation, 'invalid_option', 'options', problem=str(error))
     except FileNotFoundError:
@@ -63,16 +77,34 @@ def handle(request, allow_paths=False, limits=LIMITS):
     return dict(interface_version=INTERFACE_VERSION, operation=operation, ok=True, result=result, error=None)
 
 
+def run(operation, source, options, limits):
+    if operation == 'probability_distribution':
+        return distribution_report(options.get('distribution'), options.get('function'), options.get('parameters'),
+                                   options.get('value'))
+    by_path, by_content = (profile_file, profile_bytes) if operation == 'data_quality_profile' else \
+        (explore_file, explore_bytes)
+    if isinstance(source, str):
+        return by_path(source, limits=limits, **options)
+    return by_content(source[0], source[1], limits=limits, **options)
+
+
 def check_request(request, allow_paths, limits):
-    """The file (a path, or content and its name) and the options, or a RequestError."""
+    """The file (a path, or content and its name; None for an operation without a file) and the options,
+    or a RequestError."""
     if not isinstance(request, dict):
         raise RequestError('invalid_request', problem='the request must be an object')
     unknown = sorted(set(request) - {'operation', 'input', 'options'})
     if unknown:
         raise RequestError('invalid_request', unknown[0], problem='unknown field')
-    if request.get('operation') not in OPERATIONS:
+    operation = request.get('operation')
+    if operation not in OPERATIONS:
         raise RequestError('unknown_operation', 'operation')
-    return check_input(request.get('input'), allow_paths, limits), check_options(request.get('options', {}))
+    if operation not in FILE_OPERATIONS:
+        if 'input' in request:
+            raise RequestError('invalid_request', 'input', problem=f'{operation} takes no input file')
+        return None, check_options(request.get('options', {}), OPERATION_OPTIONS[operation])
+    return (check_input(request.get('input'), allow_paths, limits),
+            check_options(request.get('options', {}), OPERATION_OPTIONS[operation]))
 
 
 def check_input(given, allow_paths, limits):
@@ -98,15 +130,17 @@ def text_field(given, name):
     return given[name]
 
 
-def check_options(options):
+def check_options(options, allowed=OPTIONS):
     if not isinstance(options, dict):
         raise RequestError('invalid_request', 'options', problem='options must be an object')
     for name, value in options.items():
-        if name not in OPTIONS:
+        if name not in allowed:
             raise RequestError('invalid_request', f'options.{name}', problem='unknown option')
-        if value is not None and not isinstance(value, OPTIONS[name]):
-            raise RequestError('invalid_request', f'options.{name}',
-                               problem=f'{name} must be of type {OPTIONS[name].__name__}')
+        if value is not None and not isinstance(value, allowed[name]):
+            expected = allowed[name]
+            names = ' or '.join(kind.__name__ for kind in expected) if isinstance(expected, tuple) else \
+                expected.__name__
+            raise RequestError('invalid_request', f'options.{name}', problem=f'{name} must be of type {names}')
     return {name: value for name, value in options.items() if value is not None}
 
 

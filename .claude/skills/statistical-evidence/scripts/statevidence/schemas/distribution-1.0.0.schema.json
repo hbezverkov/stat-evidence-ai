@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:probability-distribution:1.0.0",
+  "title": "One value of a probability distribution, contract 1.0.0",
+  "description": "Calculated in the standard library, without SciPy. convention says exactly what result means; verification says how far it was compared.",
+  "type": "object",
+  "properties": {
+    "report": {
+      "const": "probability_distribution"
+    },
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "distribution": {
+      "enum": [
+        "normal",
+        "t",
+        "chi_square",
+        "f",
+        "binomial"
+      ]
+    },
+    "definition": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mean": {
+          "type": "number"
+        },
+        "standard_deviation": {
+          "type": "number"
+        },
+        "degrees_of_freedom": {
+          "type": "number"
+        },
+        "numerator_degrees_of_freedom": {
+          "type": "number"
+        },
+        "denominator_degrees_of_freedom": {
+          "type": "number"
+        },
+        "trials": {
+          "type": "number"
+        },
+        "probability": {
+          "type": "number"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "function": {
+      "enum": [
+        "cumulative_probability",
+        "upper_tail_probability",
+        "quantile",
+        "upper_quantile",
+        "probability"
+      ]
+    },
+    "value": {
+      "type": "number"
+    },
+    "result": {
+      "type": "number"
+    },
+    "convention": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "verification": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "report",
+    "contract_version",
+    "engine_version",
+    "distribution",
+    "definition",
+    "parameters",
+    "function",
+    "value",
+    "result",
+    "convention",
+    "method",
+    "verification"
+  ],
+  "additionalProperties": false
+}

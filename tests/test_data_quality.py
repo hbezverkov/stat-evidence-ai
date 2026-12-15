@@ -432,8 +432,10 @@ class CommandLine(unittest.TestCase):
         self.assertEqual([(run.returncode, run.stderr) for run in reports], [(0, '')] * 2)
         self.assertEqual(json.loads(reports[0].stdout)['table']['records'], 12)
         self.assertIn(json.loads(reports[1].stdout)['status'], ('rejected', 'decisions_required'))
-        self.assertEqual(schemas, ['data-quality-report-1.0.0.schema.json', 'interface-request-1.0.0.schema.json',
-                                   'interface-response-1.0.0.schema.json'])
+        self.assertEqual(schemas, ['data-quality-report-1.0.0.schema.json', 'distribution-1.0.0.schema.json',
+                                   'exploration-1.0.0.schema.json', 'interface-request-1.0.0.schema.json',
+                                   'interface-request-1.1.0.schema.json', 'interface-response-1.0.0.schema.json',
+                                   'interface-response-1.1.0.schema.json'])
 
 
 if __name__ == '__main__':

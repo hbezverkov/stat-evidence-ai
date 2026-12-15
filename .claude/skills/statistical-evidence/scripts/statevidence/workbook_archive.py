@@ -16,7 +16,9 @@ The checks sit where the reader opens parts, so they cover every part it reads, 
 
 The same parse refuses links to other files and macros by what declares them: the workbook's list of
 external references, a relationship or a content type. workbook_check refuses them by their usual part
-names before any part is read, but a workbook can give its parts other names.
+names before any part is read, but a workbook can give its parts other names. So before the reader starts,
+declared_parts reads every list of declarations, the content types and each list of relationships, whatever
+the reader would read, and finds macros, links, data connections and embedded objects by their kind (K-40).
 """
 import contextlib
 import io
@@ -34,16 +36,30 @@ PACKAGE = 'http://schemas.openxmlformats.org/package/2006'
 DECLARATIONS = {f'{PACKAGE}/relationships Relationship': 'Type',  # elements that say what a part is, and where
                 f'{PACKAGE}/content-types Override': 'ContentType', f'{PACKAGE}/content-types Default': 'ContentType'}
 LINK_TAG = f'{MAIN} externalReference'
+OVERRIDE, DEFAULT = f'{PACKAGE}/content-types Override', f'{PACKAGE}/content-types Default'
+CONTENT_TYPES = '[content_types].xml'
+RELATIONSHIPS_TYPE = 'application/vnd.openxmlformats-package.relationships+xml'
+KINDS = ('macros', 'external_links', 'data_connections', 'embedded_objects')
 # Kinds of part, in lower case: content types are compared without regard to case, and so is everything here.
-LINKS = {'http://schemas.openxmlformats.org/officedocument/2006/relationships/externallink',
-         'application/vnd.openxmlformats-officedocument.spreadsheetml.externallink+xml'}
-MACROS = {'http://schemas.microsoft.com/office/2006/relationships/vbaproject',
-          'http://schemas.microsoft.com/office/2006/relationships/xlmacrosheet',
-          'http://schemas.microsoft.com/office/2006/relationships/xlintlmacrosheet',
-          'application/vnd.ms-office.vbaproject', 'application/vnd.ms-excel.macrosheet+xml',
-          'application/vnd.ms-excel.intlmacrosheet+xml', 'application/vnd.ms-excel.sheet.macroenabled.main+xml',
-          'application/vnd.ms-excel.template.macroenabled.main+xml',
-          'application/vnd.ms-excel.addin.macroenabled.main+xml'}
+# A relationship type is matched by its last segment, so that the Transitional, Strict and Microsoft prefixes
+# all count. Checked against Microsoft's Open XML SDK (data/parts, commit 431ab05) and LibreOffice (oox).
+RELATIONSHIP_KINDS = {'externallink': 'external_links', 'externallinkpath': 'external_links',
+                      'xlpathmissing': 'external_links', 'xlstartup': 'external_links',
+                      'vbaproject': 'macros', 'xlmacrosheet': 'macros', 'xlintlmacrosheet': 'macros',
+                      'connections': 'data_connections', 'querytable': 'data_connections',
+                      'oleobject': 'embedded_objects', 'package': 'embedded_objects', 'control': 'embedded_objects',
+                      'activexcontrolbinary': 'embedded_objects'}
+# Embedded objects, packages and controls have no fixed content type; their relationships declare them.
+CONTENT_TYPE_KINDS = {
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.externallink+xml': 'external_links',
+    'application/vnd.ms-office.vbaproject': 'macros', 'application/vnd.ms-excel.macrosheet+xml': 'macros',
+    'application/vnd.ms-excel.intlmacrosheet+xml': 'macros',
+    'application/vnd.ms-excel.sheet.macroenabled.main+xml': 'macros',
+    'application/vnd.ms-excel.template.macroenabled.main+xml': 'macros',
+    'application/vnd.ms-excel.addin.macroenabled.main+xml': 'macros',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.connections+xml': 'data_connections',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.querytable+xml': 'data_connections',
+    'application/vnd.ms-office.activex+xml': 'embedded_objects'}
 
 
 class CheckedArchive(zipfile.ZipFile):
@@ -124,14 +140,84 @@ def count_elements(stream, name, reason, limit, tag=None, start=0):
 
 def refuse_declared(tag, attributes):
     """Refuse an element that declares a link to another file or a macro."""
-    if tag == LINK_TAG:
+    kind = declared_kind(tag, attributes)
+    if kind == 'external_links':
         raise FileProblem('workbook_with_external_links')
-    attribute = DECLARATIONS.get(tag)
-    kind = attribute and attributes.get(attribute, '').lower()
-    if kind in LINKS:
-        raise FileProblem('workbook_with_external_links')
-    if kind in MACROS:
+    if kind == 'macros':
         raise FileProblem('macro_enabled_workbook')
+
+
+def declared_kind(tag, attributes):
+    """The kind of part that an element declares, one of KINDS, or None."""
+    if tag == LINK_TAG:
+        return 'external_links'
+    attribute = DECLARATIONS.get(tag)
+    declared = attribute and attributes.get(attribute, '').strip().lower()
+    if not declared:
+        return None
+    if attribute == 'Type':
+        return RELATIONSHIP_KINDS.get(declared.rstrip('/').rpartition('/')[2])
+    return CONTENT_TYPE_KINDS.get(declared)
+
+
+def declared_parts(data, limits):
+    """{kind: whether the workbook declares a part of that kind} for each of KINDS, whatever the part names.
+    Read: the content types, and every list of relationships, which is a part whose name ends in .rels, as the
+    Open Packaging Conventions name them, or a part the content types call one. Part names are compared without
+    regard to letter case, as in a package. Each list is limited like a part read whole and must be well formed:
+    a list that cannot be read could hide a declaration."""
+    found = dict.fromkeys(KINDS, False)
+    names, extensions = set(), set()  # of parts the content types call lists of relationships
+
+    def note_relationship_lists(tag, attributes):
+        if attributes.get('ContentType', '').strip().lower() == RELATIONSHIPS_TYPE:
+            if tag == OVERRIDE:
+                names.add(attributes.get('PartName', '').lower().lstrip('/'))
+            elif tag == DEFAULT:
+                extensions.add(attributes.get('Extension', '').lower())
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        parts = archive.infolist()
+        elements = 0
+        for part in parts:
+            if part.filename.lower() == CONTENT_TYPES:
+                elements = read_declarations(archive, part, limits, elements, found, note_relationship_lists)
+        for part in parts:
+            name = part.filename.lower()
+            if name.endswith('.rels') or name in names or name.rpartition('.')[2] in extensions - {''}:
+                elements = read_declarations(archive, part, limits, elements, found)
+    return found
+
+
+def read_declarations(archive, part, limits, elements, found, note=None):
+    """Mark in found the kinds of part that the list declares; return the count of elements read so far."""
+    if part.file_size > limits.max_part_bytes:
+        raise FileProblem('workbook_exceeds_limits', reason='part_bytes', part=display(part.filename),
+                          limit=limits.max_part_bytes)
+
+    def element(tag, attributes):
+        nonlocal elements
+        elements = add_elements(elements, 1, part.filename, limits.max_workbook_elements)
+        kind = declared_kind(tag, attributes)
+        if kind:
+            found[kind] = True
+        if note:
+            note(tag, attributes)
+
+    parser = expat.ParserCreate(namespace_separator=' ')
+    parser.StartElementHandler = element
+    parser.StartDoctypeDeclHandler = lambda *_: refuse_document_type(part.filename)
+    try:
+        with archive.open(part) as stream:
+            while chunk := stream.read(CHUNK):
+                parser.Parse(chunk, False)
+        parser.Parse(b'', True)
+    except expat.ExpatError:
+        raise FileProblem('damaged_workbook', reason='declarations_not_well_formed',
+                          part=display(part.filename)) from None
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError, EOFError, ValueError):
+        raise FileProblem('damaged_archive', reason='unreadable_part') from None
+    return elements
 
 
 def add_elements(count, more, name, limit, reason='elements'):
