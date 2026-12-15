@@ -68,7 +68,7 @@ Every method must handle these cases with a reason in its output, never with a s
 
 ## Evidence for M1 so far
 
-Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11; the full suite also on Python 3.12). CI has not run on the branch: it runs for pull requests and for `main`, and pushing the branch needs the product owner's approval (decision D).
+Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11; the full suite also on Python 3.12). CI has not run on the branch: it runs for pull requests and for `main`, and pushing the branch needs the product owner's approval (decision D). It ran later, on the draft pull request: see the [end of M1](README.md#end-of-m1).
 
 | Check | Result |
 |---|---|

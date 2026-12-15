@@ -23,7 +23,7 @@ The workbook kinds need the packages in `requirements/excel.txt`. To measure som
 
 M1 lowered the peak memory of CSV files by 7 to 29 percent at the same speed. The engine now frees the file's bytes and decoded text as soon as the table is read, and each column reads the records one at a time instead of from a second list of all records. The reports of a 250,000-record file with mixed values and of a file with ragged records were compared before and after the change: the columns, duplicates, table, input and findings were identical.
 
-Both engines were measured twice, one after the other, in the same session. The committed engine is commit `5917974`, the last commit on the branch.
+Both engines were measured twice, one after the other, in the same session. The committed engine is commit `5917974`, the last commit before these changes; "now" is the engine as committed in `03961ca`.
 
 | File | Size | Records × columns | Committed: time | Committed: peak | Now: time | Now: peak |
 |---|---|---|---|---|---|---|

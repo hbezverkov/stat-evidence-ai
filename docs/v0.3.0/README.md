@@ -39,6 +39,27 @@ Customer evidence: none. Personas, jobs and commercial relevance are hypotheses;
 
 ## M1 results
 
+### End of M1
+
+What is implemented: `profile` reads CSV and other delimited files and one worksheet of an `.xlsx` workbook, under the controls of decision A, and reports their data quality without changing them. The user can declare column roles. Every report has a versioned JSON Schema, keeps successful processing apart from its findings, and lists what it does not establish. Other programs can call the engine through an application interface that needs no AI provider. `SKILL.md` in the repository tells Claude to profile a file first. `audit` and `ab` are unchanged. The [completion report](m1-completion-report.md) answers the product owner's 19 questions.
+
+Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11 unless stated), on commit `9da0883`, the last commit that changes the engine, its tests or its checks; later commits change only Markdown documents:
+
+| Check | Result |
+|---|---|
+| Tests | 557 pass: the 251 tests of v0.2.0, whose 18 files are unchanged, and 306 new tests. On Python 3.14.11 and 3.12.10 without the workbook packages, 49 workbook tests are skipped; on Python 3.14.11 with openpyxl 3.1.5 and defusedxml 0.7.1, none is skipped |
+| Each commit | `03961ca`, `a9fa927`, `a473875` and `9da0883` each pass all tests on their own, checked in a clean worktree |
+| Output of v0.2.0 | `audit` and `ab` give output identical to `main` in 7 runs, including errors and `--version`; `audit` of the example file is identical to `examples/campaign_report.json` |
+| Cross-checks of v0.2.0 methods | All pass against SciPy 1.17.0 and statsmodels 0.14.6; largest difference 3.3e-15, as at the baseline |
+| Branch coverage | 99%, with the workbook packages: 1,626 statements, 2 missed; 488 branches, 2 partial. The gaps are the call of `main()` when the script runs, a write mode the reader never uses, and a line of the check for document type declarations that no part can reach |
+| Hand-picked faults | 120 of 120 noticed: the 73 of v0.2.0, 29 from the first part of M1 and 18 new; three of the earlier ones were updated because the code they change was rewritten |
+| Mutation score | Complete run on `9da0883`: 3,894 mutants, 3,786 killed, 108 survived, all documented as equivalent with a reason; raw score 97.23%, 100% without the documented equivalents, which is only as sound as their reasons. The first complete run, on `a9fa927`, scored 95.25% raw and 96.78% adjusted and failed on a stale explanation; see the [completion report](m1-completion-report.md#7-mutation-analysis) |
+| Packages | Both packages build from the commit, pass their checks and contain the schemas and the new modules. They are not published |
+| Documents | 71 documents agree (links, anchors, product description), checked on the commit that adds this table |
+| CI | [Run #25](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49556884975) on the draft pull request, commit `9da0883`: all 19 jobs passed, including the unit tests on Python 3.10 to 3.14 on Linux and Windows without and with the workbook packages, coverage, cross-checks and hand-picked faults on Linux and Windows, documents, packages and the complete mutation run, which gave the same figures as the local run |
+
+Time and memory: see [performance](performance.md). Security: see [security verification](security-verification.md).
+
 ### First part of M1
 
 Recorded before decisions A to F and kept as it was. Some of it no longer describes the branch: workbooks are now read (decision A), and the time and memory were reduced (see [performance](performance.md#csv-files-before-and-after-m1)).
@@ -56,7 +77,7 @@ Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11 un
 | Hand-picked faults | 102 of 102 noticed: the 73 of v0.2.0 and 29 new |
 | Mutation score | 99.96% without documented equivalents (raw 97.64%): 2,674 mutants, 2,611 killed, 62 equivalents, 1 survivor. The survivor was killed afterwards by a corrected test, checked by applying that mutant by hand; the full run was not repeated. The first run of M1 gave 92.13%; its survivors led to the tests in `tests/test_data_quality_boundaries.py` and to 45 new documented equivalents, each with its reason in `docs/validation/equivalent_mutants.json`. Four of them depend on how CPython, which CI uses, stores integers and strings |
 | Engine independence | A test fails if any engine module imports a package outside the standard library or a networking module; it was seen to fail with a planted `import urllib.request` |
-| CI | Not run: CI runs for pull requests and `main` ([decision D](#decisions-of-the-product-owner)). Python 3.10 and 3.11 and Linux are therefore not yet tested |
+| CI | Not run: CI runs for pull requests and `main` ([decision D](#decisions-of-the-product-owner)). Python 3.10 and 3.11 and Linux are therefore not yet tested. It ran later, at the [end of M1](#end-of-m1) |
 
 Time and memory at the limits, measured with another job running (so the times are upper estimates for this machine, and the sandbox in claude.ai may differ):
 

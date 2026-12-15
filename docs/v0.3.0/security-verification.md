@@ -133,7 +133,7 @@ Known limitation: in the 1904 date system, openpyxl reads a serial number below 
 - No independent security review or penetration test has been done.
 - Data connections and embedded objects are reported only when their parts have the usual names (`xl/connections.xml`, `xl/embeddings/`). A workbook can name them otherwise; they are then not reported, and still never opened.
 - No fuzzing beyond the random bytes and generated tables of `test_data_quality_properties.py`.
-- Linux and Python 3.10, 3.11 and 3.13 are tested only by CI, which has not run yet.
+- Linux and Python 3.10, 3.11 and 3.13 are tested only by CI, not on the development machine. CI passed on commit `9da0883` ([end of M1](README.md#end-of-m1)).
 - The measurement at the point of reading relies on two methods of openpyxl 3.1 (`read_strings` and `read_chartsheet`) and on how it opens parts. The version is pinned and checked at run time; a new openpyxl release needs a new review.
 - `without_images` changes a setting of openpyxl for the duration of a read. Two reads in threads of one process could interfere; run one profile per process.
 - The behaviour of the skill in the claude.ai sandbox (decision E) and whether Claude follows its instructions on untrusted data have not been tested.
