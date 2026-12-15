@@ -2,11 +2,13 @@
 
 Assessed 2026-12-14 for v0.2.0-rc.2. The calculator of v0.2.0 is the same.
 
-**Accepted.** On 2026-12-14 the product owner accepted the remaining risks below for this version, on the condition that the skill and the documents state five limits: one currency, different IDs for the same customer, possible wrong interpretations, no use in place of professional review in high-stakes applications, and the implemented methods only. The [README](../README.md#known-limits) and the skill state them, and a test checks it. The release itself still needs the product owner's approval.
+**Accepted.** On 2026-12-14 the product owner accepted the remaining risks below for this version, on the condition that the skill and the documents state five limits: one currency, different IDs for the same customer, possible wrong interpretations, no use in place of professional review in high-stakes applications, and the implemented methods only. The [README](../README.md#known-limits) and the skill state them, and a test checks it. The product owner then approved the release, and [v0.2.0 was published](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0) on 2026-12-14.
 
 ## Recommendation
 
 **Release v0.2.0 if CI passes on the newest commit of `main`.** The first [installation test](../evaluation/acceptance-v0.2.0/results.md) did not pass: Claude left out an available result once and made one wrong statement about a mean. The skill text was corrected, and the corrected package passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record). The two findings that blocked rc.1 are corrected, and so are K-12 and F-20. No known defect gives a wrong number on [supported input](release-criteria.md#supported-input) without a warning.
+
+**Outcome:** CI passed on the release commit `a66fd90` of `main`, and v0.2.0 was released on 2026-12-14. The risks below remain accepted for this version.
 
 Two limits remain that the engine cannot detect. They are rated first in the table, because their result would look normal.
 

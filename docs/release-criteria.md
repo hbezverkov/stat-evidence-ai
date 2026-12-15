@@ -1,6 +1,6 @@
 # Release criteria: v0.2.0
 
-Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calculator of v0.2.0 is the one measured as v0.2.0-rc.2; only its version number has changed. **Verdict: ready for release, if CI passes on `main` and the packages built there match the tested skill. All 12 gates pass, with the limits listed below.** Gate 12 did not pass in the first run and passed after a correction and a [retest](../evaluation/acceptance-v0.2.0/retest.md#record). The release needs the final approval of the product owner.
+Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calculator of v0.2.0 is the one measured as v0.2.0-rc.2; only its version number has changed. **Verdict: released. All 12 gates passed, with the limits listed below.** Gate 12 did not pass in the first run and passed after a correction and a [retest](../evaluation/acceptance-v0.2.0/retest.md#record). CI passed on `main`, the packages built there contain the tested skill files, and the product owner approved the release. [v0.2.0 was published](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0) on 2026-12-14 (D-41 in the [decision log](decision-log.md#publication-of-v020)).
 
 ## Gates
 
@@ -15,7 +15,7 @@ Measured on 2026-12-14 on a Windows 11 computer and in GitHub Actions. The calcu
 | 7 | Cross-checks against independent references pass | Largest difference 3.3e-15; limit 1e-12. No mismatch in the checks of numbers, IDs and relative effect | Pass |
 | 8 | No known silent incorrect calculation on supported inputs | The two found in rc.1 (F-19, F-13) are corrected. The supported input is defined [below](#supported-input) | Pass |
 | 9 | No unauthorised use of academic content | No textbook text is stored. The skill forbids opening OpenStax books. None of the 10 runs of the targeted evaluation requested a web page | Pass |
-| 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. The check `Release Quality Gate` must pass on the [newest commit](https://github.com/hbezverkov/stat-evidence-ai/pull/2/checks) before it is merged | Pass |
+| 10 | CI is green on GitHub | [Run for commit `d72a3b3`](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49394292530), which contains all changes of rc.2: 19 of 19 jobs pass. `Release Quality Gate` passed on the newest commit of pull request 2, `0186c9d`, before the merge, and again on the release commit `a66fd90` on `main`: [20 of 20 checks](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49438287956) | Pass |
 | 11 | Installation and execution are reproducible | Builds of one commit on Linux and Windows are identical. The skill folder works outside the repository. claude.ai accepted the package on 2026-12-14 | Pass |
 | 12 | The installation test in claude.ai passes | First run: [18 of 19 criteria](../evaluation/acceptance-v0.2.0/results.md), one of five tests failed. All final figures were right. Two findings, UAT-01 and UAT-02, were in the text Claude writes, not in the calculator. After a correction of the skill text, the corrected package passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record) of tests 2 and 3. The product owner closed both findings | Pass |
 
@@ -96,8 +96,8 @@ See the [development guide](development.md). The mutation run takes a few minute
 
 1. The product owner accepts the [remaining risks](release-risk-assessment.md). *Done on 2026-12-14.*
 2. The product owner runs the [installation test](../evaluation/acceptance-v0.2.0/README.md) in claude.ai. *Done on 2026-12-14: [not passed](../evaluation/acceptance-v0.2.0/results.md). The corrected package passed the [retest](../evaluation/acceptance-v0.2.0/retest.md#record), and the product owner approved the result.*
-3. `Release Quality Gate` passes on the newest commit of pull request 2. It is merged into `main` with a merge commit, and CI passes on `main`.
-4. The packages are built from that commit of `main` and verified. Their skill files must be the ones that were tested in claude.ai.
-5. The product owner approves the tag `v0.2.0` and the GitHub release with the [release notes](releases/v0.2.0.md).
+3. `Release Quality Gate` passes on the newest commit of pull request 2. It is merged into `main` with a merge commit, and CI passes on `main`. *Done on 2026-12-14: merge commit `a66fd90`, [20 of 20 checks](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49438287956).*
+4. The packages are built from that commit of `main` and verified. Their skill files must be the ones that were tested in claude.ai. *Done on 2026-12-14: three identical builds, and the skill files are the tested ones.*
+5. The product owner approves the tag `v0.2.0` and the GitHub release with the [release notes](releases/v0.2.0.md). *Done on 2026-12-14: [released](https://github.com/hbezverkov/stat-evidence-ai/releases/tag/v0.2.0). The [publication record](decision-log.md#publication-of-v020) gives the checksums and the checks after publication.*
 
 GitHub description, approved by the product owner and in use since 2026-12-14: "A textbook-referenced statistical analysis skill with a tested Python calculation engine, reproducible evaluations, and evidence-based business analytics."
