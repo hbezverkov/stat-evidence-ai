@@ -240,7 +240,7 @@ No external textbook content, private company data, or real customer records are
 
 ## Product owner
 
-**[Huyen Bezverkov](https://github.com/hbezverkov)**, AI Product Owner and AI-assisted developer.
+**[Huyen Bezverkov](https://github.com/hbezverkov)**, AI Product Owner and AI-assisted developer. [LinkedIn](https://www.linkedin.com/in/hbezverkov/)
 
 Huyen defined the product, set its scope and quality bar, and made each release decision. The code and documents were written with AI assistance (Claude Code) under that direction. The [decision log](docs/decision-log.md) records who decided what.
 
@@ -282,8 +282,8 @@ To verify the downloads, run `sha256sum -c SHA256SUMS.txt` in the download folde
 - `evaluation/acceptance-v0.2.0/`: five installation tests for claude.ai, their results and the retest
 - `tools/`: script that builds and verifies the packages
 - `docs/`: [requirements](docs/requirements.md), [traceability matrix](docs/traceability-matrix.md), [release criteria](docs/release-criteria.md), [risk register](docs/risk-register.md), [release risk assessment](docs/release-risk-assessment.md), [decision log](docs/decision-log.md), [backlog for v0.2.0](docs/backlog-v0.2.0.md) and [for v0.3.0](docs/backlog-v0.3.0.md), [case study](docs/product-case-study.md), [installation guide](docs/installation.md), [development guide](docs/development.md), [release notes](docs/releases/v0.2.0.md), the [v0.1.0 validation report](docs/validation/v0.1.0-validation.md) and the [corrections in rc.2](docs/validation/v0.2.0-rc.2-corrections.md)
-- `docs/assets/`: the README banner
+- `docs/assets/`: the README banner, AI-generated branding that the MIT License does not cover
 - `.github/workflows/`: CI for tests, cross-checks, coverage and mutation testing
 
 ## Academic references and licensing
-See [licensing](docs/licensing.md) and the [source index](.claude/skills/statistical-evidence/references/sources.md). Links are provided rather than redistributing textbook files. The code and original documentation are available under the [MIT License](LICENSE). That licence does not cover the linked sources, which keep their own terms.
+See [licensing](docs/licensing.md) and the [source index](.claude/skills/statistical-evidence/references/sources.md). Links are provided rather than redistributing textbook files. The code and original documentation are available under the [MIT License](LICENSE). That licence does not cover the linked sources, which keep their own terms, or the banner and other StatEvidence AI branding, which is AI-generated. The [branding terms](docs/licensing.md#branding) explain what applies to it.
