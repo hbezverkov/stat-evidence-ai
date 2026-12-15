@@ -451,7 +451,8 @@ def grid():
 
 def far_grid():
     """Far in the tails, on both sides of where the engine takes the first term of the series (D-89), wherever a
-    50-digit reference exists and the smaller tail is above SMALLEST_COMPARED."""
+    50-digit reference exists and the smaller tail is above SMALLEST_COMPARED; and far below the centre of the
+    chi-square distribution with many degrees of freedom (D-96)."""
     for t in (1e10, 1e100, 1e149, 1e151, 1e200, 1e299, -1e10, -1e151, -1e299):
         yield ('t', {'degrees_of_freedom': 1}, t, (stats.t.cdf(t, 1), stats.t.sf(t, 1)), lambda t=t: cauchy_tails(t))
     for t in (1e10, 1e100, 1e149):
@@ -460,6 +461,16 @@ def far_grid():
     for x in (1e-100, 1e-299, 1e-301, 1e-310, 5e-324):
         yield ('chi_square', {'degrees_of_freedom': 1}, x, (stats.chi2.cdf(x, 1), stats.chi2.sf(x, 1)),
                lambda x=x: chi_square_one_tails(x))
+    # Far below the centre with a = nu / 2 of 10 or more, where the gamma factor lost accuracy from x / nu of
+    # about 1e-4 before the correction made at the M2 closure, and raised ValueError from about 1e-16; the grid
+    # above goes down to nu / 100 only.
+    for nu in (19, 20, 21, 28, 30, 31, 40, 100):
+        for x in (1e-20, 1e-12, 2e-5, 2e-3, 0.2, nu / 1000):
+            reference = None
+            if nu % 2 == 0:
+                reference = lambda x=x, nu=nu: chi_square_even_tails(nu, x)
+            yield ('chi_square', {'degrees_of_freedom': nu}, x, (stats.chi2.cdf(x, nu), stats.chi2.sf(x, nu)),
+                   reference)
     for d1, d2, values in ((2, 0.5, (1e299, 1e301, 1e308)), (2, 1, (1e299, 1e301, 1e308)),
                            (0.5, 2, (1e-299, 1e-301, 1e-310)), (1, 2, (1e-299, 1e-301, 5e-324))):
         parameters = {'numerator_degrees_of_freedom': d1, 'denominator_degrees_of_freedom': d2}

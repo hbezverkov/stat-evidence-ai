@@ -8,6 +8,9 @@ it applies a short list of hand-picked faults.
 A surviving mutant counts against the score unless equivalent_mutants.json
 explains why no input can reveal it. Both scores are printed: raw, and without
 the mutants listed there. A listed mutant that no longer exists is an error.
+Each listed mutant has a category (D-94): equivalent; platform_dependent, when
+the argument holds only on CPython (K-42); or nonfunctional, when only memory or
+time can differ (K-41). The report counts the documented survivors by category.
 
 Works on a temporary copy, so the working tree is never mutated.
 
@@ -28,6 +31,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = '.claude/skills/statistical-evidence/scripts'
 EQUIVALENT_MUTANTS = Path(__file__).with_name('equivalent_mutants.json')
 MINIMUM_SCORE = 85.0
+CATEGORIES = ('equivalent', 'platform_dependent', 'nonfunctional')
 TIMEOUT_SECONDS = 30
 COSMIC_RAY = (sys.executable, '-m', 'cosmic_ray.cli')
 # -B: a cached .pyc could hide a mutant written within the same second.
@@ -102,12 +106,19 @@ def identity(mutant):
 
 def summarize(mutants, explained):
     survivors = [m for m in mutants if m['outcome'] == 'survived']
+    unknown = [entry for entry in explained if entry.get('category') not in CATEGORIES]
+    if unknown:
+        raise SystemExit(f'{len(unknown)} entries of {EQUIVALENT_MUTANTS.name} have no known category, '
+                         f'such as {unknown[0]}')
     reasons = {identity(entry): entry['reason'] for entry in explained}
+    categories = {identity(entry): entry['category'] for entry in explained}
     stale = set(reasons) - {identity(m) for m in survivors}
     unexplained = [m for m in survivors if identity(m) not in reasons]
     killed = len(mutants) - len(survivors)
     return {'mutants': len(mutants), 'killed': killed, 'survived': len(survivors),
             'documented_equivalent': len(survivors) - len(unexplained),
+            'documented_by_category': dict(Counter(categories[identity(m)] for m in survivors
+                                                   if identity(m) in reasons)),
             'killed_by_timeout': sum(m.get('timed_out', False) for m in mutants),
             'raw_score_percent': round(100 * killed / len(mutants), 2),
             'score_without_equivalents_percent': round(100 * killed / (killed + len(unexplained)), 2),

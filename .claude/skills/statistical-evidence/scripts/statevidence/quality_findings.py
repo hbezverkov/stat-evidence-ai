@@ -25,6 +25,14 @@ REJECTIONS = {
                                      'not opened, so it was not read.',
                                      'In a copy, break the links (in Excel: Data, Edit Links, Break Link) or save the '
                                      'worksheet as CSV UTF-8, and check the linked values with the user.'),
+    'workbook_with_data_connections': ('The workbook has connections to external data sources, such as a query '
+                                       'table. Its values may come from sources that were not opened, so it was not '
+                                       'read.', 'If the source is trusted, copy the values into a new workbook without '
+                                                f'connections, or save the worksheet as CSV UTF-8. {SAVE_AS_CSV}'),
+    'workbook_with_embedded_objects': ('The workbook contains embedded objects, such as an OLE object, an embedded '
+                                       'file or an ActiveX control. They were not opened, and the workbook was not '
+                                       'read.', 'If the source is trusted, copy the values into a new workbook without '
+                                                f'objects, or save the worksheet as CSV UTF-8. {SAVE_AS_CSV}'),
     'unsafe_workbook_xml': ('Part {part} of the workbook declares a document type (DTD). Workbooks never need one, '
                             'and it can make a reader expand data or fetch other files. The workbook was not read.',
                             'Do not open the file. Ask for a new export of the data.'),
@@ -208,10 +216,6 @@ FINDINGS = {
                                           'can be a day off.', 'Check these dates with the user.'),
     'dates_out_of_range': ('review', 'Cells formatted as dates whose number is no valid date: {count}. They are read '
                                      'as the error #VALUE!.', f'Correct them {COPY}.'),
-    'workbook_data_connections': ('review', 'The workbook has connections to external data sources. They were not '
-                                            'opened.', 'Check with the user where the data comes from.'),
-    'workbook_embedded_objects': ('review', 'The workbook contains embedded objects. They were not opened.',
-                                  'Check with the user whether they are needed.'),
     # Info: no action needed.
     'blank_lines': ('info', 'Blank lines: {count}. Record numbers do not count them.', 'No action needed.'),
     'surrounding_spaces': ('info', 'Cells with spaces before or after the value: {count}. Values are read without '

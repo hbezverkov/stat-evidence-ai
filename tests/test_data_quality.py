@@ -317,10 +317,25 @@ class RefusedFiles(unittest.TestCase):
                           ('format', 'worksheets', 'macros', 'external_links', 'data_connections', 'embedded_objects')},
                          {'format': 'excel_workbook', 'worksheets': 2, 'macros': True, 'external_links': True,
                           'data_connections': True, 'embedded_objects': True})
-        self.assertEqual(codes(report), ['workbook_data_connections', 'workbook_embedded_objects'])
+        self.assertEqual(codes(report), [])
         self.assertIn('CSV', report['rejection']['resolution'])
         macro_sheet = profile_bytes(workbook(dict(XLSX_PARTS, **{'xl/macrosheets/sheet1.xml': '<x/>'})))
         self.assertEqual(macro_sheet['rejection']['code'], 'macro_enabled_workbook')
+
+    def test_workbooks_with_data_connections_or_embedded_objects_are_refused_unread(self):
+        """D-90: refused like links, here by their usual part names, before any part is read."""
+        cases = {'xl/connections.xml': 'workbook_with_data_connections',
+                 'xl/queryTables/queryTable1.xml': 'workbook_with_data_connections',
+                 'xl/embeddings/oleObject1.bin': 'workbook_with_embedded_objects',
+                 'xl/activeX/activeX1.xml': 'workbook_with_embedded_objects'}
+        for name, code in cases.items():
+            with self.subTest(name):
+                report = profile_bytes(workbook(dict(XLSX_PARTS, **{name: '<x/>'})), name='book.xlsx')
+                self.assertEqual((report['status'], report['rejection']['code'], report['findings']),
+                                 ('rejected', code, []))
+                self.assertIn('CSV', report['rejection']['resolution'])
+        both = profile_bytes(workbook(dict(XLSX_PARTS, **{'xl/connections.xml': '<x/>', 'xl/embeddings/o.bin': 'x'})))
+        self.assertEqual(both['rejection']['code'], 'workbook_with_data_connections')
 
     def test_workbooks_with_external_links_are_refused_unread(self):
         report = profile_bytes(workbook(dict(XLSX_PARTS, **{'xl/externalLinks/externalLink1.xml': '<x/>'})),

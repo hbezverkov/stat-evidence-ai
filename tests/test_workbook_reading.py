@@ -28,7 +28,7 @@ from statevidence.input_file import FileProblem
 from statevidence.workbook_reader import (as_text, excel_reader, format_code, number_text, read_worksheet,
                                           used_width, without_images, zeros_added)
 from statevidence.workbook_archive import STRING_TAG, CheckedArchive, count_elements, declared_parts
-from statevidence.workbook_check import inspect_archive, refuse_document_types
+from statevidence.workbook_check import holds_containers, inspect_archive, refuse_document_types
 from statevidence.workbook_sheet import scan_worksheet
 
 READER = importlib.util.find_spec('openpyxl') is not None or bool(os.environ.get('STATEVIDENCE_REQUIRE_EXCEL'))
@@ -266,9 +266,10 @@ class Declarations(unittest.TestCase):
 
 class ConnectionsAndObjects(unittest.TestCase):
     """K-40: data connections and embedded objects are found by the relationships and content types that declare
-    them, whatever their part names, before any part is read as a table; they are reported, never opened. The same
-    read finds macros and links in lists of relationships that openpyxl never reads. The workbooks are built by
-    hand, with part names that Excel would not use."""
+    them, whatever their part names, and embedded objects also by what their parts contain, before any part is read
+    as a table. Since D-90 they are refused, like macros and links, and never opened. The same read finds macros and
+    links in lists of relationships that openpyxl never reads. The workbooks are built by hand, with part names that
+    Excel would not use."""
 
     def kinds(self, parts, limits=LIMITS):
         return declared_parts(workbook(('Data', table(['a'], [1])), extra=parts), limits)
@@ -368,27 +369,67 @@ class ConnectionsAndObjects(unittest.TestCase):
         self.assertEqual(problem(lambda: self.kinds({SHEET_RELATIONSHIPS: many}, few_elements))[0],
                          'workbook_exceeds_limits')
 
-    @needs_reader
-    def test_the_report_names_them_and_the_worksheet_is_still_read(self):
-        found = relationships((f'{OFFICE}/queryTable', '../q/t'), (f'{OFFICE}/oleObject', '../o/1.dat'))
-        report = profile_bytes(workbook(('Data', table(['a'], [1])), extra={SHEET_RELATIONSHIPS: found}),
-                               name='book.xlsx')
-        self.assertIsNone(report['rejection'])
-        self.assertEqual((report['workbook']['data_connections'], report['workbook']['embedded_objects']),
-                         (True, True))
-        self.assertEqual([code for code in codes(report) if code.startswith('workbook_')],
-                         ['workbook_data_connections', 'workbook_embedded_objects'])
-        self.assertEqual(report['table']['records'], 1)
-        usual_names = {'xl/connections.xml': '<x/>', 'xl/embeddings/oleObject1.bin': b'x',
-                       'xl/_rels/workbook.xml.rels': with_relationship(f'{OFFICE}/connections', 'connections.xml'),
-                       SHEET_RELATIONSHIPS: relationships((f'{OFFICE}/oleObject', '../embeddings/oleObject1.bin'))}
-        both = profile_bytes(workbook(('Data', table(['a'], [1])), extra=usual_names), name='book.xlsx')
-        self.assertEqual([code for code in codes(both) if code.startswith('workbook_')],
-                         ['workbook_data_connections', 'workbook_embedded_objects'])
-        hidden_macro = {'xl/drawings/_rels/drawing9.xml.rels': relationships((VBA_RELATIONSHIP, 'x.bin'))}
-        refused = profile_bytes(workbook(('Data', table(['a'], [1])), extra=hidden_macro), name='book.xlsx')
-        self.assertEqual(refused['rejection']['code'], 'macro_enabled_workbook')
+    def test_the_workbook_is_refused_before_its_worksheet_is_read(self):
+        """D-90: a declared data connection or embedded object refuses the workbook, as macros and links do. When
+        several kinds are found, the refusal names the first of macros, links, connections and objects; the report
+        says which kinds were found."""
+        def report(parts):
+            return profile_bytes(workbook(('Data', table(['a'], [1])), extra=parts), name='book.xlsx')
+        cases = {'a query table': ((f'{OFFICE}/queryTable', '../q/t'), 'workbook_with_data_connections'),
+                 'an OLE object': ((f'{OFFICE}/oleObject', '../o/1.dat'), 'workbook_with_embedded_objects'),
+                 'an ActiveX control in Microsoft form': ((ACTIVEX_BINARY, '../o/4.bin'), 'workbook_with_embedded_objects')}
+        for label, (declaration, code) in cases.items():
+            with self.subTest(label):
+                refused = report({SHEET_RELATIONSHIPS: relationships(declaration)})
+                self.assertEqual((refused['rejection']['code'], refused['table'], refused['findings']), (code, None, []))
+                self.assertIn('CSV', refused['rejection']['resolution'])
+        both = report({SHEET_RELATIONSHIPS: relationships((f'{OFFICE}/oleObject', '../o/1.dat'),
+                                                          (f'{OFFICE}/queryTable', '../q/t'))})
+        self.assertEqual(both['rejection']['code'], 'workbook_with_data_connections')
+        self.assertEqual((both['workbook']['data_connections'], both['workbook']['embedded_objects']), (True, True))
+        hidden_macro = {'xl/drawings/_rels/drawing9.xml.rels': relationships((VBA_RELATIONSHIP, 'x.bin')),
+                        SHEET_RELATIONSHIPS: relationships((f'{OFFICE}/oleObject', '../o/1.dat'))}
+        self.assertEqual(report(hidden_macro)['rejection']['code'], 'macro_enabled_workbook')
 
+    def test_embedded_objects_are_found_by_what_their_parts_contain_whatever_their_names(self):
+        """Embedded objects, packages and the binary data of ActiveX controls are stored as OLE compound files or
+        as ZIP archives. A part of that form is refused even when nothing declares it and its name is unusual;
+        ordinary binary parts of a workbook have other forms."""
+        ole = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + bytes(504)
+        containers = {'an OLE compound file': {'q/blob.dat': ole},
+                      'a ZIP archive': {'xl/media/image9.png': package({'word/document.xml': '<w/>'})},
+                      'an empty ZIP archive': {'z': b'PK\x05\x06' + bytes(18)}}
+        for label, parts in containers.items():
+            with self.subTest(label):
+                data = workbook(('Data', table(['a'], [1])), extra=parts)
+                self.assertTrue(holds_containers(data))
+                refused = profile_bytes(data, name='book.xlsx')
+                self.assertEqual((refused['rejection']['code'], refused['workbook']['embedded_objects']),
+                                 ('workbook_with_embedded_objects', True))
+        ordinary = {'xl/media/image1.png': b'\x89PNG\r\n\x1a\n' + bytes(64), 'xl/printerSettings/p1.bin': bytes(64),
+                    'xl/media/image2.emf': b'\x01\x00\x00\x00' + bytes(60), 'q/short': b'PK',
+                    'q/almost.bin': ole[:7] + b'\x00' + bytes(504), 'q/zip-like': b'PK\x01\x02' + bytes(42)}
+        self.assertFalse(holds_containers(workbook(('Data', table(['a'], [1])), extra=ordinary)))
+
+    def test_a_part_that_cannot_be_read_for_its_form_is_refused(self):
+        data = bytearray(workbook(('Data', table(['a'], [1]))))
+        central = data.rfind(b'PK\x01\x02')
+        struct.pack_into('<H', data, central + 10, 99)  # a compression method zipfile does not know
+        self.assertEqual(problem(lambda: holds_containers(bytes(data))), ('damaged_archive', {'reason': 'unreadable_part'}))
+
+    def test_the_usual_names_of_active_content_are_refused_in_any_letter_case(self):
+        """By name alone, before any part is read: what Excel writes, and the same names in other letter cases."""
+        cases = {'xl/queryTables/queryTable1.xml': 'data_connections', 'XL/Connections.XML': 'data_connections',
+                 'xl/activeX/activeX1.xml': 'embedded_objects', 'Xl/Embeddings/oleObject1.bin': 'embedded_objects',
+                 'XL/VBAPROJECT.BIN': 'macros', 'xl/MacroSheets/sheet1.xml': 'macros',
+                 'xl/ExternalLinks/externalLink1.xml': 'external_links'}
+        for name, kind in cases.items():
+            with self.subTest(name):
+                found = inspect_archive(package({'xl/workbook.xml': '<a/>', name: '<x/>'}), 1_000, 10 ** 6, 100)
+                self.assertEqual({key: found[key] for key in NOTHING_DECLARED}, dict(NOTHING_DECLARED, **{kind: True}))
+        plain = inspect_archive(package({'xl/workbook.xml': '<a/>', 'xl/media/embeddings.png': b'x',
+                                         'xl/querytables.xml': '<x/>'}), 1_000, 10 ** 6, 100)
+        self.assertEqual({key: plain[key] for key in NOTHING_DECLARED}, NOTHING_DECLARED)
 
 class SheetScan(unittest.TestCase):
     """The standard-library scan that checks openpyxl's cell count and finds formulas, merged and hidden cells."""
@@ -524,19 +565,21 @@ class ElementCounts(unittest.TestCase):
         self.assertEqual(self.count('<a><!--' + 'c' * 300_000 + '--><b/><c/></a>', 10), 3)
         self.assertEqual(self.count('\x00 not XML <a/>', 10), 0)
 
-    def test_a_part_that_declares_macros_or_a_link_is_refused_as_it_is_measured(self):
+    def test_a_part_that_declares_active_content_is_refused_as_it_is_measured(self):
         """The second line of defence. The check of every list of declarations before the reader starts
-        (declared_parts) refuses these first, so only a part measured directly reaches this one."""
+        (declared_parts) refuses these first, so only a part measured directly reaches this one (D-90)."""
         package_ = 'http://schemas.openxmlformats.org/package/2006'
         relationship = (f'<Relationships xmlns="{package_}/relationships"><Relationship Id="r" Type="{{}}" '
                         'Target="x.bin"/></Relationships>')
         content_type = f'<Types xmlns="{package_}/content-types"><Override PartName="/x" ContentType="{{}}"/></Types>'
         for xml, code in ((relationship.format(VBA_RELATIONSHIP), 'macro_enabled_workbook'),
                           (content_type.format(VBA_TYPE), 'macro_enabled_workbook'),
-                          (content_type.format(LINK_TYPE), 'workbook_with_external_links')):
+                          (content_type.format(LINK_TYPE), 'workbook_with_external_links'),
+                          (content_type.format(CONNECTIONS_TYPE), 'workbook_with_data_connections'),
+                          (relationship.format(ACTIVEX_BINARY), 'workbook_with_embedded_objects')):
             with self.subTest(xml=xml):
                 self.assertEqual(problem(lambda: self.count(xml, 10))[0], code)
-        self.assertEqual(self.count(content_type.format(CONNECTIONS_TYPE), 10), 2)  # reported elsewhere, not refused
+        self.assertEqual(self.count(content_type.format('application/xml'), 10), 2)
 
     def test_the_byte_and_element_limits_of_a_part_read_whole_include_the_limit(self):
         part = '<a><b/></a>'  # two elements in eleven bytes

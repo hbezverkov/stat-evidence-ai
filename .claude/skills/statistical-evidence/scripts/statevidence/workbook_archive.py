@@ -14,11 +14,12 @@ keeps only counters, when the reader asks for it:
 
 The checks sit where the reader opens parts, so they cover every part it reads, found by whatever path.
 
-The same parse refuses links to other files and macros by what declares them: the workbook's list of
-external references, a relationship or a content type. workbook_check refuses them by their usual part
-names before any part is read, but a workbook can give its parts other names. So before the reader starts,
-declared_parts reads every list of declarations, the content types and each list of relationships, whatever
-the reader would read, and finds macros, links, data connections and embedded objects by their kind (K-40).
+The same parse refuses macros, links to other files, data connections and embedded objects by what declares
+them: the workbook's list of external references, a relationship or a content type. workbook_check refuses them
+by their usual part names before any part is read, but a workbook can give its parts other names. So before the
+reader starts, declared_parts reads every list of declarations, the content types and each list of
+relationships, whatever the reader would read, and finds each of these kinds of part by what it is (K-40). Every
+kind is refused (D-90).
 """
 import contextlib
 import io
@@ -40,6 +41,9 @@ OVERRIDE, DEFAULT = f'{PACKAGE}/content-types Override', f'{PACKAGE}/content-typ
 CONTENT_TYPES = '[content_types].xml'
 RELATIONSHIPS_TYPE = 'application/vnd.openxmlformats-package.relationships+xml'
 KINDS = ('macros', 'external_links', 'data_connections', 'embedded_objects')
+# The refusal of each kind; when several are found, the first in this order is named (D-90).
+REFUSALS = dict(zip(KINDS, ('macro_enabled_workbook', 'workbook_with_external_links', 'workbook_with_data_connections',
+                            'workbook_with_embedded_objects')))
 # Kinds of part, in lower case: content types are compared without regard to case, and so is everything here.
 # A relationship type is matched by its last segment, so that the Transitional, Strict and Microsoft prefixes
 # all count. Checked against Microsoft's Open XML SDK (data/parts, commit 431ab05) and LibreOffice (oox).
@@ -139,12 +143,10 @@ def count_elements(stream, name, reason, limit, tag=None, start=0):
 
 
 def refuse_declared(tag, attributes):
-    """Refuse an element that declares a link to another file or a macro."""
+    """Refuse an element that declares a macro, a link to another file, a data connection or an embedded object."""
     kind = declared_kind(tag, attributes)
-    if kind == 'external_links':
-        raise FileProblem('workbook_with_external_links')
-    if kind == 'macros':
-        raise FileProblem('macro_enabled_workbook')
+    if kind:
+        raise FileProblem(REFUSALS[kind])
 
 
 def declared_kind(tag, attributes):

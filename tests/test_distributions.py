@@ -13,7 +13,7 @@ from fractions import Fraction
 import support  # noqa: F401  makes the engine importable
 from statevidence.distributions import (
     ConvergenceError, MAX_DEGREES_OF_FREEDOM, MAX_TRIALS, NotComputable, TooCloseToCall, bernoulli_numbers,
-    distribution_report, evaluate, incomplete_beta, log1pmx, stirling_correction, tails)
+    distribution_report, evaluate, incomplete_beta, incomplete_gamma, log1pmx, stirling_correction, tails)
 
 PI = Decimal('3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803')
 
@@ -204,6 +204,53 @@ class ClosedForms(unittest.TestCase):
                 self.assertLess(relative(value('chi_square', 'cumulative_probability', parameters, x),
                                          float(1 - upper)), 1e-13)
 
+    @staticmethod
+    def chi_square_lower(nu, x):
+        """P(chi2 <= x) = exp(-x/2) sum_{j >= nu/2} (x/2)^j / j! for even nu, a sum of positive terms at 60 digits."""
+        with localcontext() as context:
+            context.prec = 60
+            y = Decimal(x) / 2
+            term = (-y).exp() * y ** (nu // 2) / math.factorial(nu // 2)
+            lower = Decimal(0)
+            j = nu // 2
+            while term > lower * Decimal(10) ** -55:
+                lower += term
+                j += 1
+                term *= y / j
+            return lower
+
+    def test_chi_square_far_below_its_centre(self):
+        """With a = nu / 2 of 10 or more, the factor x**a exp(-x) / Gamma(a) comes from Stirling's series, where
+        log(x / a) must not be formed as log(1 + (x - a) / a): far below a, that sum cancels to x / a and keeps
+        only part of its digits, and below x / a of about 1e-16 it is -1, whose logarithm does not exist (D-96).
+        With 40 and 200 degrees of freedom the smallest values are below the smallest double. A value below 1e-300
+        that is not 0, as with 30 degrees of freedom at 1e-20, has fewer digits than a double; only its size is
+        checked."""
+        for nu in (20, 22, 28, 30, 40, 200):
+            for x in (1e-20, 1e-12, 2e-5, 2e-3, 0.2, nu / 10):
+                lower = float(self.chi_square_lower(nu, x))
+                with self.subTest(nu=nu, x=x):
+                    computed = value('chi_square', 'cumulative_probability', {'degrees_of_freedom': nu}, x)
+                    if lower == 0:  # below the smallest double
+                        self.assertEqual(computed, 0)
+                    elif lower < 1e-300:
+                        self.assertLess(computed, 1e-300)
+                    else:
+                        self.assertLess(relative(computed, lower), 1e-13)
+
+    def test_chi_square_quantiles_far_below_its_centre(self):
+        """Each step of the search for a quantile computes a tail, and the search passes far below the centre
+        whenever the quantile is below about 1.5. Before D-96 those steps failed with 20 to 100 degrees of
+        freedom, and the quantile was refused. The quantile q must be the smallest double whose lower tail
+        reaches p: the reference tail at q is not below p, and at the double before q it is below p, each within
+        the tolerance of 1e-12."""
+        for nu in (20, 30, 40, 100):
+            for p in (1e-9, 1e-40, 1e-250):
+                with self.subTest(nu=nu, p=p):
+                    q = value('chi_square', 'quantile', {'degrees_of_freedom': nu}, p)
+                    self.assertGreaterEqual(float(self.chi_square_lower(nu, q)), p * (1 - 1e-12))
+                    self.assertLess(float(self.chi_square_lower(nu, math.nextafter(q, 0))), p * (1 + 1e-12))
+
     def test_binomial_probabilities_with_ten_thousand_trials(self):
         """P(X = k) = C(n, k) / 2**n exactly. Both beta parameters are then in the thousands, and the factor
         x**a y**b / B(a, b) keeps its accuracy only if a log(x / x0) - a (x / x0 - 1) is formed from log(1 + u) - u
@@ -252,6 +299,23 @@ class Quantiles(unittest.TestCase):
                     self.assertLessEqual(value(name, 'cumulative_probability', parameters, below), p * (1 + 1e-13))
                     upper = value(name, 'upper_quantile', parameters, p)
                     self.assertLess(relative(value(name, 'upper_tail_probability', parameters, upper), p), 1e-12)
+
+    def test_quantiles_with_half_a_degree_of_freedom_are_found(self):
+        """With half a degree of freedom the t quantile at 1e-10 is about 1e19, where the beta argument
+        nu / (nu + t**2) is near 5e-39 and the continued fraction must still meet its stopping rule."""
+        parameters = {'degrees_of_freedom': 0.5}
+        for p in (1e-10, 1e-6, 0.001, 0.025, 0.3):
+            with self.subTest(p=p):
+                upper = value('t', 'upper_quantile', parameters, p)
+                self.assertLess(relative(value('t', 'upper_tail_probability', parameters, upper), p), 1e-12)
+                self.assertEqual(value('t', 'quantile', parameters, p), -upper)
+
+    def test_a_binomial_quantile_with_a_million_trials_is_found_by_bisection(self):
+        """The search halves the counts it has left at each step, so 1 000 000 trials take about 20 evaluations."""
+        parameters = {'trials': 1_000_000, 'probability': 0.5}
+        count = value('binomial', 'quantile', parameters, 0.999)
+        self.assertGreaterEqual(value('binomial', 'cumulative_probability', parameters, count), 0.999)
+        self.assertLess(value('binomial', 'cumulative_probability', parameters, count - 1), 0.999)
 
     def test_the_median_of_a_symmetric_distribution_is_its_centre_exactly(self):
         """Near the centre the computed tail rounds to exactly one half for every |x| below about 7e-17, so the
@@ -580,6 +644,13 @@ class Requests(unittest.TestCase):
         with mock.patch('statevidence.distributions.MAX_ITERATIONS', 2), self.assertRaises(ConvergenceError):
             incomplete_beta(500.0, 500.0, 0.49, 0.51)
 
+    def test_the_series_and_continued_fraction_of_the_gamma_function_are_refused_when_they_do_not_converge(self):
+        from unittest import mock
+        with mock.patch('statevidence.distributions.MAX_ITERATIONS', 2):
+            for a, x in ((50.0, 10.0), (5.0, 50.0)):  # below a + 1 the series, above it the continued fraction
+                with self.subTest(a=a, x=x), self.assertRaises(ConvergenceError):
+                    incomplete_gamma(a, x)
+
     def test_bernoulli_numbers(self):
         self.assertEqual(bernoulli_numbers(9), [1, Fraction(1, 2), Fraction(1, 6), 0, Fraction(-1, 30), 0,
                                                 Fraction(1, 42), 0, Fraction(-1, 30)])
@@ -587,3 +658,64 @@ class Requests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ShapeOfTheTails(unittest.TestCase):
+    """Both tails are probabilities and move one way as x grows, on both sides of every switch of method: the far
+    tails (D-89), the series and continued fractions, and Stirling's series at a = 10. Between two neighbouring
+    doubles the computed tail can step back by rounding or by the error of a switch; it is measured here and must
+    stay within the accuracy of 1e-12 that the validation checks. Points a billionth apart must not step back."""
+
+    CASES = [('t', {'degrees_of_freedom': nu}, (1e150, 30, 1, 1e-8), True) for nu in (0.5, 1, 1.5, 3, 20, 1e6)] + \
+            [('chi_square', {'degrees_of_freedom': nu}, (1e-300, nu, nu + 2, 1e-3), False)
+             for nu in (0.5, 1, 1.5, 3, 19, 20, 21, 1e6)] + \
+            [('f', {'numerator_degrees_of_freedom': d1, 'denominator_degrees_of_freedom': d2},
+              (1e300 * d2 / d1, 1e-300 * d2 / d1, d2 / d1, (d1 / 2 + 1) * d2 / (d1 * (d2 / 2 + 1))), False)
+             for d1, d2 in ((0.5, 0.5), (2, 30), (30, 2), (10, 10), (1e6, 1e6))]
+
+    def points(self, switches, symmetric, steps):
+        found = set()
+        for switch in switches:
+            for x in (switch, -switch) if symmetric else (switch,):
+                found |= {x * (1 - step) for step in steps} | {x * (1 + step) for step in steps} | {x}
+        return sorted(x for x in found if math.isfinite(x))
+
+    def walk(self, name, parameters, points):
+        """The largest relative step back of either tail between consecutive points."""
+        largest, previous = 0.0, None
+        for x in points:
+            lower = value(name, 'cumulative_probability', parameters, x)
+            upper = value(name, 'upper_tail_probability', parameters, x)
+            self.assertTrue(0 <= lower <= 1 and 0 <= upper <= 1, (name, parameters, x, lower, upper))
+            if previous:
+                if lower < previous[0]:
+                    largest = max(largest, (previous[0] - lower) / previous[0])
+                if upper > previous[1]:
+                    largest = max(largest, (upper - previous[1]) / upper)
+            previous = lower, upper
+        return largest
+
+    def test_points_a_billionth_apart_never_step_back(self):
+        for name, parameters, switches, symmetric in self.CASES:
+            with self.subTest(name=name, parameters=parameters):
+                self.assertEqual(self.walk(name, parameters, self.points(switches, symmetric, (1e-3, 1e-6, 1e-9))), 0)
+
+    def test_neighbouring_doubles_step_back_by_less_than_the_accuracy(self):
+        for name, parameters, switches, symmetric in self.CASES:
+            points = set()
+            for x in self.points(switches, symmetric, ()):
+                points |= {math.nextafter(x, -math.inf), x, math.nextafter(x, math.inf)}
+            with self.subTest(name=name, parameters=parameters):
+                self.assertLess(self.walk(name, parameters, sorted(points)), 1e-12)
+
+    def test_binomial_tails_move_one_way_and_sum_to_one(self):
+        for n, p in ((10, 0.5), (1000, 0.3), (100_000, 0.001), (1_000_000, 0.5)):
+            spread = math.sqrt(n * p * (1 - p))
+            counts = sorted(k for k in {0, 1, n - 1, n} | {int(n * p + c * spread) for c in range(-10, 11)}
+                            if 0 <= k <= n)
+            parameters = {'trials': n, 'probability': p}
+            with self.subTest(n=n, p=p):
+                self.assertEqual(self.walk('binomial', parameters, counts), 0)
+                for k in counts:
+                    probability = value('binomial', 'probability', parameters, k)
+                    self.assertTrue(0 <= probability <= 1)

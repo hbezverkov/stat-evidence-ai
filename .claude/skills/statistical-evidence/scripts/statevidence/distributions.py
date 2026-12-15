@@ -213,9 +213,10 @@ def incomplete_beta(a, b, x, y):
 
 
 def log_gamma_factor(a, x):
-    """log(x**a exp(-x) / Gamma(a))."""
+    """log(x**a exp(-x) / Gamma(a)). Far below a, x / a is used itself: 1 + (x - a) / a would lose its digits."""
     if a >= STIRLING_FROM:
-        return a * log1pmx((x - a) / a) + 0.5 * math.log(a / (2 * math.pi)) - stirling_correction(a)
+        return (a * log_ratio_minus_difference(x / a, (x - a) / a) + 0.5 * math.log(a / (2 * math.pi))
+                - stirling_correction(a))
     return a * math.log(x) - x - math.lgamma(a)
 
 

@@ -68,6 +68,8 @@ jobs:
         run: python docs/validation/validate_engine.py
       - name: Descriptive statistics and distributions against exact, 50-digit and SciPy references
         run: python docs/validation/validate_statistics.py
+      - name: Incomplete gamma and beta functions against 70-digit and exact references (fails above 1e-12)
+        run: python docs/validation/check_special_functions.py
       - name: Hand-picked faults (fails if one goes unnoticed)
         run: python docs/validation/check_test_strength.py
 

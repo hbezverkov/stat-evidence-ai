@@ -4,9 +4,11 @@ First the archive's list of parts is read, with the sizes it declares; nothing i
 file built to expand to a huge size is refused before it can exhaust memory. Python's zipfile never
 delivers more bytes than a part declares. Then each part is read up to its first XML element, to refuse
 any document type declaration (DTD): entity expansion and external entities need one, and workbooks never
-do. Macros, links, data connections and embedded objects are reported or refused, never run or opened; they
-are found here by their usual part names, and by what declares them in workbook_archive. What the reader of
-the workbook holds in memory is limited part by part as it reads them (see workbook_archive).
+do. Macros, links, data connections and embedded objects are refused, never run or opened (D-90). They are
+found here by their usual part names in any letter case, and by the form of their parts: embedded objects,
+packages and the binary data of ActiveX controls are OLE compound files or ZIP archives, whatever they are
+called. workbook_archive finds them by what declares them. What the reader of the workbook holds in memory is
+limited part by part as it reads them (see workbook_archive).
 """
 import io
 import re
@@ -20,6 +22,10 @@ WORKSHEET = re.compile(r'xl/worksheets/sheet\d+\.xml')
 RATIO_CHECKED_FROM_BYTES = 1024 * 1024  # small parts may compress well without being a risk
 PROLOG_CHUNK = 4096
 LONGEST_PROLOG = 1024 * 1024  # XML parts start their first element within a few hundred bytes
+# The first bytes of an OLE compound file (MS-CFB 2.2) and of a ZIP archive, from a local file header or, when it
+# is empty, the end of its central directory (APPNOTE 4.3.7 and 4.3.16).
+CONTAINERS = (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1', b'PK\x03\x04', b'PK\x05\x06')
+SIGNATURE_BYTES = max(map(len, CONTAINERS))
 
 
 def open_archive(data):
@@ -34,6 +40,7 @@ def inspect_archive(data, max_entries, max_bytes, max_ratio):
         parts = archive.infolist()
     check_size(parts, max_entries, max_bytes, max_ratio)
     names = [part.filename for part in parts]
+    usual = [name.lower() for name in names]  # part names of a package do not depend on letter case
     if len(set(names)) != len(names):
         raise FileProblem('damaged_archive', reason='repeated_part_name')
     if any(part.flag_bits & 1 for part in parts):
@@ -41,10 +48,11 @@ def inspect_archive(data, max_entries, max_bytes, max_ratio):
     return dict(format=archive_format(set(names)), entries=len(parts),
                 uncompressed_bytes=sum(part.file_size for part in parts),
                 worksheets=sum(bool(WORKSHEET.fullmatch(name)) for name in names),
-                macros='xl/vbaProject.bin' in names or any(name.startswith('xl/macrosheets/') for name in names),
-                external_links=any(name.startswith('xl/externalLinks/') for name in names),
-                data_connections='xl/connections.xml' in names,
-                embedded_objects=any(name.startswith('xl/embeddings/') for name in names))
+                macros='xl/vbaproject.bin' in usual or any(name.startswith('xl/macrosheets/') for name in usual),
+                external_links=any(name.startswith('xl/externallinks/') for name in usual),
+                data_connections='xl/connections.xml' in usual or any(name.startswith('xl/querytables/')
+                                                                     for name in usual),
+                embedded_objects=any(name.startswith(('xl/embeddings/', 'xl/activex/')) for name in usual))
 
 
 def check_size(parts, max_entries, max_bytes, max_ratio):
@@ -74,6 +82,20 @@ def refuse_document_types(data):
         for part in archive.infolist():
             if declares_document_type(archive, part):
                 raise FileProblem('unsafe_workbook_xml', part=display(part.filename))
+
+
+def holds_containers(data):
+    """Whether a part, whatever its name and whatever declares it, is an OLE compound file or a ZIP archive."""
+    with open_archive(data) as archive:
+        return any(starts_as_container(archive, part) for part in archive.infolist())
+
+
+def starts_as_container(archive, part):
+    try:
+        with archive.open(part) as stream:
+            return stream.read(SIGNATURE_BYTES).startswith(CONTAINERS)
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError, EOFError, ValueError):
+        raise FileProblem('damaged_archive', reason='unreadable_part') from None
 
 
 class Prolog(Exception):

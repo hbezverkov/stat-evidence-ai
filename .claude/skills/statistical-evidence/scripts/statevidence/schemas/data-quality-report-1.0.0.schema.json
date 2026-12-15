@@ -440,6 +440,8 @@
                 "unsafe_workbook_xml",
                 "unsupported_format",
                 "workbook_exceeds_limits",
+                "workbook_with_data_connections",
+                "workbook_with_embedded_objects",
                 "workbook_with_external_links"
               ]
             },
@@ -1104,8 +1106,6 @@
             "two_digit_years",
             "values_stored_as_text",
             "whitespace_only_cells",
-            "workbook_data_connections",
-            "workbook_embedded_objects",
             "workbook_formulas",
             "worksheet_choice_required",
             "worksheet_not_found",

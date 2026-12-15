@@ -24,8 +24,8 @@ from .input_file import DECLARABLE_ENCODINGS, FileProblem, checked, decode_text,
 from .personal_data import column_name_suggests_personal_data
 from .quality_findings import SEVERITIES, make_finding, make_rejection
 from .untrusted_text import LISTED_FLAGS, display, display_column, reason_to_flag
-from .workbook_archive import declared_parts
-from .workbook_check import inspect_archive, refuse_document_types
+from .workbook_archive import KINDS, REFUSALS, declared_parts
+from .workbook_check import holds_containers, inspect_archive, refuse_document_types
 
 CONTRACT_VERSION = '1.0.0'
 SCOPE = ('This report describes the file. It repeats no cell values and does not estimate or test anything. '
@@ -58,8 +58,6 @@ CELL_FINDINGS = (('blank_cells', 'blank'), ('whitespace_only_cells', 'whitespace
                  ('hidden_characters', 'hidden_characters'), ('formula_like_cells', 'formula_like'),
                  ('surrounding_spaces', 'surrounding_spaces'), ('leading_zeros', 'leading_zeros'),
                  ('values_stored_as_text', 'value_stored_as_text'))
-WORKBOOK_FINDINGS = (('workbook_data_connections', 'data_connections'),
-                     ('workbook_embedded_objects', 'embedded_objects'))
 
 
 class Limits(NamedTuple):
@@ -172,12 +170,11 @@ def read_workbook(data, report, limits, analyse=None):
     workbook = report['workbook'] = inspect_archive(data, limits.max_archive_entries, limits.max_archive_bytes,
                                                     limits.max_compression_ratio)
     source['format'] = workbook['format']
-    report['findings'] += [make_finding(code) for code, feature in WORKBOOK_FINDINGS if workbook[feature]]
     if workbook['format'] != 'excel_workbook':
         raise FileProblem('unsupported_format', format=workbook['format'])
-    refuse_macros_and_links(workbook)
+    refuse_active_content(workbook)
     refuse_document_types(data)
-    add_declared_parts(workbook, report['findings'], declared_parts(data, limits))
+    add_found_parts(workbook, declared_parts(data, limits), holds_containers(data))
     report['findings'] += unused_options(decided, NOT_FOR_WORKBOOKS)
     sheet = read_worksheet(data, decided['sheet'], decided['header_row'], limits)
     workbook.update(sheet.facts)
@@ -189,20 +186,20 @@ def read_workbook(data, report, limits, analyse=None):
         analyse(sheet.header, sheet.records, sheet.kinds)
 
 
-def add_declared_parts(workbook, findings, declared):
-    """Parts found by what declares them, whatever their names (K-40): data connections and embedded objects are
-    reported, macros and links refused."""
-    findings += [make_finding(code) for code, feature in WORKBOOK_FINDINGS if declared[feature] and not workbook[feature]]
+def add_found_parts(workbook, declared, containers):
+    """Parts found by what declares them, and embedded objects by the form of their parts, whatever their names
+    (K-40); each kind found is refused (D-90)."""
     for feature, found in declared.items():
         workbook[feature] = workbook[feature] or found
-    refuse_macros_and_links(workbook)
+    workbook['embedded_objects'] = workbook['embedded_objects'] or containers
+    refuse_active_content(workbook)
 
 
-def refuse_macros_and_links(workbook):
-    if workbook['macros']:
-        raise FileProblem('macro_enabled_workbook')
-    if workbook['external_links']:
-        raise FileProblem('workbook_with_external_links')
+def refuse_active_content(workbook):
+    """Macros, links to other files, data connections and embedded objects: the first kind found is named."""
+    for kind in KINDS:
+        if workbook[kind]:
+            raise FileProblem(REFUSALS[kind])
 
 
 def unused_options(decided, names):
