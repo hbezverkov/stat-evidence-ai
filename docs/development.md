@@ -75,3 +75,5 @@ Do not rename the job. With another name, the required check would never report,
 3. Run `python tools/build_packages.py`. It writes both ZIP files and `SHA256SUMS.txt` to `dist/`, which Git ignores.
 
 The script never publishes anything and refuses to overwrite a package that has other content. Pushing a tag or creating a GitHub release needs the product owner's approval.
+
+Before a release, check the README banner. It names a version and shows verification figures, so it must be reviewed and replaced when they change. See [Branding](licensing.md#branding).
