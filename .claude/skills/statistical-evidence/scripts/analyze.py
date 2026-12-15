@@ -1,4 +1,4 @@
-"""Dependency-free campaign audit and binary experiment calculator."""
+"""Dependency-free campaign audit, binary experiment calculator and data quality report."""
 import argparse
 import csv
 import json
@@ -13,8 +13,12 @@ from statevidence import __version__
 from statevidence.amounts import NUMBER_FORMATS
 from statevidence.campaign_audit import GROUPS, audit
 from statevidence.campaign_file import REQUIRED
+from statevidence.cell_values import DATE_ORDERS
 from statevidence.comparison import compare
 from statevidence.customer_ids import CONFIRMABLE_DIFFERENCES, parse_distinct_ids
+from statevidence.data_quality import LIMITS, profile_file
+from statevidence.delimited_table import DELIMITERS
+from statevidence.input_file import DECLARABLE_ENCODINGS
 from statevidence.outcomes import classify_outcome as outcome, parse_outcome_map, rate_summary
 from statevidence.proportions import fisher, validate_counts, wilson
 
@@ -36,10 +40,23 @@ def build_parser():
     for count in ('a-success', 'a-total', 'b-success', 'b-total'):
         experiment.add_argument('--' + count, type=int, required=True)
     experiment.add_argument('--independent-units', action='store_true')
+    table = commands.add_parser('profile', help='data quality report for any CSV file; it estimates nothing')
+    table.add_argument('path')
+    table.add_argument('--encoding', choices=DECLARABLE_ENCODINGS, help='user-confirmed encoding of the file')
+    table.add_argument('--delimiter', choices=DELIMITERS, help='user-confirmed delimiter of the file')
+    table.add_argument('--number-format', choices=NUMBER_FORMATS,
+                       help='user-confirmed way the file writes numbers: 1234.56, 1234,56 or both')
+    table.add_argument('--date-order', choices=DATE_ORDERS,
+                       help='user-confirmed order of day and month in dates such as 05/03/2024')
+    table.add_argument('--key', action='append', default=[], metavar='COLUMN',
+                       help='a column that identifies a record; repeat for a key of several columns')
     return parser
 
 
 def run(options):
+    if options.command == 'profile':
+        return profile_file(options.path, options.encoding, options.delimiter, options.number_format,
+                            options.date_order, options.key, LIMITS)
     if options.command == 'audit':
         outcome_map = None if options.outcome_map is None else parse_outcome_map(options.outcome_map)
         distinct_ids = () if options.distinct_ids is None else parse_distinct_ids(options.distinct_ids)

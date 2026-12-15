@@ -100,5 +100,275 @@
     "original": "effect['caution'] = (f\"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change \"",
     "mutant": "effect['caution'] = (f\"Only {a} success{'' if a <= 1 else 'es'} in arm A: one more or one fewer would change \"",
     "reason": "The line only runs when arm A has at least 1 success."
+  },
+  {
+    "file": "analyze.py",
+    "original": "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+    "mutant": "sys.path.insert( 1, str(Path(__file__).resolve().parent))",
+    "reason": "Running a script puts its own folder first on the path already, so where the same folder is inserted again does not matter."
+  },
+  {
+    "file": "analyze.py",
+    "original": "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+    "mutant": "sys.path.insert( -1, str(Path(__file__).resolve().parent))",
+    "reason": "Running a script puts its own folder first on the path already, so where the same folder is inserted again does not matter."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'profile':",
+    "mutant": "if options.command >= 'profile':",
+    "reason": "The command names are ab, audit and profile; none sorts after profile."
+  },
+  {
+    "file": "analyze.py",
+    "original": "if __name__ == '__main__':",
+    "mutant": "if __name__ <= '__main__':",
+    "reason": "Run as a script, the name is __main__; imported, it is analyze, which sorts after __main__."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = list(amount.readings) if len(amount.readings) == 1 else [None]",
+    "mutant": "only = list(amount.readings) if len(amount.readings) <= 1 else [None]",
+    "reason": "Without a problem the amount has at least one reading, so the count is never 0."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "return Cell('percent' if percent else 'number', only[0], amount.currency)",
+    "mutant": "return Cell('percent' if percent else 'number', only[ -1], amount.currency)",
+    "reason": "The list has exactly one element."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+    "mutant": "year, month, day, hour, minute, second = (int(part or 1) for part in match.groups())",
+    "reason": "Only the seconds can be missing, and the default is only compared with 60; 0, 1 and -1 are all below it, and the parts are not returned."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+    "mutant": "year, month, day, hour, minute, second = (int(part or -1) for part in match.groups())",
+    "reason": "Only the seconds can be missing, and the default is only compared with 60; 0, 1 and -1 are all below it, and the parts are not returned."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "if len(year) == 2:",
+    "mutant": "if len(year) <= 2:",
+    "reason": "The pattern allows only two or four digits for the year."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = orders[0] if len(orders) == 1 else None",
+    "mutant": "only = orders[0] if len(orders) <= 1 else None",
+    "reason": "An empty list returns earlier, so the list has one or two orders."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = orders[0] if len(orders) == 1 else None",
+    "mutant": "only = orders[ -1] if len(orders) == 1 else None",
+    "reason": "The index is used only when the list has exactly one element."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "if only is None and first != second:",
+    "mutant": "if only is None and first is not second:",
+    "reason": "Day and month have at most two digits, and CPython, which CI uses, keeps one object for each integer from -5 to 256."
+  },
+  {
+    "file": "cell_values.py",
+    "original": "return kind == 'text' and cell.startswith(FORMULA_STARTS)",
+    "mutant": "return kind >= 'text' and cell.startswith(FORMULA_STARTS)",
+    "reason": "The kinds that sort after text are two_digit_year and yes_no, which start with a digit or a letter, and whitespace_only, which is never checked for formulas."
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if len(self.first_records[category]) < LISTED_RECORDS:",
+    "mutant": "if len(self.first_records[category]) is not LISTED_RECORDS:",
+    "reason": "The list grows by one from empty and stops at 10, and CPython, which CI uses, keeps one object for each integer from -5 to 256."
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if len(self.first_records[category]) < LISTED_RECORDS:",
+    "mutant": "if len(self.first_records[category]) != LISTED_RECORDS:",
+    "reason": "The list grows by one from empty, so until it reaches 10 \"not 10\" means \"below 10\"."
+  },
+  {
+    "file": "column_profile.py",
+    "original": "return 'empty' if not kinds else 'one_kind' if len(kinds) == 1 else 'mixed'",
+    "mutant": "return 'empty' if not kinds else 'one_kind' if len(kinds) <= 1 else 'mixed'",
+    "reason": "An empty set of kinds returns before this test."
+  },
+  {
+    "file": "column_profile.py",
+    "original": "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) == values,",
+    "mutant": "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) >= values,",
+    "reason": "The number of distinct values cannot exceed the number of values."
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if raw != text:",
+    "mutant": "if raw is not text:",
+    "reason": "The text is the cell with its spaces stripped; when there is nothing to strip, CPython returns the same object."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] == 'zip':",
+    "mutant": "if source['format'] >= 'zip':",
+    "reason": "No format name sorts after zip."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "raise FileProblem('workbook_not_read' if source['format'] == 'excel_workbook' else 'unsupported_format',",
+    "mutant": "raise FileProblem('workbook_not_read' if source['format'] <= 'excel_workbook' else 'unsupported_format',",
+    "reason": "Here the format is excel_workbook, opendocument or zip_archive; none sorts before excel_workbook."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] != 'text':",
+    "mutant": "if source['format'] < 'text':",
+    "reason": "Every format name except text and zip sorts before text, and zip returns earlier."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[0])])",
+    "mutant": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[ -1])])",
+    "reason": "A one-column table is split at a character that does not occur in it, so every record has exactly one cell."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[0])])",
+    "mutant": "if table.delimiter['source'] >= 'single_column' and contains_delimiter(cells[0])])",
+    "reason": "The other sources, declared and detected, sort before single_column."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if name.strip() and stripped[name.strip()] > 1])",
+    "mutant": "if name.strip() and stripped[name.strip()] != 1])",
+    "reason": "Each name occurs at least once, so \"not once\" means \"more than once\"."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if len(folded[look_alike(name)]) > 1])",
+    "mutant": "if len(folded[look_alike(name)]) != 1])",
+    "reason": "Each name occurs at least once, so \"not once\" means \"more than once\"."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] and expected and expected != source['format']:",
+    "mutant": "if source['format'] and expected and expected is not source['format']:",
+    "reason": "Both are names written in the program, which CPython stores once, so equal names are the same object."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "def read_table(text, delimiter=None, *, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):",
+    "mutant": "def read_table(text, delimiter=None, /, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):",
+    "reason": "Every call passes the text and the delimiter by position and the limits by name, which both signatures accept."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "chosen = list(splitting) if len(splitting) == 1 else regular",
+    "mutant": "chosen = list(splitting) if len(splitting) <= 1 else regular",
+    "reason": "An empty selection returns earlier."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+    "mutant": "return DELIMITERS[chosen[0]], dict(value=chosen[ -1], source='detected')",
+    "reason": "The list has exactly one name here."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+    "mutant": "return DELIMITERS[chosen[ -1]], dict(value=chosen[0], source='detected')",
+    "reason": "The list has exactly one name here."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else ( 1, False)",
+    "reason": "A width of -1, 0 or 1 all mean that the delimiter does not split the header."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else ( -1, False)",
+    "reason": "A width of -1, 0 or 1 all mean that the delimiter does not split the header."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else (0, True)",
+    "reason": "A delimiter that cannot read the header does not split it, so whether its records agree is not used."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return widths[0], len(set(widths)) == 1",
+    "mutant": "return widths[0], len(set(widths)) <= 1",
+    "reason": "A file without a table is rejected earlier, so the set holds at least the width of the header."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range(0xE000, 63745)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range(0xE000, 63743)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range( 57345, 0xF900)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken."
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range( 57343, 0xF900)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken; decoded text never contains this lone surrogate."
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "return [numbers for numbers in groups.values() if len(numbers) > 1]",
+    "mutant": "return [numbers for numbers in groups.values() if len(numbers) != 1]",
+    "reason": "Each group has at least one record."
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "return positions[0]",
+    "mutant": "return positions[ -1]",
+    "reason": "The list has exactly one position here."
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "for keys in groups.values() if len(keys) > 1]",
+    "mutant": "for keys in groups.values() if len(keys) != 1]",
+    "reason": "Each group has at least one key."
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) > 1]",
+    "mutant": "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) != 1]",
+    "reason": "There is at least one key."
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "if len({tuple(map(remove, key)) for key in keys}) == 1]",
+    "mutant": "if len({tuple(map(remove, key)) for key in keys}) <= 1]",
+    "reason": "There is at least one key."
+  },
+  {
+    "file": "input_file.py",
+    "original": "if size == 0:",
+    "mutant": "if size <= 0:",
+    "reason": "A size is never negative."
+  },
+  {
+    "file": "personal_data.py",
+    "original": "return total % 10 == 0",
+    "mutant": "return total % 10 <= 0",
+    "reason": "A remainder of division by 10 is never negative."
   }
 ]
