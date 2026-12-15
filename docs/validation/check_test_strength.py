@@ -181,6 +181,10 @@ FAULTS = [
      'return sum(count for kind, count in column.value_kinds().items() if PROBLEM_KINDS.get(kind, kind) not in fitting)',
      'return 0'),
     ('interface: files read by path without permission', 'if not allow_paths:', 'if False:'),
+    ('workbook: links and macros under other part names read', '        refuse_declared(found, attributes)\n', '\n'),
+    ('workbook: macros declared by a content type read', 'if kind in MACROS:', 'if False:'),
+    ('workbook: the first of two worksheets of one name chosen', 'if len(set(titles)) < len(titles):',
+     'if False:'),
     ('engine: a module imports a networking library', 'from pathlib import Path, PurePath\n',
      'from pathlib import Path, PurePath\nimport urllib.request\n'),
 ]

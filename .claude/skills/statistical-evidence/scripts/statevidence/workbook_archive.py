@@ -13,6 +13,10 @@ keeps only counters, when the reader asks for it:
   size; its elements outside the rows count towards max_workbook_elements.
 
 The checks sit where the reader opens parts, so they cover every part it reads, found by whatever path.
+
+The same parse refuses links to other files and macros by what declares them: the workbook's list of
+external references, a relationship or a content type. workbook_check refuses them by their usual part
+names before any part is read, but a workbook can give its parts other names.
 """
 import contextlib
 import io
@@ -26,6 +30,20 @@ from .workbook_sheet import MAIN, scan_worksheet
 WHOLE, STRINGS, STREAM = 'whole', 'strings', 'stream'
 STRING_TAG = f'{MAIN} si'
 CHUNK = 64 * 1024
+PACKAGE = 'http://schemas.openxmlformats.org/package/2006'
+DECLARATIONS = {f'{PACKAGE}/relationships Relationship': 'Type',  # elements that say what a part is, and where
+                f'{PACKAGE}/content-types Override': 'ContentType', f'{PACKAGE}/content-types Default': 'ContentType'}
+LINK_TAG = f'{MAIN} externalReference'
+# Kinds of part, in lower case: content types are compared without regard to case, and so is everything here.
+LINKS = {'http://schemas.openxmlformats.org/officedocument/2006/relationships/externallink',
+         'application/vnd.openxmlformats-officedocument.spreadsheetml.externallink+xml'}
+MACROS = {'http://schemas.microsoft.com/office/2006/relationships/vbaproject',
+          'http://schemas.microsoft.com/office/2006/relationships/xlmacrosheet',
+          'http://schemas.microsoft.com/office/2006/relationships/xlintlmacrosheet',
+          'application/vnd.ms-office.vbaproject', 'application/vnd.ms-excel.macrosheet+xml',
+          'application/vnd.ms-excel.intlmacrosheet+xml', 'application/vnd.ms-excel.sheet.macroenabled.main+xml',
+          'application/vnd.ms-excel.template.macroenabled.main+xml',
+          'application/vnd.ms-excel.addin.macroenabled.main+xml'}
 
 
 class CheckedArchive(zipfile.ZipFile):
@@ -85,8 +103,9 @@ def count_elements(stream, name, reason, limit, tag=None, start=0):
     A part that is not XML has no elements that a reader could make objects of."""
     count = start
 
-    def element(found, _attributes):
+    def element(found, attributes):
         nonlocal count
+        refuse_declared(found, attributes)
         if tag is None or found == tag:
             count = add_elements(count, 1, name, limit, reason)
 
@@ -101,6 +120,18 @@ def count_elements(stream, name, reason, limit, tag=None, start=0):
         except expat.ExpatError:
             pass
     return count
+
+
+def refuse_declared(tag, attributes):
+    """Refuse an element that declares a link to another file or a macro."""
+    if tag == LINK_TAG:
+        raise FileProblem('workbook_with_external_links')
+    attribute = DECLARATIONS.get(tag)
+    kind = attribute and attributes.get(attribute, '').lower()
+    if kind in LINKS:
+        raise FileProblem('workbook_with_external_links')
+    if kind in MACROS:
+        raise FileProblem('macro_enabled_workbook')
 
 
 def add_elements(count, more, name, limit, reason='elements'):

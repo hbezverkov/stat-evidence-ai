@@ -38,6 +38,10 @@ class Profile(unittest.TestCase):
         self.assertIsNone(finding(report, 'role_values_do_not_fit'))
         self.assertEqual([column['role'] for column in profile_text(TEXT)['columns']], [None] * 5)
 
+    def test_a_role_reaches_its_own_column_wherever_it_is(self):
+        report = profile_text(TEXT, roles={'amount': 'measurement', 'day': 'time'})
+        self.assertEqual([column['role'] for column in report['columns']], [None, 'measurement', None, None, 'time'])
+
     def test_values_that_do_not_fit_a_measurement_or_a_time_need_a_decision(self):
         report = profile_text(TEXT, roles={'amount': 'measurement', 'day': 'time', 'responded': 'outcome'})
         fit = finding(report, 'role_values_do_not_fit')

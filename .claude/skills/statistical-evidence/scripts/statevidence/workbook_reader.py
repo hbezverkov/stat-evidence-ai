@@ -125,6 +125,9 @@ def choose_sheet(book, name):
     sheets = [dict(name=display(worksheet.title), visibility=worksheet.sheet_state) for worksheet in book.worksheets]
     if not sheets:
         raise FileProblem('no_worksheet')
+    titles = [worksheet.title for worksheet in book.worksheets]
+    if len(set(titles)) < len(titles):  # Excel allows no two worksheets one name; a choice would be a guess
+        raise FileProblem('damaged_workbook', reason='repeated_worksheet_name')
     if name is None:
         if len(sheets) == 1:
             return book.worksheets[0], sheets

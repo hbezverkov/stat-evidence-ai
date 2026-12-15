@@ -85,7 +85,8 @@ A workbook is read with the same rules as a CSV file, and some of its own:
 - **Values as stored.** Each cell keeps the kind the workbook stores: a number stays a number, text stays text with its leading zeros and spaces, and a date is read with the workbook's date system. Where the workbook shows a value differently from how it stores it, as with `02134` for 2134 or `15%` for 0.15, the difference is reported and never applied.
 - **Formulas are never run.** The report reads the result the spreadsheet saved when it last calculated. Formulas and formulas without a saved result are counted.
 - **Header.** The first row with a value holds the column names, unless the user names another with `--header-row`. Record numbers in locations are row numbers of the worksheet.
-- **Refused, not read:** macro-enabled workbooks, workbooks with external links, binary `.xlsb` workbooks, legacy `.xls` files, encrypted or password-protected workbooks, and any part with a document type declaration. These are not supported in v0.3.0.
+- **Refused, not read:** macro-enabled workbooks, workbooks with external links, binary `.xlsb` workbooks, legacy `.xls` files, encrypted or password-protected workbooks, and any part with a document type declaration. These are not supported in v0.3.0. Macros and links are found by their usual part names and also by what declares them, so a workbook that names its parts otherwise is refused too.
+- **Worksheet names.** A workbook with two worksheets of one name, which Excel does not allow, is refused: choosing either would be a guess.
 - **Checked against openpyxl.** The cells openpyxl returns are counted against a separate scan of the worksheet's XML, so a cell it skips cannot go unnoticed.
 
 Known limitations:
@@ -168,7 +169,7 @@ Known limitations:
 | `workbook_with_external_links` | The workbook links to other files; not read |
 | `unsafe_workbook_xml` | A part of the workbook declares a document type (DTD), which entity expansion and external entities need; not read |
 | `workbook_exceeds_limits` | A part of the workbook holds more than its reader may keep in memory: a part read whole above `max_part_bytes`, more XML elements than `max_workbook_elements`, or more shared strings than `max_cells` |
-| `damaged_workbook` | The workbook cannot be read as a table; `details` gives the reason |
+| `damaged_workbook` | The workbook cannot be read as a table; `details.reason` says why: `worksheet_not_well_formed`, `invalid_reference`, `too_many_rows`, `too_many_elements_in_a_row`, `no_element_in_first_mib`, `cells_skipped_by_reader`, `repeated_worksheet_name` or `not_readable` |
 | `no_worksheet` | The workbook has no worksheet |
 | `archive_exceeds_limits` | A ZIP archive with too many parts, too large a declared size, or too high a compression ratio; not opened |
 | `damaged_archive` | Starts like a ZIP archive but cannot be read as one, or has repeated or encrypted parts |

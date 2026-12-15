@@ -72,6 +72,9 @@ class Errors(unittest.TestCase):
                  (dict(request(), input=dict(content_base64='YQ==', file_name=7)), ('invalid_request', 'input.file_name')),
                  (dict(request(), input=dict(content_base64='not base64!', file_name='a')),
                   ('invalid_request', 'input.content_base64')),
+                 (dict(request(), input=dict(content_base64='YWJj!', file_name='a')),  # 'abc' if '!' were dropped
+                  ('invalid_request', 'input.content_base64')),
+                 (dict(request(), zz=1, extra=1), ('invalid_request', 'extra')),
                  (dict(request(), options=[]), ('invalid_request', 'options')),
                  (request(weight='x'), ('invalid_request', 'options.weight')),
                  (request(key='id'), ('invalid_request', 'options.key')),
@@ -99,6 +102,7 @@ class Errors(unittest.TestCase):
     def test_content_beyond_the_limit_is_refused_before_it_is_decoded(self):
         limits = LIMITS._replace(max_bytes=30)
         self.assertTrue(handle(request(b'a' * 30), limits=limits)['ok'])
+        self.assertTrue(handle(request(b'a' * 31), limits=LIMITS._replace(max_bytes=31))['ok'])  # 44 characters
         with mock.patch.object(interface.base64, 'b64decode', side_effect=AssertionError('decoded')):
             response = handle(request(b'a' * 31), limits=limits)
         self.assertEqual(error_of(response), ('input_too_large', 'input.content_base64'))
@@ -112,8 +116,9 @@ class Errors(unittest.TestCase):
                 self.assertNotIn('secret', json.dumps(response))
 
     def test_long_messages_are_shortened(self):
+        """To 300 characters, as ADR-15 says."""
         response = handle(request(key=['k' * 1000]))
-        self.assertEqual(len(response['error']['message']), interface.LONGEST_MESSAGE)
+        self.assertEqual(len(response['error']['message']), 300)
 
 
 if __name__ == '__main__':

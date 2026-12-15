@@ -31,9 +31,9 @@ Every record in this folder uses these words in this sense:
 | [Check in claude.ai](claude-ai-check.md) | Decision E: what was checked here, and a 10-minute manual check for the product owner |
 | [XML and JSON assessment](xml-json-ingestion-assessment.md) | Feasibility, dependencies, security risks, effort and priority; not approved, no code |
 | [Verification strategy](verification-strategy.md) | Software, method and interpretation quality kept apart; the [AI evaluation strategy](verification-strategy.md#ai-interpretation-quality) |
-| [Risk register](risk-register.md) | Risks K-19 to K-39, in addition to the unchanged v0.2.0 register |
+| [Risk register](risk-register.md) | Risks K-19 to K-40, in addition to the unchanged v0.2.0 register |
 | [Backlog and traceability](backlog.md) | The [ordered backlog](backlog.md#prioritized-backlog) and the [path](backlog.md#traceability) from each requirement to code and tests |
-| [Decision log](../decision-log.md) | Decisions D-43 to D-66 of v0.3.0, after the unchanged D-01 to D-42 |
+| [Decision log](../decision-log.md) | Decisions D-43 to D-67 of v0.3.0, after the unchanged D-01 to D-42 |
 
 Customer evidence: none. Personas, jobs and commercial relevance are hypotheses; no interviews, adoption, market or willingness-to-pay data exist.
 

@@ -217,12 +217,6 @@
   },
   {
     "file": "data_quality.py",
-    "original": "raise FileProblem('workbook_not_read' if source['format'] == 'excel_workbook' else 'unsupported_format',",
-    "mutant": "raise FileProblem('workbook_not_read' if source['format'] <= 'excel_workbook' else 'unsupported_format',",
-    "reason": "Here the format is excel_workbook, opendocument or zip_archive; none sorts before excel_workbook."
-  },
-  {
-    "file": "data_quality.py",
     "original": "if source['format'] != 'text':",
     "mutant": "if source['format'] < 'text':",
     "reason": "Every format name except text and zip sorts before text, and zip returns earlier."
@@ -370,5 +364,281 @@
     "original": "return total % 10 == 0",
     "mutant": "return total % 10 <= 0",
     "reason": "A remainder of division by 10 is never negative."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1023",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 ^ 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 % 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if mode == 'r':",
+    "mutant": "if mode >= 'r':",
+    "reason": "The archive is opened from bytes for reading, and zipfile and openpyxl only ever open its parts with mode 'r'."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if mode == 'r':",
+    "mutant": "if mode <= 'r':",
+    "reason": "The archive is opened from bytes for reading, and zipfile and openpyxl only ever open its parts with mode 'r'."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return matches[0], sheets",
+    "mutant": "return matches[ -1], sheets",
+    "reason": "Two worksheets of one name are refused above, so at most one worksheet matches."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros > 0 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(count_and_records[1]) < LISTED:",
+    "mutant": "if len(count_and_records[1]) is not LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(count_and_records[1]) < LISTED:",
+    "mutant": "if len(count_and_records[1]) != LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 65 * 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 | 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 - 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "number = number * 26 + ord(letter) - 64",
+    "mutant": "number = number * 26 + ord(letter) % 64",
+    "reason": "References match [A-Z], whose codes 65 to 90 leave the same remainder after division by 64 as after subtracting 64."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "parser.buffer_text = True",
+    "mutant": "parser.buffer_text = False",
+    "reason": "The scan only asks whether a value has any text; text delivered in several pieces gives the same answer."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 65 * 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STREAM:",
+    "mutant": "if self.role is STREAM:",
+    "reason": "The role is always one of the module's three constant strings, so it is the same object exactly when it is equal."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STREAM:",
+    "mutant": "if self.role <= STREAM:",
+    "reason": "Of the three roles 'stream', 'strings' and 'whole', only 'stream' sorts at or before 'stream'."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros >= 1 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 63 * 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "if len(examples) < LISTED:",
+    "mutant": "if len(examples) is not LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 63 * 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 + 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 | 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 - 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STRINGS:",
+    "mutant": "if self.role is STRINGS:",
+    "reason": "The role is always one of the module's three constant strings, so it is the same object exactly when it is equal."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STRINGS:",
+    "mutant": "if self.role <= STRINGS:",
+    "reason": "Here the role is 'strings' or 'whole', since 'stream' returned above, and only 'strings' sorts at or before 'strings'."
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "if len(set(names)) != len(names):",
+    "mutant": "if len(set(names)) < len(names):",
+    "reason": "A set of names is never longer than the list it was made from."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return book.worksheets[0], sheets",
+    "mutant": "return book.worksheets[ -1], sheets",
+    "reason": "This line is reached only when there is exactly one worksheet."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "table = Rows(header_row, limits, book.epoch == datetime.datetime(1899, 12, 30), EMPTY_CELL)",
+    "mutant": "table = Rows(header_row, limits, book.epoch <= datetime.datetime(1899, 12, 30), EMPTY_CELL)",
+    "reason": "openpyxl has two epochs, 1899-12-30 and 1904-01-01, and only the first is at or before 1899-12-30."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros != 1 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if number < declared if declared else not cells:",
+    "mutant": "if number != declared if declared else not cells:",
+    "reason": "Rows are numbered 1, 2, 3 and so on, openpyxl filling in missing ones, and at the declared row the header is read or refused, so a row number never passes the declared one here."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=False)",
+    "mutant": "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=True)",
+    "reason": "A workbook that declares a link is refused while openpyxl reads the part that declares it, before openpyxl would read the link, so keep_links never takes effect."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1025",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 + 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if header_row is not None and (type(header_row) is not int or header_row < 1):",
+    "mutant": "if header_row is not None and (type(header_row) != int or header_row < 1):",
+    "reason": "Two types are equal only if they are the same object."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1025",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "def open(self, name, mode='r', pwd=None, *, force_zip64=False):",
+    "mutant": "def open(self, name, mode='r', pwd=None, /, force_zip64=False):",
+    "reason": "zipfile and openpyxl 3.1.5 pass the name, mode and password by position, so making them positional-only changes no call."
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "def open(self, name, mode='r', pwd=None, *, force_zip64=False):",
+    "mutant": "def open(self, name, mode='r', pwd=None, *, force_zip64=True):",
+    "reason": "zipfile uses force_zip64 only when it writes a part; the reader only reads."
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "return end.args[0]",
+    "mutant": "return end.args[ -1]",
+    "reason": "Prolog is raised with exactly one argument, so the first and the last are the same."
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "return False",
+    "mutant": "return True",
+    "reason": "Unreachable: when the parse ends, the first element or a document type declaration has raised Prolog, or expat has raised an error for a part without an element."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(sheets) == 1:",
+    "mutant": "if len(sheets) <= 1:",
+    "reason": "A workbook without worksheets is refused just above, so there is at least one."
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if moment.time() == datetime.time():",
+    "mutant": "if moment.time() <= datetime.time():",
+    "reason": "No time of day is earlier than midnight."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1023",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 ^ 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 % 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts."
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "if len(examples) < LISTED:",
+    "mutant": "if len(examples) != LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects."
   }
 ]

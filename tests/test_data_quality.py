@@ -164,6 +164,11 @@ class Structure(unittest.TestCase):
                                                                     'position': 3}])
                 self.assertEqual(report['status'], 'decisions_required')
 
+    def test_a_table_wider_than_256_columns_is_profiled_whole(self):
+        text = ','.join(f'c{n}' for n in range(1, 301)) + '\n' + ','.join(['1'] * 300) + '\n'
+        table = profile_text(text)['table']
+        self.assertEqual((table['profiled_records'], table['columns']), (1, 300))
+
     def test_names_that_differ_only_in_case_or_spacing(self):
         self.assertEqual(finding(profile_text('Amount,amount\n1,2\n'), 'similar_column_names')['severity'], 'review')
 

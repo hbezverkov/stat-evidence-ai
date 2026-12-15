@@ -4,7 +4,9 @@ First the archive's list of parts is read, with the sizes it declares; nothing i
 file built to expand to a huge size is refused before it can exhaust memory. Python's zipfile never
 delivers more bytes than a part declares. Then each part is read up to its first XML element, to refuse
 any document type declaration (DTD): entity expansion and external entities need one, and workbooks never
-do. Macros, links and embedded objects are reported or refused, never run or opened. What the reader of
+do. Macros, links and embedded objects are reported or refused, never run or opened; they are found here
+by their usual part names, and links and macros also by what declares them as the reader reads (see
+workbook_archive). What the reader of
 the workbook holds in memory is limited part by part as it reads them (see workbook_archive).
 """
 import io

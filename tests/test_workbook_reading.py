@@ -19,18 +19,23 @@ from unittest import mock
 
 from support import finding, profile_bytes
 from workbook_files import (DATE, DATE_TIME, DURATION, MAIN, OFFICE, PACKAGE_RELATIONSHIPS, PERCENT, RELATIONSHIPS,
-                            TEXT_FORMAT, TIME, TWO_DECIMALS, ZIP_CODE, boolean, column_letters, empty, error,
-                            formula, merged, number, package, row, shared, shared_strings, sheet, table, text,
-                            workbook)
+                            TEXT_FORMAT, TIME, TWO_DECIMALS, ZIP_CODE, boolean, column_letters, content_types, empty,
+                            error, formula, merged, number, package, row, shared, shared_strings, sheet, table, text,
+                            workbook, workbook_relationships)
 from statevidence.data_quality import LIMITS
 from statevidence.input_file import FileProblem
 from statevidence.workbook_reader import (as_text, excel_reader, format_code, number_text, read_worksheet,
                                           used_width, without_images, zeros_added)
+from statevidence.workbook_archive import STRING_TAG, CheckedArchive, count_elements
+from statevidence.workbook_check import inspect_archive, refuse_document_types
 from statevidence.workbook_sheet import scan_worksheet
 
 READER = importlib.util.find_spec('openpyxl') is not None or bool(os.environ.get('STATEVIDENCE_REQUIRE_EXCEL'))
 needs_reader = unittest.skipUnless(READER, 'openpyxl is not installed (requirements/excel.txt)')
 EPOCH_1900, EPOCH_1904 = datetime.date(1899, 12, 30), datetime.date(1904, 1, 1)
+LINK_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml'
+VBA_TYPE = 'application/vnd.ms-office.vbaProject'
+VBA_RELATIONSHIP = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
 
 
 def codes(report):
@@ -58,6 +63,17 @@ def problem(call):
 
 def facts(worksheet_data):
     return scan_worksheet(io.BytesIO(worksheet_data.encode('utf-8')))
+
+
+def with_relationship(kind, target):
+    """The relationships of a workbook of one worksheet, with one more of the given type."""
+    return workbook_relationships(1, False).replace(
+        '</Relationships>', f'<Relationship Id="rIdMore" Type="{kind}" Target="{target}"/></Relationships>')
+
+
+def with_content_type(declaration):
+    """The content types of a workbook of one worksheet, with one more Default or Override."""
+    return content_types(1, False, False).replace('</Types>', declaration + '</Types>')
 
 
 class Availability(unittest.TestCase):
@@ -162,6 +178,60 @@ class ArchiveChecks(unittest.TestCase):
                         extra={'xl/vbaProject.bin': b'\x00'})
         self.assertEqual(profile_bytes(data, name='book.xlsm')['rejection']['code'], 'macro_enabled_workbook')
 
+    def test_only_the_encryption_flag_and_a_repeated_name_refuse_parts(self):
+        """zipfile sets a flag for a part name that is not ASCII. Above 256, two equal counts are two objects."""
+        flagged = package({'xl/workbook.xml': '<a/>', 'xl/media/caf\u00e9.png': b'\x89PNG'})
+        self.assertEqual(zipfile.ZipFile(io.BytesIO(flagged)).getinfo('xl/media/caf\u00e9.png').flag_bits & 0x801, 0x800)
+        many = package({'xl/workbook.xml': '<a/>', **{f'xl/media/{n}.png': b'' for n in range(300)}})
+        for data in (flagged, many):
+            self.assertEqual(inspect_archive(data, 1_000, 10 ** 6, 100)['format'], 'excel_workbook')
+
+    def test_the_first_element_must_be_read_by_the_end_of_the_first_mebibyte(self):
+        """At the real limit. Parts are read 4,096 bytes at a time and refused once more than 1,048,576 bytes
+        are read without an element. Short comments come first, so that the parser holds back no long token."""
+        def part(before, element):
+            comments = ('<!--' + 'c' * 93 + '-->') * (before // 100) + ' ' * (before % 100)
+            return package({'x.xml': comments + element}, compression=zipfile.ZIP_STORED)
+        self.assertIsNone(refuse_document_types(part(1_048_400, '<x>' + 'y' * 8_000 + '</x>')))
+        self.assertEqual(problem(lambda: refuse_document_types(part(1_048_573, '<x/>'))),
+                         ('damaged_workbook', {'reason': 'no_element_in_first_mib'}))
+
+
+@needs_reader
+class Declarations(unittest.TestCase):
+    """Links and macros under other part names are refused by what declares them: the workbook's list of
+    external references, a relationship or a content type. openpyxl reads these through the checked archive."""
+
+    def rejection(self, **options):
+        report = profile_bytes(workbook(('Data', table(['a'], [1])), **options), name='book.xlsx')
+        return report['rejection'] and report['rejection']['code']
+
+    def test_a_link_to_another_file_is_refused_whatever_the_name_of_its_part(self):
+        listed = (f'<workbook xmlns="{MAIN}" xmlns:r="{RELATIONSHIPS}"><sheets><sheet name="Data" sheetId="1" '
+                  'r:id="rId1"/></sheets><externalReferences><externalReference r:id="rIdMore"/>'
+                  '</externalReferences></workbook>')
+        cases = {'the list of the workbook': {'xl/workbook.xml': listed},
+                 'a relationship': {'xl/_rels/workbook.xml.rels': with_relationship(f'{OFFICE}/externalLink', 'l/1.xml')},
+                 'a content type': {'[Content_Types].xml': with_content_type(
+                     f'<Override PartName="/xl/l/1.xml" ContentType="{LINK_TYPE}"/>')}}
+        for label, parts in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.rejection(extra=parts), 'workbook_with_external_links')
+
+    def test_a_macro_enabled_workbook_is_refused_whatever_the_names_of_its_parts(self):
+        cases = {'a macro-enabled workbook part': dict(macro=True),
+                 'a VBA project under another name': dict(extra={
+                     'xl/code.bin': b'\x00' * 8, 'xl/_rels/workbook.xml.rels': with_relationship(VBA_RELATIONSHIP, 'code.bin')}),
+                 'a content type in capitals': dict(extra={'[Content_Types].xml': with_content_type(
+                     f'<Default Extension="bin" ContentType="{VBA_TYPE.upper()}"/>')}),
+                 'a macro sheet': dict(extra={'[Content_Types].xml': with_content_type(
+                     '<Override PartName="/xl/m/1.xml" ContentType="application/vnd.ms-excel.macrosheet+xml"/>')})}
+        for label, options in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.rejection(**options), 'macro_enabled_workbook')
+        printer = '<Default Extension="bin" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.printerSettings"/>'
+        self.assertIsNone(self.rejection(extra={'[Content_Types].xml': with_content_type(printer)}))
+
 
 class SheetScan(unittest.TestCase):
     """The standard-library scan that checks openpyxl's cell count and finds formulas, merged and hidden cells."""
@@ -236,6 +306,79 @@ class SheetScan(unittest.TestCase):
                    '<mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells><o:x xmlns:o="urn:o"/></worksheet>')
         self.assertEqual(facts(content).elements_outside_rows, 7)
 
+    def test_a_row_may_hold_sixteen_elements_for_each_column_of_a_full_row(self):
+        """At the real limit of 16 x 16,384. The count starts again at each row."""
+        def row_of(elements):  # a cell, its inline text, runs of two elements each, and an odd one
+            runs, odd = divmod(elements - 2, 2)
+            return f'<row><c t="inlineStr"><is>{"<r><t>x</t></r>" * runs}{"<rPh/>" * odd}</is></c></row>'
+        largest = 16 * 16_384
+        self.assertEqual(facts(sheet(row_of(largest), row_of(largest))).cells, 2)
+        self.assertEqual(problem(lambda: facts(sheet(row_of(3), row_of(largest + 1)))),
+                         ('damaged_workbook', {'reason': 'too_many_elements_in_a_row'}))
+
+    def test_only_cells_values_formulas_and_columns_of_the_main_namespace_count(self):
+        """Elements whose names sort near c, f, v or col, or that only resemble them, are none of these."""
+        cells = ('<row r="1"><c r="A1"><v>1</v><extLst/></c><x:c xmlns:x="http://example.org/x" r="B1"/>'
+                 '<c r="C1"><b/><f>1</f><v>2</v></c>'  # an element before the formula
+                 '<c r="D1" t="inlineStr"><f>1</f><is><t>x</t></is></c>'  # inline text is no saved result
+                 '<c r="E1"><f>1</f><w>5</w></c>'  # nor is the text of an unknown element
+                 '<c r="F1"><f>1</f><v><w/>5</v></c></row>')  # text inside v after an element is a result
+        found = facts(f'<worksheet xmlns="{MAIN}"><cols><col min="1" max="1" hidden="1"/></cols><sheetData>{cells}'
+                      '</sheetData><autoFilter ref="A1:F1" hidden="1"/><scenarios><scenario name="s" hidden="1"/>'
+                      '</scenarios></worksheet>')
+        self.assertEqual((found.cells, found.formulas, found.formula_cells), (5, 4, ['C1', 'D1', 'E1', 'F1']))
+        self.assertEqual((found.formulas_without_result_cells, found.hidden_columns), (['D1', 'E1'], 1))
+
+    def test_cells_without_references_and_the_letters_of_their_columns(self):
+        found = facts(sheet('<row r="1"><c><v>1</v></c><c><f>1</f><v>1</v></c><c r="Z1"><f>1</f><v>1</v></c>'
+                            '<c><f>1</f><v>1</v></c></row>'))
+        self.assertEqual((found.widest_row, found.formula_cells), (27, ['B1', 'Z1', 'AA1']))
+
+    def test_spans_of_hidden_columns(self):
+        columns = '<col max="3" hidden="1"/><col min="5" max="6" hidden="1"/><col min="9" max="7" hidden="1"/>'
+        self.assertEqual(facts(sheet(row(1), columns=columns)).hidden_columns, 5)
+
+    def test_a_row_inside_more_than_256_elements_still_ends(self):
+        """Above 256, CPython makes a new object for each count, so counts must be compared by value."""
+        content = (f'<worksheet xmlns="{MAIN}">' + '<g>' * 300 + '<row r="1"><c r="A1"><v>1</v></c></row><g/>'
+                   + '</g>' * 300 + '</worksheet>')
+        self.assertEqual(facts(content).elements_outside_rows, 302)
+
+
+class ElementCounts(unittest.TestCase):
+    """The count that limits what the reader turns into objects, on parts written here."""
+
+    def count(self, xml, limit, **options):
+        return count_elements(io.BytesIO(xml.encode('utf-8')), 'part.xml', 'elements', limit, **options)
+
+    def test_a_limit_is_the_largest_count_allowed(self):
+        for limit in (3, 4):
+            with self.subTest(limit=limit):
+                self.assertEqual(self.count('<a>' + '<b/>' * (limit - 1) + '</a>', limit), limit)
+                self.assertEqual(problem(lambda: self.count('<a>' + '<b/>' * limit + '</a>', limit)),
+                                 ('workbook_exceeds_limits', {'reason': 'elements', 'part': 'part.xml', 'limit': limit}))
+
+    def test_only_shared_strings_count_towards_their_limit(self):
+        strings = f'<sst xmlns="{MAIN}"><si><r><t>a</t></r><r><rPr><b/></rPr><t>b</t></r></si><si><t>c</t></si></sst>'
+        self.assertEqual(self.count(strings, 2, tag=STRING_TAG), 2)
+
+    def test_a_part_is_counted_to_its_end_and_a_part_that_is_not_xml_has_no_elements(self):
+        """expat 2.6 and later hold back a long token until more data comes or the parse is finished."""
+        self.assertEqual(self.count('<a><!--' + 'c' * 300_000 + '--><b/><c/></a>', 10), 3)
+        self.assertEqual(self.count('\x00 not XML <a/>', 10), 0)
+
+    def test_the_byte_and_element_limits_of_a_part_read_whole_include_the_limit(self):
+        part = '<a><b/></a>'  # two elements in eleven bytes
+        data = package({'a.xml': part})
+
+        def read_part(**limits):
+            with CheckedArchive(data, LIMITS._replace(**limits)) as archive:
+                return archive.read('a.xml')
+        self.assertEqual(read_part(max_part_bytes=11, max_workbook_elements=2), part.encode())
+        self.assertEqual(problem(lambda: read_part(max_workbook_elements=1)),
+                         ('workbook_exceeds_limits', {'reason': 'elements', 'part': 'a.xml', 'limit': 1}))
+        self.assertEqual(problem(lambda: read_part(max_part_bytes=10))[1]['reason'], 'part_bytes')
+
 
 
 class Text(unittest.TestCase):
@@ -262,7 +405,7 @@ class Text(unittest.TestCase):
     def test_zeros_shown_but_not_stored(self):
         cases = ((2134, '00000', True), (12345, '00000', False), (5, '#00', True), (12, '#00', False),
                  (5, '0', False), (5, '#,##0', False), (7.25, '000.00', True), (-7, '000', True), (0, '00', True),
-                 (123, '000', False))
+                 (123, '000', False), (12345, '000', False))
         for value, code, expected in cases:
             with self.subTest(value=value, code=code):
                 self.assertEqual(zeros_added(value, code), expected)
@@ -361,6 +504,15 @@ class Values(unittest.TestCase):
         self.assertEqual((found['count'], found['locations']), (12, first_ten))
         self.assertIn(('percent_formatted_numbers', 12, first_ten), read(data).findings)  # the reader keeps no more
 
+    def test_numbers_from_sixteen_digits_are_noted(self):
+        data = workbook(('Data', table(['n'], [10 ** 15 - 1], [10 ** 15])))
+        self.assertIn(('numbers_beyond_15_digits', 1, [{'column': 'n', 'record': 3}]), read(data).findings)
+
+    def test_a_cell_of_an_unknown_type_keeps_its_text_as_text(self):
+        unknown = sheet(row(1, text('A1', 'a')), row(2, '<c r="A2" t="a"><v>#N/A</v></c>'))
+        worksheet = read(workbook(('Data', unknown)))
+        self.assertEqual((worksheet.records, worksheet.kinds), ([(2, ['#N/A'])], [[None]]))
+
     def test_a_date_out_of_range_is_read_as_an_error(self):
         self.assertEqual(self.values[(6, 2)], ('#VALUE!', 'spreadsheet_error'))
 
@@ -380,6 +532,36 @@ class Values(unittest.TestCase):
 @needs_reader
 class Layout(unittest.TestCase):
     """Where the table starts and ends, and which worksheet holds it."""
+
+    def test_a_worksheet_is_chosen_by_its_exact_name(self):
+        data = workbook(('Later', table(['b'], [2])), ('Data', table(['a'], [1])))
+        self.assertEqual(read(data, 'Data').header, ['a'])
+
+    def test_repeated_worksheet_names_are_refused(self):
+        """Excel allows no two worksheets one name, and choosing either would be a guess."""
+        names = (f'<workbook xmlns="{MAIN}" xmlns:r="{RELATIONSHIPS}"><sheets><sheet name="Data" sheetId="1" '
+                 'r:id="rId1"/><sheet name="Data" sheetId="2" r:id="rId2"/></sheets></workbook>')
+        data = workbook(('Data', table(['a'], [1])), ('Other', table(['b'], [2])), extra={'xl/workbook.xml': names})
+        for choice in ('Data', None):
+            with self.subTest(choice=choice):
+                self.assertEqual(problem(lambda: read(data, choice)),
+                                 ('damaged_workbook', {'reason': 'repeated_worksheet_name'}))
+        many = workbook(*((f'S{n}', table(['a'], [n])) for n in range(300)))  # counts above 256 are separate objects
+        self.assertEqual(read(many, 'S299').records, [(2, ['299'])])
+
+    def test_a_declared_header_row_of_one_and_beyond_row_256(self):
+        report = profile_bytes(workbook(('Data', table(['a'], [1]))), name='book.xlsx', header_row=1)
+        self.assertEqual((report['workbook']['header_row'], report['table']['blank_lines']), (1, 0))
+        notes = ([f'note {n}'] for n in range(1, 300))
+        worksheet = read(workbook(('Data', table(*notes, ['a'], [1]))), header_row=300)
+        self.assertEqual((worksheet.header, worksheet.records, worksheet.facts['rows_before_header']),
+                         (['a'], [(301, ['1'])], 299))
+
+    def test_the_header_and_every_record_get_the_width_of_the_widest(self):
+        wide_record = read(workbook(('Data', table(['a'], [1, 2]))))
+        self.assertEqual((wide_record.header, wide_record.records), (['a', ''], [(2, ['1', '2'])]))
+        wide_header = read(workbook(('Data', table(['a', 'b', 'c', 'd'], [1]))))
+        self.assertEqual(wide_header.records, [(2, ['1', '', '', ''])])
 
     def test_the_first_row_with_a_value_is_the_header(self):
         data = workbook(('Data', table(['id', 'x'], ['1', 'y'], start=3)))
@@ -483,6 +665,13 @@ class Limits(unittest.TestCase):
         self.assertEqual(problem(lambda: read(data, limits=LIMITS._replace(max_records=3))),
                          ('too_many_records', {'limit': 3}))
         self.assertEqual(len(read(data, limits=LIMITS._replace(max_records=4)).records), 4)
+
+    def test_empty_rows_inside_the_table_count_all_at_once(self):
+        for limit, empty_rows in ((2, 1), (3, 5)):
+            with self.subTest(limit=limit):
+                data = workbook(('Data', table(['a'], [1], *[[None]] * empty_rows, [2])))
+                self.assertEqual(problem(lambda: read(data, limits=LIMITS._replace(max_records=limit))),
+                                 ('too_many_records', {'limit': limit}))
 
 
 def chart_sheet_workbook(chart_sheet):
@@ -607,6 +796,12 @@ class DamagedWorkbooks(unittest.TestCase):
                 code, details = problem(lambda: read(workbook(('Data', content))))
                 self.assertEqual((code, details['reason']), ('damaged_workbook', 'cells_skipped_by_reader'))
                 self.assertEqual(details['cells'] - details['cells_read'], 1)
+
+    def test_an_element_that_openpyxl_would_read_as_one_more_cell_is_noticed(self):
+        """openpyxl reads every child of a row as a cell. The scan counts only cells of the main namespace."""
+        content = sheet(row(1, text('A1', 'a')), row(2, number('A2', 1), '<x:c xmlns:x="urn:x" r="B2"><v>5</v></x:c>'))
+        self.assertEqual(problem(lambda: read(workbook(('Data', content)))),
+                         ('damaged_workbook', {'reason': 'cells_skipped_by_reader', 'cells': 2, 'cells_read': 3}))
 
     def test_parts_that_openpyxl_cannot_read(self):
         cases = {'malformed worksheet': workbook(('Data', '<worksheet')),
