@@ -51,10 +51,10 @@ def report_key(header, records, key_columns):
                 similar_key_groups=len(groups), examples=groups[:LISTED_EXAMPLES])
 
 
-def key_position(header, column):
+def key_position(header, column, option='key'):
     positions = [position for position, name in enumerate(header) if name.strip() == column.strip()]
     if len(positions) != 1:
-        raise ValueError(f'A key must name exactly one column of the header; {column!r} names {len(positions)}')
+        raise ValueError(f'A {option} must name exactly one column of the header; {column!r} names {len(positions)}')
     return positions[0]
 
 

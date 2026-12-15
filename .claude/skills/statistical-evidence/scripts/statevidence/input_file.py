@@ -4,6 +4,7 @@ The encoding comes from a byte order mark, from the user, or from the bytes bein
 Any other encoding is a decision for the user, because the same bytes mean different letters
 in different encodings.
 """
+import stat
 from pathlib import Path
 
 # Encodings a user may declare. Python can read more, but some of its codecs are not text encodings.
@@ -30,8 +31,12 @@ class FileProblem(Exception):
 
 
 def read_file(path, max_bytes):
-    """Return the file's bytes. The size is checked before anything is read."""
-    check_size(Path(path).stat().st_size, max_bytes)
+    """Return the file's bytes. The size is checked before anything is read. Only a regular file is read:
+    a folder, a device or a pipe is not data, and reading a pipe could wait forever."""
+    status = Path(path).stat()
+    if not stat.S_ISREG(status.st_mode):
+        raise OSError(f'Not a regular file: {Path(path).name}')
+    check_size(status.st_size, max_bytes)
     with Path(path).open('rb') as handle:
         data = handle.read(max_bytes + 1)
     return checked(data, max_bytes)  # the file may have changed after the first check

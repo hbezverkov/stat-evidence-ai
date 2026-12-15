@@ -1,0 +1,4 @@
+# Optional runtime packages for reading .xlsx worksheets (decision A of 2026-12-15).
+# The engine works without them: a workbook is then refused with advice to save a CSV copy.
+openpyxl==3.1.5
+defusedxml==0.7.1

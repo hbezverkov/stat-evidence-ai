@@ -1,0 +1,120 @@
+"""V3-R-24: the application interface. A request in, a response out, with no AI service and no network."""
+import base64
+import json
+import pathlib
+import tempfile
+import unittest
+from unittest import mock
+
+from statevidence import interface
+from statevidence.data_quality import LIMITS
+from statevidence.interface import handle
+
+CSV = b'id,amount\nc1,10\nc2,12\n'
+
+
+def request(content=CSV, file_name='data.csv', **options):
+    return dict(operation='data_quality_profile',
+                input=dict(content_base64=base64.b64encode(content).decode('ascii'), file_name=file_name),
+                options=options)
+
+
+def error_of(response):
+    return response['error']['code'], response['error']['field']
+
+
+class Success(unittest.TestCase):
+    def test_a_profile_of_content(self):
+        response = handle(request(key=['id'], roles={'amount': 'measurement'}))
+        self.assertEqual((response['ok'], response['error'], response['operation'], response['interface_version']),
+                         (True, None, 'data_quality_profile', '1.0.0'))
+        report = response['result']
+        self.assertEqual((report['status'], report['input']['file_name'], report['decisions']['key']),
+                         ('no_findings', 'data.csv', ['id']))
+        json.dumps(response, allow_nan=False)
+
+    def test_a_rejected_file_is_still_a_processed_request(self):
+        response = handle(request(b'%PDF-1.7'))
+        self.assertEqual((response['ok'], response['result']['status'], response['result']['processing']),
+                         (True, 'rejected', 'rejected'))
+
+    def test_options_set_to_null_are_not_decisions(self):
+        report = handle(request(encoding=None, key=None, roles=None, header_row=None))['result']
+        self.assertEqual((report['decisions']['key'], report['decisions']['roles']), ([], {}))
+
+    def test_a_path_only_where_the_caller_allows_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'data.csv'
+            path.write_bytes(CSV)
+            given = dict(operation='data_quality_profile', input=dict(path=str(path)))
+            self.assertEqual(error_of(handle(given)), ('paths_not_allowed', 'input.path'))
+            self.assertEqual(handle(given, allow_paths=True)['result']['input']['sha256'],
+                             handle(request())['result']['input']['sha256'])
+            given['input']['path'] = str(path.with_name('missing.csv'))
+            self.assertEqual(error_of(handle(given, allow_paths=True)), ('file_not_found', 'input.path'))
+            given['input']['path'] = folder
+            self.assertEqual(error_of(handle(given, allow_paths=True)), ('file_not_readable', 'input.path'))
+
+    def test_the_caller_sets_the_limits(self):
+        report = handle(request(), limits=LIMITS._replace(max_records=1))['result']
+        self.assertEqual((report['rejection']['code'], report['limits']['max_records']), ('too_many_records', 1))
+
+
+class Errors(unittest.TestCase):
+    def test_requests_of_the_wrong_form(self):
+        cases = (([], ('invalid_request', None)), (dict(request(), extra=1), ('invalid_request', 'extra')),
+                 (dict(request(), operation='fit_model'), ('unknown_operation', 'operation')),
+                 (dict(request(), operation=['x']), ('unknown_operation', 'operation')),
+                 (dict(request(), input=None), ('invalid_request', 'input')),
+                 (dict(request(), input=dict(path='a', file_name='b')), ('invalid_request', 'input')),
+                 (dict(request(), input=dict(content_base64='', file_name='a')),
+                  ('invalid_request', 'input.content_base64')),
+                 (dict(request(), input=dict(content_base64='YQ==', file_name=7)), ('invalid_request', 'input.file_name')),
+                 (dict(request(), input=dict(content_base64='not base64!', file_name='a')),
+                  ('invalid_request', 'input.content_base64')),
+                 (dict(request(), options=[]), ('invalid_request', 'options')),
+                 (request(weight='x'), ('invalid_request', 'options.weight')),
+                 (request(key='id'), ('invalid_request', 'options.key')),
+                 (request(header_row='2'), ('invalid_request', 'options.header_row')))
+        for given, expected in cases:
+            with self.subTest(given=given):
+                response = handle(given)
+                self.assertEqual((response['ok'], response['result'], error_of(response)), (False, None, expected))
+                json.dumps(response, allow_nan=False)
+
+    def test_an_unknown_operation_is_not_echoed(self):
+        response = handle(dict(request(), operation='x' * 500))
+        self.assertIsNone(response['operation'])
+        self.assertNotIn('xxxx', json.dumps(response))
+
+    def test_option_values_the_engine_refuses(self):
+        for options, words in ((dict(encoding='latin-9'), 'Unknown encoding'), (dict(key=['missing']), 'names 0'),
+                               (dict(roles={'id': 'weight'}), 'Unknown role'), (dict(header_row=0), 'header row'),
+                               (dict(header_row=True), 'header row'), (dict(key=[1]), 'by their names')):
+            with self.subTest(options=options):
+                response = handle(request(**options))
+                self.assertEqual(error_of(response), ('invalid_option', 'options'))
+                self.assertIn(words, response['error']['message'])
+
+    def test_content_beyond_the_limit_is_refused_before_it_is_decoded(self):
+        limits = LIMITS._replace(max_bytes=30)
+        self.assertTrue(handle(request(b'a' * 30), limits=limits)['ok'])
+        with mock.patch.object(interface.base64, 'b64decode', side_effect=AssertionError('decoded')):
+            response = handle(request(b'a' * 31), limits=limits)
+        self.assertEqual(error_of(response), ('input_too_large', 'input.content_base64'))
+        self.assertIn('30 bytes', response['error']['message'])
+
+    def test_engine_faults_are_reported_without_their_text(self):
+        for raised, code in ((MemoryError(), 'insufficient_memory'), (RuntimeError('secret cell value'), 'internal_error')):
+            with self.subTest(code=code), mock.patch.object(interface, 'profile_bytes', side_effect=raised):
+                response = handle(request())
+                self.assertEqual(error_of(response), (code, None))
+                self.assertNotIn('secret', json.dumps(response))
+
+    def test_long_messages_are_shortened(self):
+        response = handle(request(key=['k' * 1000]))
+        self.assertEqual(len(response['error']['message']), interface.LONGEST_MESSAGE)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -6,6 +6,7 @@ come from the specification and from published test numbers, not from running th
 import hashlib
 import io
 import os
+import stat
 import tempfile
 import types
 import unittest
@@ -49,7 +50,8 @@ class DocumentedDefaults(unittest.TestCase):
     def test_default_limits_are_the_documented_ones(self):
         self.assertEqual(LIMITS._asdict(), dict(
             max_bytes=25 * MIB, max_columns=1_000, max_records=500_000, max_cells=2_000_000,
-            max_archive_entries=10_000, max_archive_bytes=500 * MIB, max_compression_ratio=200))
+            max_archive_entries=10_000, max_archive_bytes=500 * MIB, max_compression_ratio=200,
+            max_part_bytes=64 * MIB, max_workbook_elements=500_000))
 
     def test_options_are_checked_before_the_file(self):
         for options in ({'encoding': 'rot13'}, {'delimiter': 'colon'}, {'number_format': 'comma'},
@@ -273,7 +275,7 @@ class ArchiveSizes(unittest.TestCase):
     def test_opendocument_needs_both_parts(self):
         self.assertEqual([archive_format(names) for names in ({'mimetype'}, {'content.xml'},
                                                               {'mimetype', 'content.xml'}, {'xl/workbook.bin'})],
-                         ['zip_archive', 'zip_archive', 'opendocument', 'excel_workbook'])
+                         ['zip_archive', 'zip_archive', 'opendocument', 'excel_binary_workbook'])
 
 
 class GrowingFile(unittest.TestCase):
@@ -281,7 +283,7 @@ class GrowingFile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'grows.csv'
             path.write_bytes(b'a\n' * 10)
-            size_at_check = os.stat_result((0, 0, 0, 0, 0, 0, 3, 0, 0, 0))
+            size_at_check = os.stat_result((stat.S_IFREG | 0o644, 0, 0, 0, 0, 0, 3, 0, 0, 0))
             with mock.patch.object(type(path), 'stat', return_value=size_at_check):
                 found = problem(read_file, path, 7)
         # Reading stops one byte after the limit, so the size is reported as at least that.

@@ -14,6 +14,7 @@ from statevidence.amounts import NUMBER_FORMATS
 from statevidence.campaign_audit import GROUPS, audit
 from statevidence.campaign_file import REQUIRED
 from statevidence.cell_values import DATE_ORDERS
+from statevidence.column_roles import ROLES, parse_roles
 from statevidence.comparison import compare
 from statevidence.customer_ids import CONFIRMABLE_DIFFERENCES, parse_distinct_ids
 from statevidence.data_quality import LIMITS, profile_file
@@ -40,7 +41,8 @@ def build_parser():
     for count in ('a-success', 'a-total', 'b-success', 'b-total'):
         experiment.add_argument('--' + count, type=int, required=True)
     experiment.add_argument('--independent-units', action='store_true')
-    table = commands.add_parser('profile', help='data quality report for any CSV file; it estimates nothing')
+    table = commands.add_parser('profile', help='data quality report for a CSV file or an .xlsx worksheet; '
+                                                'it estimates nothing')
     table.add_argument('path')
     table.add_argument('--encoding', choices=DECLARABLE_ENCODINGS, help='user-confirmed encoding of the file')
     table.add_argument('--delimiter', choices=DELIMITERS, help='user-confirmed delimiter of the file')
@@ -50,13 +52,19 @@ def build_parser():
                        help='user-confirmed order of day and month in dates such as 05/03/2024')
     table.add_argument('--key', action='append', default=[], metavar='COLUMN',
                        help='a column that identifies a record; repeat for a key of several columns')
+    table.add_argument('--sheet', metavar='NAME', help='user-chosen worksheet of a workbook, by its exact name')
+    table.add_argument('--header-row', type=int, metavar='ROW',
+                       help='user-confirmed row of a worksheet that holds the column names, from 1')
+    table.add_argument('--role', action='append', default=[], metavar='COLUMN=ROLE',
+                       help='user-declared role of a column: ' + ', '.join(ROLES) + '; repeat for each column')
     return parser
 
 
 def run(options):
     if options.command == 'profile':
         return profile_file(options.path, options.encoding, options.delimiter, options.number_format,
-                            options.date_order, options.key, LIMITS)
+                            options.date_order, options.key, LIMITS, options.sheet, options.header_row,
+                            parse_roles(options.role))
     if options.command == 'audit':
         outcome_map = None if options.outcome_map is None else parse_outcome_map(options.outcome_map)
         distinct_ids = () if options.distinct_ids is None else parse_distinct_ids(options.distinct_ids)

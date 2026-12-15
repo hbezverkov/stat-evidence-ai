@@ -13,7 +13,7 @@ from collections import Counter
 from support import engine, profile_bytes  # noqa: F401  (engine makes the statevidence package importable)
 from statevidence.cell_values import classify
 
-STATUSES = ('ok', 'review', 'decision_required', 'rejected')
+STATUSES = ('no_findings', 'review_recommended', 'decisions_required', 'rejected')
 DELIMITERS = {'comma': ',', 'semicolon': ';', 'tab': '\t', 'pipe': '|'}
 ENCODINGS = ('utf-8', 'utf-8-sig', 'utf-16')
 CELLS = ('', ' ', 'NA', '#N/A', '12', '-3.5', '1,5', '1.234', '2024-03-05', '05/03/2024', '13/03/2024', 'yes',

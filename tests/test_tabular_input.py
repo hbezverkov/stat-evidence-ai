@@ -39,6 +39,10 @@ class ReadingTheFile(unittest.TestCase):
         with self.assertRaises(OSError):
             read_file(pathlib.Path(tempfile.gettempdir()) / 'no-such-statevidence-file.csv', max_bytes=10)
 
+    def test_a_folder_is_not_read_on_any_system(self):
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(OSError, 'Not a regular file'):
+            read_file(folder, max_bytes=10)
+
 
 class FileFormats(unittest.TestCase):
     def test_known_binary_formats_are_recognised_by_their_first_bytes(self):

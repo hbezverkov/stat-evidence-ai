@@ -3,11 +3,15 @@ import hashlib
 import io
 import json
 import pathlib
+import shutil
+import subprocess
 import tempfile
+import sys
 import unittest
 import zipfile
+from unittest import mock
 
-from support import DEMO_CSV, engine, finding, profile_bytes, profile_text, run_cli, run_cli_json
+from support import DEMO_CSV, ROOT, engine, finding, profile_bytes, profile_text, run_cli, run_cli_json
 from statevidence.data_quality import LIMITS
 
 
@@ -34,7 +38,7 @@ class CleanFile(unittest.TestCase):
         self.report = profile_text(self.TEXT)
 
     def test_a_clean_file_has_no_findings(self):
-        self.assertEqual((self.report['status'], self.report['findings']), ('ok', []))
+        self.assertEqual((self.report['status'], self.report['findings']), ('no_findings', []))
         self.assertEqual(self.report['summary'], {'decision': 0, 'review': 0, 'info': 0})
 
     def test_the_report_names_its_contract_and_engine(self):
@@ -62,7 +66,8 @@ class CleanFile(unittest.TestCase):
 
     def test_no_decision_is_recorded_unless_the_user_made_it(self):
         self.assertEqual(self.report['decisions'],
-                         {'encoding': None, 'delimiter': None, 'number_format': None, 'date_order': None, 'key': []})
+                         {'encoding': None, 'delimiter': None, 'number_format': None, 'date_order': None, 'key': [],
+                      'sheet': None, 'header_row': None, 'roles': {}})
 
     def test_the_limits_are_stated(self):
         self.assertEqual(self.report['limits'], LIMITS._asdict())
@@ -82,7 +87,7 @@ class MissingValues(unittest.TestCase):
                          [{'column': 'a', 'record': 4}, {'column': 'b', 'record': 2}])
         self.assertEqual(finding(report, 'whitespace_only_cells')['count'], 1)
         self.assertEqual(finding(report, 'possible_missing_codes')['locations'], [{'column': 'b', 'record': 4}])
-        self.assertEqual(report['status'], 'review')
+        self.assertEqual(report['status'], 'review_recommended')
 
     def test_possible_missing_codes_are_counted_as_written_and_never_removed(self):
         report = profile_text('region\nNA\nN/A\nEurope\n')
@@ -98,7 +103,7 @@ class MissingValues(unittest.TestCase):
 class Ambiguity(unittest.TestCase):
     def test_an_ambiguous_number_needs_a_decision(self):
         report = profile_text('id,amount\n1,1.234\n2,5.5\n')
-        self.assertEqual(report['status'], 'decision_required')
+        self.assertEqual(report['status'], 'decisions_required')
         self.assertEqual(report['columns'][1]['value_kinds'], {'ambiguous_number_format': 1, 'number': 1})
         item = finding(report, 'ambiguous_number_format')
         self.assertEqual((item['severity'], item['count'], item['locations']),
@@ -107,20 +112,20 @@ class Ambiguity(unittest.TestCase):
 
     def test_the_declared_number_format_resolves_it_and_is_recorded(self):
         report = profile_text('id,amount\n1,1.234\n2,5.5\n', number_format='decimal_point')
-        self.assertEqual((report['status'], report['columns'][1]['value_kinds']), ('ok', {'number': 2}))
+        self.assertEqual((report['status'], report['columns'][1]['value_kinds']), ('no_findings', {'number': 2}))
         self.assertEqual(report['decisions']['number_format'], 'decimal_point')
 
     def test_decimal_points_and_commas_in_one_column(self):
         text = 'amount\n1,5\n2.5\n'
         self.assertEqual(finding(profile_text(text), 'mixed_number_formats')['severity'], 'decision')
-        self.assertEqual(profile_text(text, number_format='mixed')['status'], 'ok')
+        self.assertEqual(profile_text(text, number_format='mixed')['status'], 'no_findings')
         self.assertIn('other_number_format', codes(profile_text(text, number_format='decimal_point')))
 
     def test_an_ambiguous_date_needs_a_decision(self):
         report = profile_text('d\n05/03/2024\n13/03/2024\n')
         self.assertEqual(finding(report, 'ambiguous_date_order')['locations'], [{'column': 'd', 'record': 2}])
         self.assertEqual(report['columns'][0]['date_orders'], {'only_readable_as': {'day_first': 1, 'month_first': 0}})
-        self.assertEqual(profile_text('d\n05/03/2024\n13/03/2024\n', date_order='day_first')['status'], 'ok')
+        self.assertEqual(profile_text('d\n05/03/2024\n13/03/2024\n', date_order='day_first')['status'], 'no_findings')
         self.assertIn('other_date_order', codes(profile_text('d\n05/03/2024\n13/03/2024\n', date_order='month_first')))
 
     def test_days_first_and_months_first_in_one_column(self):
@@ -157,7 +162,7 @@ class Structure(unittest.TestCase):
                 self.assertEqual(finding(report, 'duplicate_column_names')['locations'],
                                  [{'column': 'a', 'position': 1}, {'column': ' a' if ' a' in header else 'a',
                                                                     'position': 3}])
-                self.assertEqual(report['status'], 'decision_required')
+                self.assertEqual(report['status'], 'decisions_required')
 
     def test_names_that_differ_only_in_case_or_spacing(self):
         self.assertEqual(finding(profile_text('Amount,amount\n1,2\n'), 'similar_column_names')['severity'], 'review')
@@ -176,7 +181,7 @@ class Structure(unittest.TestCase):
                          [{'record': 2, 'cells': 2}, {'record': 4, 'cells': 4}])
         self.assertEqual((report['table']['records'], report['table']['profiled_records']), (3, 1))
         self.assertEqual([column['cells'] for column in report['columns']], [1, 1, 1])
-        self.assertEqual(report['status'], 'decision_required')
+        self.assertEqual(report['status'], 'decisions_required')
 
     def test_blank_lines_and_empty_records(self):
         report = profile_text('a,b\n1,2\n\n,\n')
@@ -271,7 +276,7 @@ class UntrustedContent(unittest.TestCase):
         self.assertEqual(report['columns'][0]['leading_zeros'], 2)
         self.assertEqual(finding(report, 'leading_zeros')['severity'], 'info')
         self.assertEqual(finding(report, 'surrounding_spaces')['locations'], [{'column': 'id', 'record': 3}])
-        self.assertEqual(report['status'], 'ok')
+        self.assertEqual(report['status'], 'no_findings')
 
     def test_the_report_repeats_no_cell_value(self):
         text = ('name,contact,note,amount\n'
@@ -298,22 +303,32 @@ class RefusedFiles(unittest.TestCase):
         self.assertEqual((report['status'], report['rejection']['code']), ('rejected', 'file_too_large'))
         self.assertEqual((report['table'], report['columns']), (None, []))
 
-    def test_excel_workbooks_are_inspected_but_not_read(self):
+    def test_workbooks_with_macros_are_refused_unread(self):
         parts = dict(XLSX_PARTS, **{'xl/vbaProject.bin': 'x', 'xl/externalLinks/externalLink1.xml': '<x/>',
                                     'xl/connections.xml': '<x/>', 'xl/embeddings/oleObject1.bin': 'x'})
         report = profile_bytes(workbook(parts), name='book.xlsm')
-        self.assertEqual((report['status'], report['rejection']['code']), ('rejected', 'workbook_not_read'))
+        self.assertEqual((report['status'], report['rejection']['code']), ('rejected', 'macro_enabled_workbook'))
         self.assertEqual({key: report['workbook'][key] for key in
                           ('format', 'worksheets', 'macros', 'external_links', 'data_connections', 'embedded_objects')},
                          {'format': 'excel_workbook', 'worksheets': 2, 'macros': True, 'external_links': True,
                           'data_connections': True, 'embedded_objects': True})
-        self.assertEqual(codes(report), ['workbook_macros', 'workbook_external_links', 'workbook_data_connections',
-                                         'workbook_embedded_objects'])
+        self.assertEqual(codes(report), ['workbook_data_connections', 'workbook_embedded_objects'])
         self.assertIn('CSV', report['rejection']['resolution'])
+        macro_sheet = profile_bytes(workbook(dict(XLSX_PARTS, **{'xl/macrosheets/sheet1.xml': '<x/>'})))
+        self.assertEqual(macro_sheet['rejection']['code'], 'macro_enabled_workbook')
 
-    def test_a_plain_workbook_has_no_findings(self):
-        report = profile_bytes(workbook(XLSX_PARTS), name='book.xlsx')
-        self.assertEqual((report['rejection']['code'], report['findings']), ('workbook_not_read', []))
+    def test_workbooks_with_external_links_are_refused_unread(self):
+        report = profile_bytes(workbook(dict(XLSX_PARTS, **{'xl/externalLinks/externalLink1.xml': '<x/>'})),
+                               name='book.xlsx')
+        self.assertEqual((report['rejection']['code'], report['findings']), ('workbook_with_external_links', []))
+
+    def test_without_the_optional_reader_a_workbook_is_refused_with_advice(self):
+        with mock.patch.dict(sys.modules, {'openpyxl': None}):
+            report = profile_bytes(workbook(XLSX_PARTS), name='book.xlsx')
+        self.assertEqual((report['rejection']['code'], report['rejection']['details'], report['findings']),
+                         ('excel_reader_unavailable', {'missing': 'openpyxl'}, []))
+        self.assertIn('requirements/excel.txt', report['rejection']['resolution'])
+        self.assertIn('CSV UTF-8', report['rejection']['resolution'])
 
     def test_archives_beyond_the_limits_are_refused_unopened(self):
         data = workbook(dict(XLSX_PARTS, **{'xl/worksheets/sheet1.xml': '0' * 2_000_000}))
@@ -346,15 +361,15 @@ class RefusedFiles(unittest.TestCase):
     def test_an_unknown_encoding_needs_a_decision(self):
         data = 'id,city\n1,Málaga\n'.encode('cp1252')
         report = profile_bytes(data)
-        self.assertEqual((report['status'], report['table']), ('decision_required', None))
+        self.assertEqual((report['status'], report['table']), ('decisions_required', None))
         self.assertEqual(finding(report, 'encoding_unknown')['details'], {'first_invalid_byte': 11})
         resolved = profile_bytes(data, encoding='cp1252')
         self.assertEqual((resolved['status'], resolved['input']['encoding']),
-                         ('ok', {'value': 'cp1252', 'source': 'declared'}))
+                         ('no_findings', {'value': 'cp1252', 'source': 'declared'}))
 
     def test_an_ambiguous_delimiter_needs_a_decision(self):
         report = profile_text('a,b;c\n1,2;3\n')
-        self.assertEqual((report['status'], report['table']), ('decision_required', None))
+        self.assertEqual((report['status'], report['table']), ('decisions_required', None))
         self.assertEqual(finding(report, 'ambiguous_delimiter')['details'], {'candidates': {'comma': 2, 'semicolon': 2}})
         self.assertEqual(profile_text('a,b;c\n1,2;3\n', delimiter='semicolon')['table']['columns'], 2)
 
@@ -380,8 +395,9 @@ class CommandLine(unittest.TestCase):
                                   '--key', 'id', '--key', 'day')
         self.assertEqual(report['decisions'], {'encoding': 'cp1252', 'delimiter': 'semicolon',
                                                'number_format': 'decimal_comma', 'date_order': 'day_first',
-                                               'key': ['id', 'day']})
-        self.assertEqual(report['status'], 'ok')
+                                               'key': ['id', 'day'], 'sheet': None, 'header_row': None,
+                                           'roles': {}})
+        self.assertEqual(report['status'], 'no_findings')
 
     def test_the_campaign_example_can_be_profiled(self):
         report = run_cli_json('profile', DEMO_CSV)
@@ -395,6 +411,24 @@ class CommandLine(unittest.TestCase):
                 status, _, error = run_cli(*arguments)
                 self.assertEqual(status, 2)
                 self.assertTrue(error)
+
+    def test_profile_works_from_a_copy_of_the_skill_folder(self):
+        """As test_release does for audit: -I also ignores the script's own folder, as some sandboxes do."""
+        skill = ROOT / '.claude/skills/statistical-evidence'
+        with tempfile.TemporaryDirectory() as elsewhere:
+            copy = pathlib.Path(elsewhere) / 'statistical-evidence'
+            shutil.copytree(skill, copy, ignore=shutil.ignore_patterns('__pycache__'))
+            book = pathlib.Path(elsewhere) / 'book.xlsx'
+            book.write_bytes(workbook(XLSX_PARTS))
+            reports = [subprocess.run([sys.executable, '-I', '-B', str(copy / 'scripts/analyze.py'), 'profile',
+                                       str(path)], cwd=elsewhere, capture_output=True, text=True, encoding='utf-8')
+                       for path in (DEMO_CSV, book)]
+            schemas = sorted(path.name for path in (copy / 'scripts/statevidence/schemas').iterdir())
+        self.assertEqual([(run.returncode, run.stderr) for run in reports], [(0, '')] * 2)
+        self.assertEqual(json.loads(reports[0].stdout)['table']['records'], 12)
+        self.assertIn(json.loads(reports[1].stdout)['status'], ('rejected', 'decisions_required'))
+        self.assertEqual(schemas, ['data-quality-report-1.0.0.schema.json', 'interface-request-1.0.0.schema.json',
+                                   'interface-response-1.0.0.schema.json'])
 
 
 if __name__ == '__main__':

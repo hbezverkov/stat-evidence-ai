@@ -3,6 +3,7 @@
 Cells are located by record number. Their text is never repeated, because it is untrusted.
 """
 from collections import Counter, defaultdict
+from itertools import repeat
 
 from .amounts import DECIMAL_MARKS
 from .cell_values import (
@@ -12,7 +13,8 @@ from .untrusted_text import display_column, reason_to_flag
 
 LISTED_RECORDS = 10
 NOT_VALUES = ('blank', 'whitespace_only', 'possible_missing_code', 'spreadsheet_error')
-ORDINARY_KINDS = ('number', 'percent', 'date', 'datetime', 'yes_no', 'text')
+ORDINARY_KINDS = ('number', 'percent', 'date', 'datetime', 'time', 'duration', 'yes_no', 'text')
+VALUE_LIKE = ('number', 'percent', 'date', 'datetime')
 PERSONAL_KINDS = ('email', 'phone', 'us_ssn_like', 'payment_card_like')
 
 
@@ -92,9 +94,13 @@ def notes(raw, text, cell):
         yield from personal_data_kinds(text)
 
 
-def profile_column(position, name, cells, number_format=None, date_order=None):
-    """cells: [(record number, cell as written)]."""
+def profile_column(position, name, cells, number_format=None, date_order=None, kinds=None):
+    """cells: [(record number, cell as written)]. kinds, for a workbook: the Cell of each value whose kind the
+    workbook stores, such as a number, and None for text, which is classified here as in a CSV file."""
     profile = ColumnProfile(position, name)
-    for record, raw in cells:
-        profile.add(record, raw, classify(raw, number_format, date_order))
+    for (record, raw), stored in zip(cells, kinds or repeat(None)):
+        cell = stored or classify(raw, number_format, date_order)
+        profile.add(record, raw, cell)
+        if kinds and stored is None and PROBLEM_KINDS.get(cell.kind, cell.kind) in VALUE_LIKE:
+            profile.count('value_stored_as_text', record)
     return profile
