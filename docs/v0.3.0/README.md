@@ -1,6 +1,6 @@
 # StatEvidence AI v0.3.0: plan and progress
 
-This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestone M0 is done and the first part of M1 is implemented and tested, on the local branch `feature/v0.3.0-statistical-engine`. Nothing of v0.3.0 is pushed, merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020).
+This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestones M0 and M1 are done on the branch `feature/v0.3.0-statistical-engine`, after the product owner's [decisions A to F](#decisions-of-the-product-owner). The branch is pushed for CI in a draft pull request (decision D); nothing of v0.3.0 is merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020). M2 waits for the product owner's approval ([decisions after M1](#decisions-after-m1)).
 
 **Goal of v0.3.0.** A general statistical engine that runs on its own, without a language model, an AI subscription or a network connection. The AI layer, today the Claude skill, explains its results but never calculates them. See the [architecture](architecture.md#adr-01-separate-the-deterministic-engine-from-the-ai-layer).
 
@@ -13,7 +13,7 @@ Every record in this folder uses these words in this sense:
 | Planned | Written down; no code exists |
 | Implemented | Code exists on the branch |
 | Tested | Automated tests of that code pass on the branch |
-| Validated | Shown fit for its use with independent evidence: for a method, agreement with an independent reference; for a user-facing feature, a test by users. The data quality report is not validated yet: it has not been tried by users or on real files, which this milestone does not collect |
+| Validated | Shown fit for its use with independent evidence: for a method, agreement with an independent reference; for a user-facing feature, a test by users. The data quality report is not validated yet: it has not been tried by users or on real files, which this milestone does not collect. A report that processed a file successfully is not evidence that the data are accurate, complete or fit for a decision ([ADR-14](architecture.md#adr-14-a-profile-is-not-a-verdict-on-the-data)) |
 | Released | Part of a published GitHub release. Only v0.2.0 is released |
 
 ## Records
@@ -22,20 +22,28 @@ Every record in this folder uses these words in this sense:
 |---|---|
 | [Baseline](baseline.md) | Was v0.2.0 intact before the first change? |
 | [Product requirements](product-requirements.md) | Vision, scope, personas and jobs (hypotheses), requirements, [release acceptance criteria](product-requirements.md#release-acceptance-criteria-for-v030), [commercialization readiness](product-requirements.md#commercialization-readiness), [milestones](product-requirements.md#milestones) and [estimated costs](product-requirements.md#estimated-development-costs) |
-| [Capability matrix](capability-matrix.md) | 28 capabilities with 14 attributes each, the [recommended scope](capability-matrix.md#summary-and-recommended-scope) and the [gap analysis](capability-matrix.md#gap-analysis) |
-| [Architecture](architecture.md) | Layers, versioned contracts, [decision records](architecture.md#architecture-decisions) ADR-01 to ADR-10 and the [dependency assessment](architecture.md#dependency-assessment) |
+| [Capability matrix](capability-matrix.md) | 30 capabilities with 14 attributes each, the [minimum viable scope](capability-matrix.md#minimum-viable-scope), the [stretch capabilities](capability-matrix.md#stretch-capabilities) and the [gap analysis](capability-matrix.md#gap-analysis) |
+| [Architecture](architecture.md) | Layers, versioned contracts, [decision records](architecture.md#architecture-decisions) ADR-01 to ADR-16 and the [dependency assessment](architecture.md#dependency-assessment) |
 | [Method registry](method-registry.md) | Each released and planned method with its source, or "none found" |
-| [Data quality report](data-quality-report.md) | How to run `profile`, the user's decisions, every finding and rejection, limits and privacy |
+| [Data quality report](data-quality-report.md) | How to run `profile` on CSV files and workbooks, the user's decisions, every finding and rejection, limits and privacy |
+| [Security verification](security-verification.md) | Each threat that the product owner named, with its controls, the tests that show them, and what is not verified |
+| [Performance](performance.md) | Time and memory by file size and kind, behaviour when resources run out, limits, hosting, and proposed acceptance criteria |
+| [Check in claude.ai](claude-ai-check.md) | Decision E: what was checked here, and a 10-minute manual check for the product owner |
+| [XML and JSON assessment](xml-json-ingestion-assessment.md) | Feasibility, dependencies, security risks, effort and priority; not approved, no code |
 | [Verification strategy](verification-strategy.md) | Software, method and interpretation quality kept apart; the [AI evaluation strategy](verification-strategy.md#ai-interpretation-quality) |
-| [Risk register](risk-register.md) | Risks K-19 to K-33, in addition to the unchanged v0.2.0 register |
+| [Risk register](risk-register.md) | Risks K-19 to K-39, in addition to the unchanged v0.2.0 register |
 | [Backlog and traceability](backlog.md) | The [ordered backlog](backlog.md#prioritized-backlog) and the [path](backlog.md#traceability) from each requirement to code and tests |
-| [Decision log](../decision-log.md) | Decisions D-43 to D-53 of this milestone, after the unchanged D-01 to D-42 |
+| [Decision log](../decision-log.md) | Decisions D-43 to D-66 of v0.3.0, after the unchanged D-01 to D-42 |
 
 Customer evidence: none. Personas, jobs and commercial relevance are hypotheses; no interviews, adoption, market or willingness-to-pay data exist.
 
 ## M1 results
 
-What is implemented: the command `profile`, which reads a CSV or other delimited file and reports its data quality without changing it. It checks the file's size and format, never guesses the encoding or delimiter, reports value kinds, missing values, possible missing-value codes, ambiguous numbers and dates, repeated records and keys, formula-like cells, hidden characters and possible personal data, and asks the user for each decision. Excel workbooks are inspected without being opened and are refused with advice ([decision A](#decisions-that-need-the-product-owner)). `audit` and `ab` are unchanged.
+### First part of M1
+
+Recorded before decisions A to F and kept as it was. Some of it no longer describes the branch: workbooks are now read (decision A), and the time and memory were reduced (see [performance](performance.md#csv-files-before-and-after-m1)).
+
+What is implemented: the command `profile`, which reads a CSV or other delimited file and reports its data quality without changing it. It checks the file's size and format, never guesses the encoding or delimiter, reports value kinds, missing values, possible missing-value codes, ambiguous numbers and dates, repeated records and keys, formula-like cells, hidden characters and possible personal data, and asks the user for each decision. Excel workbooks are inspected without being opened and are refused with advice ([decision A](#decisions-of-the-product-owner)). `audit` and `ab` are unchanged.
 
 Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11 unless stated):
 
@@ -48,7 +56,7 @@ Measured on 2026-12-15 on the development machine (Windows 11, Python 3.14.11 un
 | Hand-picked faults | 102 of 102 noticed: the 73 of v0.2.0 and 29 new |
 | Mutation score | 99.96% without documented equivalents (raw 97.64%): 2,674 mutants, 2,611 killed, 62 equivalents, 1 survivor. The survivor was killed afterwards by a corrected test, checked by applying that mutant by hand; the full run was not repeated. The first run of M1 gave 92.13%; its survivors led to the tests in `tests/test_data_quality_boundaries.py` and to 45 new documented equivalents, each with its reason in `docs/validation/equivalent_mutants.json`. Four of them depend on how CPython, which CI uses, stores integers and strings |
 | Engine independence | A test fails if any engine module imports a package outside the standard library or a networking module; it was seen to fail with a planted `import urllib.request` |
-| CI | Not run: CI runs for pull requests and `main` ([decision D](#decisions-that-need-the-product-owner)). Python 3.10 and 3.11 and Linux are therefore not yet tested |
+| CI | Not run: CI runs for pull requests and `main` ([decision D](#decisions-of-the-product-owner)). Python 3.10 and 3.11 and Linux are therefore not yet tested |
 
 Time and memory at the limits, measured with another job running (so the times are upper estimates for this machine, and the sandbox in claude.ai may differ):
 
@@ -61,9 +69,9 @@ Time and memory at the limits, measured with another job running (so the times a
 
 What M1 still needs: Excel reading per decision A, column roles declared by the user (SE-17b), a JSON Schema for the report, the skill text that tells Claude to profile first, and CI. See the [backlog](backlog.md#prioritized-backlog).
 
-## Decisions that need the product owner
+## Decisions of the product owner
 
-Work stops here until the product owner decides. Each recommendation is engineering's; the decision is the product owner's.
+Engineering asked for these six decisions after the first part of M1. The options and recommendations stay as they were proposed; the product owner's decision of 2026-12-15 follows each one, and the decision log records them as D-54 to D-65.
 
 **A. Reading Excel worksheets** (C-02, SE-35b). Today `.xlsx` files are inspected and refused.
 
@@ -73,6 +81,8 @@ Work stops here until the product owner decides. Each recommendation is engineer
 | 2. **Recommended:** a reader of our own with the standard library | Nothing to install; the same rules as for CSV: cell types read as stored, formulas never evaluated, the user chooses the worksheet; XML declarations that expand entities refused, after the archive checks | 2 to 4 days; the protection against XML attacks is ours to verify. openpyxl would be the independent reference in CI, which is a new development tool and needs this approval |
 | 3. Keep refusing until v0.4.0 | No work, no risk | Users must save a CSV copy first |
 
+**Decided: option 1, with modifications.** openpyxl with defusedxml as optional packages, with read-only processing, checks of the archive before parsing, size and element limits, explicit worksheet selection, formulas reported and never run, external links refused, values kept as stored, CSV as the fallback, and no `.xls`, macro-enabled or encrypted workbooks. A reader of our own only if an assessment shows that the packages cannot meet the requirements. See [ADR-11](architecture.md#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package).
+
 **B. Packages at run time for statistical methods** ([ADR-09](architecture.md#adr-09-runtime-dependencies-for-statistical-methods)).
 
 | Option | For | Against |
@@ -81,10 +91,30 @@ Work stops here until the product owner decides. Each recommendation is engineer
 | 2. SciPy and statsmodels at run time | Mature numerics, less own code | the newest NumPy and SciPy need Python 3.12 or later, so 3.10 and 3.11 would be dropped or older releases pinned; packages in the claude.ai sandbox unknown (trial E); validation then needs another independent reference |
 | 3. Standard library for v0.3.0 methods, packages later for methods that need them (such as regression with several predictors) | Defers the cost to when it pays | The decision returns in v0.4.0 |
 
+**Decided: modular dependencies, with modifications.** The standard-library core must work without optional packages. openpyxl and defusedxml, NumPy and SciPy, statsmodels, matplotlib (later) and pandas (for controlled data handling, never automatic interpretation) are approved for evaluation, each after a ten-point assessment and its own decision record. Verified v0.2.0 calculations are not replaced without need. M1 uses only the workbook packages. See [ADR-09](architecture.md#adr-09-runtime-dependencies-for-statistical-methods).
+
 **C. Where the engine lives** ([ADR-08](architecture.md#adr-08-keep-the-engine-inside-the-skill-folder-for-v030)). **Recommended:** keep it in the skill folder for v0.3.0. Alternative: a top-level package copied into the skill at build time, better for an API, but it changes packaging, CI and the release checks.
+
+**Decided: approved on conditions:** versioned contracts, modules that import on their own, explicit dependency boundaries, an interface that needs no AI provider, no Claude dependency for calculations, computation apart from interpretation and presentation, structured errors, and extension points for a website and an API, which are not built in M1. See [ADR-15](architecture.md#adr-15-a-provider-independent-application-interface) and [ADR-16](architecture.md#adr-16-a-path-to-extract-the-engine-into-a-package).
 
 **D. Run CI on the branch.** CI runs only for pull requests and `main`. **Recommended:** push the branch and open a draft pull request that is not merged, so that CI runs on Python 3.10 to 3.14 on Linux and Windows. This publishes the unreleased code in the public repository. Alternative: keep it local until M1 is finished.
 
+**Decided: approved.** Push the branch and open a draft pull request after checking that it holds no credentials, personal information, private data or textbook content, that every file suits the MIT-licensed Community project, and that the v0.2.0 release and tag are unchanged. Run the full CI matrix. Do not merge. No proprietary commercial functionality on this public branch without approval.
+
 **E. Trial of packages in claude.ai** (SE-34). Needed only if B is option 2 or 3: a short session in which the product owner checks which packages the skill's sandbox has. No paid evaluation.
 
+**Decided: a limited assessment with existing resources.** Check that the optional packages are available and supported, that the skill works without them, that its errors are clear and that it stays portable; give exact instructions where the product owner must take part. No paid API calls, evaluations or subscriptions. See the [check in claude.ai](claude-ai-check.md).
+
 **F. Scope and next milestone.** Approve or change the [recommended scope](capability-matrix.md#summary-and-recommended-scope): 21 capabilities in v0.3.0; chi-square tests, correlation and simple linear regression (C-16, C-19, C-20) only if time allows; C-17, C-18, C-21 and C-24 deferred to v0.4.0 or later. Then approve finishing M1 and starting M2 (descriptive statistics, exploration and distributions). M2 is not started.
+
+**Decided:** the 21 capabilities are a maximum. Priority: CSV and Excel ingestion, data quality, exploratory analysis, descriptive statistics, confidence intervals, hypothesis testing, method selection, assumption assessment, structured evidence and reporting, academic reference traceability. The minimum viable scope is documented apart from the stretch capabilities ([capability matrix](capability-matrix.md#minimum-viable-scope)). XML and JSON reading are to be assessed as optional M1 extensions, not built until approved. M2 needs the product owner's approval.
+
+## Decisions after M1
+
+Each recommendation is engineering's; the decision is the product owner's.
+
+1. **Start M2.** Descriptive statistics, exploratory analysis and the missing-value codes of an analysis (SE-19, SE-36, SE-43), then probability distributions (SE-18) if they stay in scope. **Recommended:** approve, after reviewing the draft pull request.
+2. **XML and JSON reading.** Approve, change or reject the [assessment](xml-json-ingestion-assessment.md). **Recommended:** neither in v0.3.0; JSON first when a user needs it.
+3. **Acceptance criteria for performance.** Adopt, change or reject the [four proposals](performance.md#recommended-acceptance-criteria); none is in force.
+4. **Check in claude.ai.** Run the [10-minute check](claude-ai-check.md) when convenient. Nothing waits on it before M6.
+5. **Probability distributions in v0.3.0.** Decision F's priorities do not name them, so the capability matrix lists C-08 as stretch. **Recommended:** keep them as stretch, since confidence intervals and tests need only the distributions that the engine computes internally.

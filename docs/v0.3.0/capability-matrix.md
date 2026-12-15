@@ -1,6 +1,6 @@
 # Capability matrix: v0.3.0
 
-Prepared 2026-12-15 for milestone M0. **Status: planning record.** It describes 28 capabilities of a general statistical engine. Most of them are planned, not built. The status words are defined in the [overview](README.md#status-words).
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 that are assessed but not approved. Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
 
 Each capability has the same 14 attributes. Priorities follow the [backlog of 2026-12-14](../backlog-v0.3.0.md#priorities): P0 makes v0.3.0, P1 belongs in v0.3.0 but may move, P2 comes later. Complexity is an estimate: S is under half a day, M about a day, L several days, XL more than a week. **Commercial relevance is a hypothesis.** No customers were interviewed, and there is no market, adoption or willingness-to-pay data.
 
@@ -11,13 +11,13 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | ID | Capability | Now, on this branch | Priority | Complexity | Recommendation |
 |---|---|---|---|---|---|
 | C-01 | CSV ingestion | Implemented and tested | P0 | L | v0.3.0, milestone M1 |
-| C-02 | Excel ingestion | Workbooks are inspected and refused; reading needs [decision A](README.md#decisions-that-need-the-product-owner) | P0 | M to L | Decide in M1; reading may move to v0.4.0 |
+| C-02 | Excel ingestion | Implemented and tested: one `.xlsx` worksheet, with the optional packages of decision A | P0 | L | v0.3.0, M1 |
 | C-03 | Data quality auditing | Implemented and tested | P0 | L | v0.3.0, M1 |
 | C-04 | Missing data assessment | Implemented and tested (reporting only) | P0 | S | v0.3.0, M1. Imputation is not planned |
-| C-05 | Variable type identification | Value kinds implemented and tested. Roles are planned | P0 | M | v0.3.0, M1 |
+| C-05 | Variable type identification | Value kinds and roles declared by the user implemented and tested | P0 | M | v0.3.0, M1 |
 | C-06 | Exploratory data analysis | Planned | P0 | M | v0.3.0, M2 |
 | C-07 | Descriptive statistics | Planned | P0 | S | v0.3.0, M2 |
-| C-08 | Probability distributions | Planned | P0 | M | v0.3.0, M2. Size depends on [decision B](README.md#decisions-that-need-the-product-owner) |
+| C-08 | Probability distributions | Planned | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F. Size depends on [decision B](README.md#decisions-of-the-product-owner) |
 | C-09 | Sampling distributions | Planned | P1 | S | Explanations in v0.3.0; no separate command |
 | C-10 | Point estimation | Planned | P0 | S | v0.3.0, M3 |
 | C-11 | Confidence intervals | Wilson and Newcombe released in v0.2.0; others planned | P0 | M | v0.3.0, M3 |
@@ -38,8 +38,37 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-26 | Assumption checking | Partly in v0.2.0 (independence must be stated) | P0 | M | Part of every method in M2 to M4 |
 | C-27 | Interpretation and limitations | Partly in v0.2.0 (fixed limitations, skill text) | P0 | M | Part of every method; evaluated separately |
 | C-28 | Academic reference traceability | Released in v0.2.0 for 4 methods | P0 | S | An entry for every new method |
+| C-29 | XML ingestion | Assessed; not approved | P2 | L | Optional extension; [assessment](xml-json-ingestion-assessment.md) |
+| C-30 | JSON ingestion | Assessed; not approved | P2 | M | Optional extension; [assessment](xml-json-ingestion-assessment.md) |
 
-**Recommended v0.3.0 scope:** C-01 to C-15, C-22, C-23 and C-25 to C-28, with C-02 limited by decision A. **Recommended deferrals:** C-16, C-19 and C-20 move to v0.3.x or v0.4.0 if M3 is late; C-17, C-18, C-21 and C-24 go to v0.4.0 or later. The reason is risk, not value. Each method needs an independent reference, an assumption list and a reference entry before release, so fewer methods with full evidence are worth more than many without it.
+**Recommended v0.3.0 scope (M0):** C-01 to C-15, C-22, C-23 and C-25 to C-28, with C-02 limited by decision A. **Recommended deferrals:** C-16, C-19 and C-20 move to v0.3.x or v0.4.0 if M3 is late; C-17, C-18, C-21 and C-24 go to v0.4.0 or later. The reason is risk, not value. Each method needs an independent reference, an assumption list and a reference entry before release, so fewer methods with full evidence are worth more than many without it.
+
+**Decision F (2026-12-15).** The 21 recommended capabilities are a maximum, not a commitment, and the product owner set their order. Advanced capabilities may move to later releases.
+
+## Minimum viable scope
+
+The ten priorities of decision F, in their order. v0.3.0 is not released without them.
+
+| Priority | Capabilities | Status at the end of M1 |
+|---|---|---|
+| 1. CSV and Excel ingestion | C-01, C-02 | Implemented and tested |
+| 2. Data quality | C-03, C-04, C-05 | Implemented and tested |
+| 3. Exploratory data analysis | C-06 | Planned (M2) |
+| 4. Descriptive statistics | C-07 | Planned (M2) |
+| 5. Confidence intervals | C-10, C-11 | Wilson and Newcombe released in v0.2.0; the rest planned |
+| 6. Hypothesis testing | C-12 to C-15 | Two proportions released in v0.2.0; the rest planned |
+| 7. Method selection | C-25 | Planned |
+| 8. Assumption assessment | C-26 | Partly in v0.2.0 |
+| 9. Structured evidence and reporting | C-27 and the contracts of ADR-02 | Data quality contract and schemas implemented and tested; method results planned |
+| 10. Academic reference traceability | C-28 | Released in v0.2.0 for 4 methods |
+
+## Stretch capabilities
+
+These may be in v0.3.0 if the minimum is finished with its evidence; otherwise they move to a later release:
+
+- Within the 21 recommended: probability distributions (C-08), sampling distributions (C-09), sample size determination (C-22) and power analysis (C-23).
+- Proposed for deferral in M0: chi-square tests, correlation and simple linear regression (C-16, C-19, C-20); ANOVA, nonparametric tests, multiple regression and visualizations (C-17, C-18, C-21, C-24).
+- Optional extensions of M1, not approved: XML and JSON reading (C-29, C-30).
 
 ## Gap analysis
 
@@ -47,14 +76,14 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 
 | Layer | v0.2.0 | Gap for a general engine | Closed by |
 |---|---|---|---|
-| Ingestion | Campaign CSV with fixed columns | Any CSV; Excel; encodings and delimiters | C-01, C-02 (M1, partly done) |
+| Ingestion | Campaign CSV with fixed columns | Any CSV; Excel; encodings and delimiters | C-01, C-02 (M1, done); XML and JSON assessed (C-29, C-30) |
 | Validation | Missing values, IDs and amounts of the campaign columns | Every column of any table, reported without changing it | C-03, C-04, C-05 (M1, done) |
 | Computation | 4 methods for proportions | Descriptive statistics, distributions, averages, power | C-06 to C-15, C-22, C-23 |
 | Method selection | None; Claude chooses with the skill text | Rules that map a question and data to a method | C-25 |
 | Assumptions | Independence stated by the user | A checked and an unchecked list for every method | C-26 |
 | References | Index of 4 methods | An entry for every method | C-28 |
 | Reporting | Two JSON outputs without a version number | Versioned contracts for every output | [ADR-02](architecture.md#adr-02-versioned-output-contracts) |
-| Integration | Command line inside the skill | An interface for an API, a website or another AI provider | [Architecture](architecture.md#layers) |
+| Integration | Command line inside the skill | An interface for an API, a website or another AI provider | [ADR-15](architecture.md#adr-15-a-provider-independent-application-interface) (M1, done); API and website not started |
 
 ## C-01 CSV ingestion
 
@@ -80,18 +109,18 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | Attribute | Entry |
 |---|---|
 | User problem | "Finance sent a workbook. Do I have to convert it myself?" |
-| Existing functionality | None. v0.2.0 reads CSV only. |
-| Proposed functionality | On this branch: recognise `.xlsx` files and report macros, external links, data connections, embedded objects and the number of worksheets, from the archive's list of parts only. Nothing is decompressed or run. The workbook is then refused with advice to save a CSV copy. Reading worksheets is [decision A](README.md#decisions-that-need-the-product-owner). |
-| Required inputs | A file path. Later: the name of the worksheet. |
-| Expected outputs | The `workbook` section of the data quality report and a `workbook_not_read` rejection. |
+| Existing functionality | v0.2.0 reads CSV only. On this branch: one worksheet of an `.xlsx` workbook is read with openpyxl and defusedxml, optional packages chosen by [decision A](README.md#decisions-of-the-product-owner) ([ADR-11](architecture.md#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package)). Without them, workbooks are refused with advice. |
+| Proposed functionality | Read the values the workbook stores, with their kinds; never run a formula or macro, never open a link; report formulas, saved results, merged cells, hidden rows and columns, and differences between shown and stored values. The user chooses the worksheet and the header row. |
+| Required inputs | A file path or its content. Options: `--sheet`, `--header-row`. |
+| Expected outputs | The data quality report, with the `workbook` section and the findings described in the [report](data-quality-report.md#read-workbooks). |
 | Assumptions | A workbook is a ZIP archive with `xl/workbook.xml`. `.xls` and password-protected files use another container and are refused. |
 | Applicable reference | [openpyxl documentation](https://openpyxl.readthedocs.io/en/stable/index.html): by default it does not guard against XML bombs and advises `defusedxml`. [Python XML vulnerabilities](https://docs.python.org/3/library/xml.html#xml-vulnerabilities): older Expat versions are vulnerable to entity expansion and large tokens. |
-| Dependencies | Inspection: standard library `zipfile`. Reading: openpyxl and defusedxml, or own code, per decision A. |
+| Dependencies | Inspection: standard library `zipfile`. Reading: openpyxl 3.1.5, et-xmlfile 2.0.0 and defusedxml 0.7.1, optional and pinned with hashes. |
 | Edge cases | Hidden sheets, rows and columns; formulas without stored results; dates stored as numbers; numbers stored as text; merged cells; several header rows. |
 | Failure modes | Archive bombs (refused by declared size and ratio before reading); damaged archives; `.xlsm` with macros (reported, never run); OpenDocument and other ZIP files (refused as unsupported). |
-| Independent verification | Workbooks built in the tests from known parts; compression-ratio, size and entry-count limits each tested; reading, if approved, against values typed into a workbook by hand. |
+| Independent verification | Workbooks written by hand from their XML parts with known values (`tests/workbook_files.py`); openpyxl's cells compared with a separate scan of the worksheet ([ADR-12](architecture.md#adr-12-check-openpyxl-against-a-separate-scan-of-the-worksheet)); adversarial files for every limit ([security verification](security-verification.md)). |
 | Product priority | P0 |
-| Implementation complexity | Inspection S (done). Reading M with openpyxl, L with own code. |
+| Implementation complexity | L. Done on this branch: inspection, reading and the limits of ADR-13. |
 | Commercial relevance | High (hypothesis). Business data often arrives as workbooks. |
 
 ## C-03 Data quality auditing
@@ -148,7 +177,7 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | Failure modes | A numeric code read as a number (reported as `leading_zeros`, never converted); a date column with mixed orders. |
 | Independent verification | Table-driven tests of every kind, including impossible dates checked by the standard library calendar; property tests that every cell is counted once. |
 | Product priority | P0 |
-| Implementation complexity | M. Kinds done on this branch; roles planned. |
+| Implementation complexity | M. Kinds and declared roles done on this branch (`--role`, `column_roles.py`). |
 | Commercial relevance | Medium (hypothesis). |
 
 ## C-06 Exploratory data analysis
@@ -587,3 +616,41 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | Product priority | P0 |
 | Implementation complexity | S per method |
 | Commercial relevance | Medium (hypothesis). Matters to teaching and to regulated users. |
+
+## C-29 XML ingestion
+
+| Attribute | Entry |
+|---|---|
+| User problem | "Our instrument, laboratory system or partner exports XML. Can the engine profile it without a conversion I have to trust?" |
+| Existing functionality | None. XML files are refused as unsupported; inside workbooks, XML is read only by openpyxl. |
+| Proposed functionality | Read records from an XML file with a mapping that the user declares: which repeated element is a record, and which child elements or attributes are its fields. Namespaces are kept; nothing is flattened, converted or dropped silently. The resulting table goes through the same profile as a CSV file. |
+| Required inputs | The file and a mapping of records and fields. |
+| Expected outputs | The data quality report, with the mapping echoed under `decisions` and findings for repeated, missing and empty fields. |
+| Assumptions | Without a mapping, the engine lists candidate record elements with their counts and asks; it never picks one. |
+| Applicable reference | [W3C XML 1.0](https://www.w3.org/TR/xml/) and [Namespaces in XML](https://www.w3.org/TR/xml-names/) (to be read before design); [Python XML vulnerabilities](https://docs.python.org/3/library/xml.html#xml-vulnerabilities). |
+| Dependencies | Python standard library (expat), with the document type refusal already used for workbooks; defusedxml optional. |
+| Edge cases | Namespaces and prefixes; attributes and elements of the same name; repeated fields in one record; empty elements, absent elements and `xsi:nil`; mixed content; time stamps with time zones; units in attributes; very deep nesting. |
+| Failure modes | Entity expansion, external entities, deep nesting and very large documents; each refused before or while parsing, never by guessing. |
+| Independent verification | Synthetic files written by hand, each with its expected records and fields written down separately, never taken from the reader; adversarial files for every limit. |
+| Product priority | P2. Optional extension; [assessment](xml-json-ingestion-assessment.md) awaits approval. |
+| Implementation complexity | L |
+| Commercial relevance | Medium (hypothesis). Engineering and life sciences use XML exports; no user has asked. Compatibility with any industry standard, such as CDISC ODM, would need its own verification and is not claimed. |
+
+## C-30 JSON ingestion
+
+| Attribute | Entry |
+|---|---|
+| User problem | "Our web service or app exports JSON. Can the engine profile it?" |
+| Existing functionality | None. JSON files are not read. |
+| Proposed functionality | Read an array of records, or JSON Lines, with a mapping the user declares for nested records and fields. Keep numbers as written, so that IDs and long numbers lose nothing; report duplicate keys in an object, missing fields and type changes between records. |
+| Required inputs | The file and, for nested data, a mapping of records and fields. |
+| Expected outputs | The data quality report, with the mapping echoed under `decisions`. |
+| Assumptions | A field that holds an object or a list is reported, not flattened, unless the mapping names a path inside it. |
+| Applicable reference | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259), the JSON format; [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), JSON Pointer, for paths in the mapping (both to be read before design). |
+| Dependencies | Python standard library (`json`). |
+| Edge cases | Duplicate keys; numbers beyond what a float holds; `NaN` and `Infinity`, which JSON does not allow; `null` against an absent field; deep nesting; a byte order mark; lone surrogates in escapes. |
+| Failure modes | Deep nesting and very large documents (limits); invalid JSON (refused with the line and column). |
+| Independent verification | Synthetic files with known records; each edge case as a fixture; numbers compared as text with the file. |
+| Product priority | P2. Optional extension; [assessment](xml-json-ingestion-assessment.md) awaits approval. |
+| Implementation complexity | M |
+| Commercial relevance | Medium (hypothesis). |

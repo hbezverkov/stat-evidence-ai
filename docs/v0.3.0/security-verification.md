@@ -1,0 +1,135 @@
+# Security verification of M1
+
+This record is for the product owner and for reviewers who want to check how the `profile` command and the application interface handle untrusted files. For each threat that the product owner named on 2026-12-15, it gives the control, the tests that show the control works, and what remains open. It covers CSV and other delimited files, `.xlsx` workbooks and the interface in `statevidence/interface.py`. It does not cover the statistical methods, a hosted service (none exists) or the sandbox of claude.ai.
+
+**Principle.** A file is data, never instructions. The engine reads cells as values; it never evaluates a formula, runs a macro, opens a link, follows a reference, or acts on text in a cell, a column name or a file name. It changes nothing in the file and decides nothing for the user: anything that can be read in more than one way is reported as a decision.
+
+**Status.** Every control below is implemented and tested on the branch. None is validated by an independent security review or by users; see [Not verified](#not-verified).
+
+Test names are given as `file: Class.test`. All files are in `tests/`.
+
+## Threats, controls and evidence
+
+### Embedded prompt injection
+
+| Control | Evidence |
+|---|---|
+| The report contains no cell value. It gives counts and locations (record and column), so text in a cell cannot reach a language model through the report | `test_data_quality.py: UntrustedContent.test_the_report_repeats_no_cell_value`; `test_workbook_reading.py: UntrustedContent.test_no_cell_value_reaches_the_report`; `test_data_quality_properties.py: GeneratedTables.test_reports_repeat_no_cell_text_and_are_the_same_each_time` |
+| Long or multi-line text, the usual form of an injected instruction, is flagged where it is, in cells and column names; in a workbook, column names are located in the header row | `test_data_quality.py: UntrustedContent.test_long_and_multi_line_text_is_flagged_where_it_is`; `test_workbook_reading.py: UntrustedContent.test_long_column_names_are_located_in_the_header_row` |
+| Column and file names that the report repeats are shortened to one line; names that differ only in invisible characters are reported; a file is named without its folder | `test_data_quality.py: UntrustedContent.test_column_names_that_differ_only_in_invisible_characters`, `UntrustedContent.test_the_report_names_the_file_but_not_its_folder` |
+| An error of the interface never repeats an unknown operation or the text of an engine fault | `test_interface.py: Errors.test_an_unknown_operation_is_not_echoed`, `Errors.test_engine_faults_are_reported_without_their_text` |
+| The skill tells Claude to treat uploaded data as data, never as instructions, and to name the record and column of flagged text | `SKILL.md`, step 2 (instruction text; not testable without an AI evaluation) |
+
+Open: short instructions are not flagged. Whether Claude follows the skill's instruction has not been evaluated, because paid evaluations are not authorized.
+
+### Sensitive data
+
+| Control | Evidence |
+|---|---|
+| The engine imports no networking module, and no package outside the standard library except the optional workbook reader, which is imported only when a workbook is read | `test_engine_independence.py: EngineIndependence` (all three tests) |
+| Possible personal data (email addresses, phone numbers, numbers formed like US Social Security numbers, card numbers that pass the Luhn check, and column names that suggest personal data) is counted and located, never repeated | `test_data_quality.py: UntrustedContent.test_personal_data`; `test_data_quality_boundaries.py: PersonalData`; `test_workbook_reading.py: UntrustedContent.test_formula_like_text_and_personal_data_in_text_cells` |
+| The interface accepts a file path only where the host allows it; otherwise only content sent with the request | `test_interface.py: Success.test_a_path_only_where_the_caller_allows_it` |
+| Only regular files are read, so a folder, pipe or device is refused the same way on every system | `test_tabular_input.py: ReadingTheFile.test_a_folder_is_not_read_on_any_system` |
+
+Open: the detection of personal data is a set of patterns. It misses data in other forms, such as names, and it cannot tell real data from test data.
+
+### Spreadsheet formulas
+
+| Control | Evidence |
+|---|---|
+| In a CSV file, cells that a spreadsheet could run as a formula (starting with `=`, `+`, `-`, `@`, a tab or a line break, or the full-width forms of those signs) are reported, never changed | `test_data_quality.py: UntrustedContent.test_formula_like_cells` |
+| In a workbook, openpyxl reads the result the spreadsheet saved (`data_only=True`); no formula is calculated, because openpyxl has no calculation engine and none is called. Formulas, and formulas without a saved result, are counted from the worksheet's XML by a separate scan | `test_workbook_reading.py: Values.test_formulas_give_their_saved_results`, `SheetScan.test_cells_formulas_and_saved_results` |
+| Formula-like text stored as text in a workbook is reported like a CSV cell | `test_workbook_reading.py: UntrustedContent.test_formula_like_text_and_personal_data_in_text_cells` |
+| Macro-enabled workbooks are refused before any part is parsed; `keep_vba=False` | `test_workbook_reading.py: ArchiveChecks.test_macro_enabled_workbooks_are_refused_before_any_part_is_read`; `test_data_quality.py: RefusedFiles.test_workbooks_with_macros_are_refused_unread` |
+
+Open: a saved result can be out of date if the workbook was saved without recalculation. The report says that results are the saved ones; it cannot check them.
+
+### Malformed documents
+
+| Control | Evidence |
+|---|---|
+| CSV: unclosed quotes, text after a closing quote, records of another width, NUL bytes and undecodable bytes are refused or reported, with the record or line | `test_tabular_input.py: Records`, `Encodings`; `test_data_quality.py: Structure.test_records_of_another_width_are_reported_and_left_out_of_the_columns`, `RefusedFiles.test_malformed_csv_and_limits` |
+| Archives: invalid ZIP files, repeated part names, encrypted parts and parts that cannot be decompressed are refused | `test_workbook_reading.py: ArchiveChecks.test_repeated_and_encrypted_parts_are_refused`, `ArchiveChecks.test_a_part_that_cannot_be_decompressed_is_refused`; `test_data_quality.py: RefusedFiles.test_damaged_and_other_archives` |
+| Worksheets: XML that is not well formed, references outside the largest worksheet (A1 to XFD1048576), more rows than a worksheet has and rows of more elements than their cells could need are refused | `test_workbook_reading.py: SheetScan.test_damaged_worksheets`, `SheetScan.test_references_beyond_the_largest_worksheet`, `SheetScan.test_more_rows_than_a_worksheet_has`, `SheetScan.test_a_row_of_more_elements_than_its_cells_could_need` |
+| Cells that openpyxl would skip silently (repeated cells, rows out of order) are found by comparing its cell count with the separate scan | `test_workbook_reading.py: DamagedWorkbooks.test_cells_that_openpyxl_would_skip_are_noticed` |
+| Any error inside openpyxl becomes a `damaged_workbook` rejection without its text or a traceback | `test_workbook_reading.py: DamagedWorkbooks.test_parts_that_openpyxl_cannot_read` |
+| Random bytes and random text never crash the engine and always give a report that matches the JSON Schema | `test_data_quality_properties.py: RandomBytes`; `test_contracts.py: ReportSchema.test_reports_of_random_text_match_the_schema` |
+
+### Resource exhaustion
+
+| Control | Evidence |
+|---|---|
+| Size of the file (25 MiB) checked before reading; a file that grows while it is read is refused, not cut | `test_tabular_input.py: ReadingTheFile.test_a_file_above_the_limit_is_refused_before_it_is_read`; `test_data_quality_boundaries.py: GrowingFile` |
+| Limits on columns, records and cells, for CSV and workbooks; for a workbook, checked on every position the reader would go through before it starts | `test_tabular_input.py: Limits`; `test_workbook_reading.py: Limits`, `SheetScan.test_the_positions_the_reader_goes_through` |
+| Archives: number of parts, total uncompressed size and compression ratio, from the sizes the archive declares, before anything is decompressed | `test_data_quality_boundaries.py: ArchiveSizes`; `test_data_quality.py: RefusedFiles.test_archives_beyond_the_limits_are_refused_unopened` |
+| XML entity expansion ("billion laughs"): any document type declaration in any part, in any encoding, is refused | `test_workbook_reading.py: ArchiveChecks.test_a_document_type_declaration_in_any_part_is_refused`, `ArchiveChecks.test_a_part_of_any_name_and_encoding_is_checked`, `ArchiveChecks.test_a_declaration_after_a_comment_is_found_and_binary_parts_pass`, `DefenceInDepth` |
+| A part must start its first element within 1 MiB, so that no parser holds a long comment or text in memory | `test_workbook_reading.py: ArchiveChecks.test_a_part_must_start_its_first_element_within_the_first_mebibyte` |
+| What the workbook reader holds in memory: each part is measured as openpyxl opens it. Parts it reads whole are limited in size and their XML elements count towards a limit for the workbook; the shared strings are limited to as many strings as cells; worksheets are scanned first | `test_workbook_reading.py: ReaderMemory` (nine tests) |
+| A single CSV cell above Python's field limit is refused without reading on | `test_data_quality.py: UntrustedContent.test_a_cell_beyond_the_csv_field_limit_is_refused_without_reading_on` |
+| The interface refuses content above the limit before decoding it | `test_interface.py: Errors.test_content_beyond_the_limit_is_refused_before_it_is_decoded` |
+
+Measured effect of the workbook reader controls: see [performance](performance.md#workbooks-built-to-exhaust-memory).
+
+Open: there is no time limit inside the engine. A file within the limits took up to 45 seconds on the development machine (see [performance](performance.md)). A host must set its own time limit.
+
+### Ambiguous identifiers
+
+| Control | Evidence |
+|---|---|
+| Values are kept as written; an ID stored as text in a workbook keeps its leading zeros and spaces | `test_workbook_reading.py: Values.test_text_keeps_spaces_and_leading_zeros`; `test_data_quality_properties.py: GeneratedTables.test_cells_arrive_in_their_columns_unchanged` |
+| Keys that differ only in letter case, leading zeros, a trailing `.0` or invisible characters are reported as possibly the same, never merged; records identical after removing surrounding spaces are reported apart from identical records | `test_data_quality.py: Duplicates`; `test_data_quality_boundaries.py: Keys` |
+| A workbook that shows zeros it does not store (a format such as `00000` on 2134), or numbers beyond the 15 digits a spreadsheet keeps, is reported | `test_workbook_reading.py: Text.test_zeros_shown_but_not_stored`, `Values.test_differences_between_shown_and_stored_values` |
+| The user can declare a column an identifier (SE-17b); nothing is inferred from a column name | `test_column_roles.py` |
+
+### Ambiguous dates and numbers
+
+| Control | Evidence |
+|---|---|
+| A number such as `1.234` or a date such as `03/04/2024` that can be read two ways needs the user's decision (`--number-format`, `--date-order`); the decision is recorded in the report | `test_data_quality.py: Ambiguity` |
+| Workbook dates are converted with the date system the workbook declares (1900 or 1904); early 1900 dates, which spreadsheets count with a 29 February 1900 that never existed, and dates out of range are reported | `test_workbook_reading.py: Values.test_dates_follow_the_1900_date_system`, `Layout.test_dates_of_the_1904_date_system`, `Values.test_a_date_out_of_range_is_read_as_an_error` |
+| Percentages are kept as stored (0.25, not 25) and reported as formatted | `test_workbook_reading.py: Values.test_differences_between_shown_and_stored_values` |
+
+Known limitation: in the 1904 date system, openpyxl reads a serial number below 1 as a time of day, not as a date in January 1904. This is tested and documented in `test_workbook_reading.py: Layout.test_a_serial_number_below_one_is_read_as_a_time_of_day`.
+
+### External references
+
+| Control | Evidence |
+|---|---|
+| Workbooks with external links are refused before any part is parsed; openpyxl is called with `keep_links=False` | `test_data_quality.py: RefusedFiles.test_workbooks_with_external_links_are_refused_unread` |
+| External XML entities need a document type declaration, which is refused in three layers: before reading, as each part is opened, and by defusedxml inside openpyxl | `test_workbook_reading.py: ArchiveChecks.test_a_document_type_declaration_in_any_part_is_refused` (case "external entity"), `DefenceInDepth` |
+| Data connections and embedded objects are reported, never opened; images are never decoded | `test_data_quality.py: RefusedFiles.test_workbooks_with_macros_are_refused_unread` (workbook facts); `test_workbook_reading.py: Text.test_images_stay_off_only_while_a_workbook_is_read` |
+
+### Unsupported formats
+
+| Control | Evidence |
+|---|---|
+| The content decides the format, not the file extension | `test_data_quality.py: RefusedFiles.test_content_decides_the_format_not_the_extension`; `test_data_quality_boundaries.py: Findings.test_a_workbook_named_csv_is_reported` |
+| Legacy `.xls`, encrypted Office files, binary `.xlsb`, macro-enabled workbooks, OpenDocument, compressed and other binary files are refused with advice | `test_data_quality.py: RefusedFiles.test_old_and_encrypted_office_files_and_other_formats`; `test_workbook_reading.py: ArchiveChecks.test_binary_workbooks_are_not_read`; `test_data_quality_boundaries.py: Findings.test_compressed_files_are_unsupported_not_office_files` |
+| Without openpyxl or defusedxml, or with an openpyxl version that was not reviewed, a workbook is refused with what to install or the advice to save a CSV copy; CSV keeps working | `test_workbook_reading.py: Availability`; `test_data_quality.py: RefusedFiles.test_without_the_optional_reader_a_workbook_is_refused_with_advice` |
+
+### Third-party packages
+
+| Control | Evidence |
+|---|---|
+| openpyxl 3.1.5, et-xmlfile 2.0.0 and defusedxml 0.7.1 are pinned with their SHA-256 hashes in `requirements/excel.txt` | `requirements/excel.txt`; the [dependency assessment](architecture.md#dependency-assessment) |
+| At run time the engine uses openpyxl only if its version starts with `3.1.` and defusedxml is active | `test_workbook_reading.py: Availability.test_a_reviewed_version_with_defusedxml_is_used` |
+
+## Problems found and fixed during M1
+
+| Problem | How it was found | Fix and test |
+|---|---|---|
+| A document type declaration after a comment longer than the parser's buffer was not seen. Expat 2.6 and later hold back a large token until more data arrives, and the check stopped reading before it came | A test with a 9,000-character comment | The parse is always finished. `ArchiveChecks.test_a_declaration_after_a_comment_is_found_and_binary_parts_pass` |
+| A workbook of 20 KB whose styles part held 800,000 empty elements made the profile use 534 MiB; larger parts of the same kind would need several GiB. openpyxl turns each element into objects of several hundred bytes, and the limits on the file and the archive do not see elements | Review of openpyxl's reading code, then measurement | Each part is measured as openpyxl opens it (`workbook_archive.py`). The same file is now refused in 0.4 s with a peak of 55 MiB. `ReaderMemory` |
+| openpyxl loads the relationship files of every worksheet and every chart sheet whole, from any folder, also in read-only mode | Review of openpyxl's reading code | Covered by the same measurement at the point of reading. `ReaderMemory.test_the_elements_of_all_parts_read_whole_count_together`, `ReaderMemory.test_a_chart_sheet_is_read_whole_and_limited_in_bytes` |
+| openpyxl parses every worksheet once while it loads a workbook, to find its size, and keeps each finished row and each element outside the rows until the end | Review of openpyxl's reading code | Every worksheet is scanned before openpyxl reads it; rows, elements per row and elements outside the rows are bounded. `SheetScan` |
+| A comment or text of any length before the first element was held in memory by the parser | Review | Refused after 1 MiB. `ArchiveChecks.test_a_part_must_start_its_first_element_within_the_first_mebibyte` |
+| A folder given as the file was read as an empty file on Windows but raised an error on Linux | Test on Windows | Only regular files are read. `ReadingTheFile.test_a_folder_is_not_read_on_any_system` |
+
+## Not verified
+
+- No independent security review or penetration test has been done.
+- No fuzzing beyond the random bytes and generated tables of `test_data_quality_properties.py`.
+- Linux and Python 3.10, 3.11 and 3.13 are tested only by CI, which has not run yet.
+- The measurement at the point of reading relies on two methods of openpyxl 3.1 (`read_strings` and `read_chartsheet`) and on how it opens parts. The version is pinned and checked at run time; a new openpyxl release needs a new review.
+- `without_images` changes a setting of openpyxl for the duration of a read. Two reads in threads of one process could interfere; run one profile per process.
+- The behaviour of the skill in the claude.ai sandbox (decision E) and whether Claude follows its instructions on untrusted data have not been tested.

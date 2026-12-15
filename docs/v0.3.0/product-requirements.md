@@ -21,7 +21,7 @@ Turn the campaign-specific calculator into a general statistical engine that rea
 
 ## Scope
 
-**In scope (recommended):** capabilities C-01 to C-15, C-22, C-23 and C-25 to C-28 of the [capability matrix](capability-matrix.md#summary-and-recommended-scope), with Excel limited by [decision A](README.md#decisions-that-need-the-product-owner).
+**In scope (recommended):** capabilities C-01 to C-15, C-22, C-23 and C-25 to C-28 of the [capability matrix](capability-matrix.md#summary-and-recommended-scope), with Excel limited by [decision A](README.md#decisions-of-the-product-owner). Decision F of 2026-12-15 made these 21 a maximum and set the [minimum viable scope](capability-matrix.md#minimum-viable-scope).
 
 **Out of scope for v0.3.0:** ANOVA, nonparametric tests, multiple regression and images of charts (deferred); a website, an API, a Copilot integration, other AI providers, paid editions and any hosted service (strategic directions only); imputation of missing values (not planned: the engine reports, the user decides).
 
@@ -71,17 +71,17 @@ Status words are defined in the [overview](README.md#status-words). The requirem
 |---|---|---|---|---|
 | V3-R-01 | Read any delimited text file with comma, semicolon, tab or pipe, keeping every cell as written | Tests for each delimiter, quoting, line ends and blank lines pass; generated tables in 4 delimiters and 3 encodings give identical reports | C-01 | Implemented and tested |
 | V3-R-02 | Never guess an encoding or a delimiter | Non-UTF-8 files without a byte order mark and files with two possible delimiters give a `decision` finding | C-01 | Implemented and tested |
-| V3-R-03 | Never read, decompress or run the content of a workbook in M1; report macros, links, connections and embedded objects | Workbook tests pass; archives are refused by declared size, part count and ratio | C-02 | Implemented and tested |
+| V3-R-03 | Never read, decompress or run the content of a workbook in M1; report macros, links, connections and embedded objects | Workbook tests pass; archives are refused by declared size, part count and ratio | C-02 | Implemented and tested. Replaced for reading by V3-R-13 on 2026-12-15 (decision A); the archive checks still run before any workbook is read |
 | V3-R-04 | Report blank cells, space-only cells, possible missing-value codes and spreadsheet errors per column, without counting codes as missing | Tests and generated-table properties pass | C-04 | Implemented and tested |
 | V3-R-05 | Report the kinds of values per column; ambiguous numbers and dates stay ambiguous until the user decides | Kind tests pass; declared format and order resolve them | C-05 | Implemented and tested |
 | V3-R-06 | Report repeated records, records repeated after trimming, and missing, repeated and similar keys; never merge | Tests pass; counts agree with an independent count | C-03 | Implemented and tested |
 | V3-R-07 | Report formula-like cells, hidden characters, long text and possible personal data; repeat no cell values | Privacy test finds no cell text in the report | C-03 | Implemented and tested |
 | V3-R-08 | Refuse files above the limits before the work that the limit protects | Limit tests pass at and above each limit | C-01 to C-03 | Implemented and tested |
-| V3-R-09 | Every report has a contract name and version | Contract fields tested | Architecture | Implemented and tested for `profile` |
-| V3-R-10 | The engine imports only the standard library and no networking module | `test_engine_independence.py` passes | Architecture | Implemented and tested |
+| V3-R-09 | Every report has a contract name and version | Contract fields tested | Architecture | Implemented and tested for `profile` and the interface |
+| V3-R-10 | The engine imports only the standard library and no networking module | `test_engine_independence.py` passes | Architecture | Implemented and tested. Since decision B, the workbook reader may import its optional packages, and only when a workbook is read |
 | V3-R-11 | `audit` and `ab` keep every option and output field of v0.2.0 | The 251 tests of v0.2.0 pass unchanged | All | Tested |
-| V3-R-12 | The user declares the role of each column used in an analysis | Analysis commands refuse undeclared roles | C-05 | Planned (M1) |
-| V3-R-13 | Read `.xlsx` worksheets safely, or refuse them, per decision A | Depends on the decision | C-02 | Planned (M1) |
+| V3-R-12 | The user declares the role of each column used in an analysis | Analysis commands refuse undeclared roles | C-05 | Implemented and tested for `profile`, which records the roles and checks the values. The criterion applies to the analysis commands of M2 to M4 |
+| V3-R-13 | Read `.xlsx` worksheets safely, or refuse them, per decision A | Depends on the decision | C-02 | Implemented and tested with openpyxl and defusedxml, under the controls that decision A lists ([ADR-11](architecture.md#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package)) |
 | V3-R-14 | Describe numeric and categorical columns, with `n` and excluded cells | NIST certified values agree | C-06, C-07 | Planned (M2) |
 | V3-R-15 | Probabilities and quantiles of six distributions | Published values agree within the stated tolerance | C-08 | Planned (M2) |
 | V3-R-16 | Every estimate has an interval and a method name | Tests check every result | C-10, C-11 | Planned (M3) |
@@ -90,7 +90,10 @@ Status words are defined in the [overview](README.md#status-words). The requirem
 | V3-R-19 | Each result lists checked and user-confirmable assumptions | Constructed violations trigger each check | C-26 | Planned (M2 to M4) |
 | V3-R-20 | Each method has a reference entry with an original worked example | Index tests pass; a person read each cited section | C-28 | Planned (each method) |
 | V3-R-21 | A rules table maps question and design to the implemented methods | The design table written beforehand agrees | C-25 | Planned (M5) |
-| V3-R-22 | The skill text tells Claude to profile a file first and to ask for each decision | Development cases published | C-27 | Planned (M5) |
+| V3-R-22 | The skill text tells Claude to profile a file first and to ask for each decision | Development cases published | C-27 | Implemented in `SKILL.md` on the branch (M1) and tested for consistency with the engine; not evaluated: the development cases are M5 |
+| V3-R-23 | The report and the interface are described by versioned JSON Schemas, and every report matches its schema | Reports of many inputs pass a validator that does not come from the engine | Architecture | Implemented and tested (added 2026-12-15, decision C) |
+| V3-R-24 | Other programs can call the engine through an interface that needs no AI service, reads files by path only where allowed, and returns structured errors | Interface tests pass; responses match their schema | Architecture | Implemented and tested (added 2026-12-15, decision C) |
+| V3-R-25 | A report keeps successful processing apart from its findings and states what it does not establish | Every report has `processing`, `status`, `status_meaning` and `not_established` | C-03 | Implemented and tested (added 2026-12-15, the product owner's instruction) |
 
 ## Release acceptance criteria for v0.3.0
 
@@ -129,7 +132,7 @@ Assessed 2026-12-15. **Overall: not ready for a commercial offer.** That is expe
 | Milestone | Content | Exit criteria | Status |
 |---|---|---|---|
 | M0 | Baseline, requirements, architecture, plan | The records in this folder; decisions listed | Done on the branch; awaiting review |
-| M1 | Data foundation: CSV, Excel per decision A, data quality report, column roles, skill text for profiling | V3-R-01 to V3-R-13 | First part implemented and tested (V3-R-01 to V3-R-11) |
+| M1 | Data foundation: CSV, Excel per decision A, data quality report, column roles, skill text for profiling | V3-R-01 to V3-R-13; V3-R-23 to V3-R-25 added by decision C and the product owner's instruction | Implemented and tested on the branch; see the [M1 results](README.md#m1-results) |
 | M2 | Descriptive statistics, exploration, distributions | V3-R-14, V3-R-15, V3-R-19 for these methods | Not started; needs approval |
 | M3 | Estimation and one- and two-sample inference | V3-R-16, V3-R-17 | Not started |
 | M4 | Sample size and power | V3-R-18 | Not started |

@@ -1,11 +1,11 @@
 # Architecture: v0.3.0
 
-Prepared 2026-12-15 for milestone M0. It describes how the campaign calculator of v0.2.0 grows into a general statistical engine. The first layers (ingestion, validation, profiling and the data quality report) are implemented and tested on the branch `feature/v0.3.0-statistical-engine`. Everything else here is a plan.
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1. It describes how the campaign calculator of v0.2.0 grows into a general statistical engine. The first layers (ingestion of CSV files and `.xlsx` worksheets, validation, profiling, the data quality report and the application interface) are implemented and tested on the branch `feature/v0.3.0-statistical-engine`. Everything else here is a plan.
 
 ## Principles
 
 1. **The engine calculates; the AI layer explains.** Every number comes from deterministic code. The AI layer (today Claude with the skill text) chooses what to run, asks the user for decisions and words the result. It never replaces a number.
-2. **The engine runs alone.** It needs no language model, no AI subscription, no network connection and no external API. It is plain Python and is run from the command line or imported.
+2. **The engine runs alone.** It needs no language model, no AI subscription, no network connection and no external API. It is plain Python and is run from the command line or imported. Its core uses only the standard library; optional packages serve single capabilities, such as reading `.xlsx` worksheets, and the core works without them ([ADR-11](#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package)).
 3. **Local by default.** The engine reads files from the local disk and writes JSON to standard output. It sends nothing anywhere. A customer dataset is never transmitted to an external AI service without the customer's explicit authorization; this is a rule for every integration below.
 4. **Report, never transform.** Ambiguous data are reported and the user decides. The engine does not correct, remove, fill in or reinterpret values. A decision that changes a result is an explicit option, and it is repeated in the output.
 5. **Versioned contracts.** Every output names its contract and version. Field names and meanings of a published contract do not change within a major version.
@@ -31,19 +31,19 @@ Arrows point from a layer to the layers it uses. No lower layer imports a higher
 
 | Layer | Responsibility | Modules (under `.claude/skills/statistical-evidence/scripts/`) | Status |
 |---|---|---|---|
-| Ingestion | Read bytes within limits; recognise the format; decode without guessing; split records | `statevidence/input_file.py`, `delimited_table.py`, `workbook_check.py`; v0.2.0: `campaign_file.py` | Implemented and tested (CSV, workbook inspection) |
-| Validation | Say what each cell holds; find hidden characters, formula-like text, personal data | `cell_values.py`, `personal_data.py`; v0.2.0: `amounts.py`, `outcomes.py`, `customer_ids.py`, `untrusted_text.py` | Implemented and tested |
+| Ingestion | Read bytes within limits; recognise the format; decode without guessing; split records; read one worksheet of a workbook | `statevidence/input_file.py`, `delimited_table.py`, `workbook_check.py`, `workbook_archive.py`, `workbook_sheet.py`, `workbook_reader.py`; v0.2.0: `campaign_file.py` | Implemented and tested (CSV; `.xlsx` with the optional packages) |
+| Validation | Say what each cell holds; find hidden characters, formula-like text, personal data; check values against the roles the user declares | `cell_values.py`, `personal_data.py`, `column_roles.py`; v0.2.0: `amounts.py`, `outcomes.py`, `customer_ids.py`, `untrusted_text.py` | Implemented and tested |
 | Profiling | Summarise columns and duplicate records | `column_profile.py`, `duplicate_records.py` | Implemented and tested |
 | Statistical computation | Estimates, intervals, tests, power | v0.2.0: `proportions.py`, `comparison.py` | v0.2.0 methods released; the rest planned |
 | Method selection | Map a question and declared roles to a method | – | Planned (C-25) |
 | Assumption assessment | Checked and user-confirmable assumptions per method | v0.2.0: independence statement in `analyze.py` | Planned (C-26) |
 | Evidence and reference management | Method index, sources and licences | `references/methods_index.json`, `references/sources.md` | v0.2.0 released; entries for new methods planned |
 | Visualization | Chart data from results; images only in an application | – | Deferred (C-24) |
-| Structured results and reporting | Findings, status, contracts | `data_quality.py`, `quality_findings.py`; v0.2.0: `campaign_audit.py` | Data quality report implemented and tested |
-| AI interpretation | Ask, explain, cite, keep to the numbers | `SKILL.md` | v0.2.0 released; not changed on this branch |
-| Application integration | Command line; later other interfaces | `analyze.py` | `profile` command added; `audit` and `ab` unchanged |
+| Structured results and reporting | Findings, status, contracts and their JSON Schemas | `data_quality.py`, `quality_findings.py`, `schemas/`; v0.2.0: `campaign_audit.py` | Data quality report implemented and tested |
+| AI interpretation | Ask, explain, cite, keep to the numbers | `SKILL.md` | v0.2.0 released; on this branch, step 2 tells Claude to profile a table first and how to act on its status |
+| Application integration | Command line; the application interface for other callers | `analyze.py`, `interface.py` | `profile` command and interface added; `audit` and `ab` unchanged |
 
-A test (`tests/test_engine_independence.py`) checks principle 2: every engine module imports only the Python standard library and its own package, and none imports a networking module.
+A test (`tests/test_engine_independence.py`) checks principle 2: every engine module imports only the Python standard library and its own package, the workbook reader is imported only when a workbook is read, and no module imports a networking module.
 
 ## Contracts
 
@@ -51,9 +51,10 @@ A test (`tests/test_engine_independence.py`) checks principle 2: every engine mo
 
 | Interface | Form |
 |---|---|
-| `python scripts/analyze.py profile PATH [--encoding E] [--delimiter D] [--number-format F] [--date-order O] [--key COLUMN ...]` | Command line; JSON on standard output; exit status 2 with `Error: …` for invalid options or an unreadable path |
-| `statevidence.data_quality.profile_file(path, encoding=None, delimiter=None, number_format=None, date_order=None, key=(), limits=LIMITS)` | Python function for local files |
+| `python scripts/analyze.py profile PATH [--encoding E] [--delimiter D] [--number-format F] [--date-order O] [--key COLUMN ...] [--sheet NAME] [--header-row ROW] [--role COLUMN=ROLE ...]` | Command line; JSON on standard output; exit status 2 with `Error: …` for invalid options or an unreadable path |
+| `statevidence.data_quality.profile_file(path, …, limits=LIMITS, sheet=None, header_row=None, roles=None)` | Python function for local files |
 | `statevidence.data_quality.profile_bytes(data, file_name, …)` | Python function for data already in memory, such as an upload to a future application |
+| `statevidence.interface.handle(request, allow_paths=False, limits=LIMITS)` | The application interface: a request object in, a response object out ([ADR-15](#adr-15-a-provider-independent-application-interface)) |
 | `audit` and `ab` | Unchanged from v0.2.0 |
 
 Invalid options raise `ValueError` (exit status 2). Every problem with the file itself is part of the report, never an exception, so that an application can always show a result.
@@ -62,11 +63,14 @@ Invalid options raise `ValueError` (exit status 2). Every problem with the file 
 
 | Contract | Version | Produced by | Described in |
 |---|---|---|---|
-| `data_quality` | 1.0.0 | `profile` | [Data quality report](data-quality-report.md) |
+| `data_quality` | 1.0.0 | `profile` | [Data quality report](data-quality-report.md); schema `statevidence/schemas/data-quality-report-1.0.0.schema.json` |
+| Interface request and response | 1.0.0 | `interface.handle` | Schemas `interface-request-1.0.0.schema.json` and `interface-response-1.0.0.schema.json` in the same folder |
 | Campaign audit | v0.2.0 output, no contract field | `audit` | [references/methods.md](../../.claude/skills/statistical-evidence/references/methods.md) |
 | Two-proportion comparison | v0.2.0 output, no contract field | `ab` | [references/methods.md](../../.claude/skills/statistical-evidence/references/methods.md) |
 
 Version rules for a contract: **major** when a field is removed or renamed or its meaning changes; **minor** when a field or a finding code is added; **patch** when only wording changes. A consumer must ignore fields it does not know. The v0.2.0 outputs stay as they are; adding a contract field to them is a minor change that can be made when a method reuses them.
+
+The schemas use JSON Schema draft 2020-12. The tests check every report they produce against its schema with a validator in `tests/json_schema_subset.py`, which implements only the keywords the schemas use and refuses any other, so that no rule is skipped silently. Until v0.3.0 is released, version 1.0.0 can still change; the status names changed once on 2026-12-15 (D-57).
 
 ## Architecture decisions
 
@@ -84,7 +88,7 @@ Version rules for a contract: **major** when a field is removed or renamed or it
 
 ### ADR-04 Excel workbooks: inspect without opening
 
-**Status:** accepted for M1; reading is [decision A](README.md#decisions-that-need-the-product-owner). **Decision:** the engine reads only the ZIP archive's list of parts, with the sizes it declares. It reports macros, external links, data connections, embedded objects and worksheets, and refuses the workbook with advice to export a CSV copy. **Reason:** reading XML from an untrusted workbook needs protection against entity expansion and decompression bombs, and a correct reader of shared strings, dates and number formats is substantial work. **Alternative not chosen yet:** openpyxl with defusedxml, or an own reader.
+**Status:** superseded on 2026-12-15 by [ADR-11](#adr-11-read-xlsx-worksheets-with-openpyxl-as-an-optional-package); the checks it describes still run before any workbook is read. **Decision (first part of M1):** the engine reads only the ZIP archive's list of parts, with the sizes it declares. It reports macros, external links, data connections, embedded objects and worksheets, and refuses the workbook with advice to export a CSV copy. **Reason:** reading XML from an untrusted workbook needs protection against entity expansion and decompression bombs, and a correct reader of shared strings, dates and number formats is substantial work. **Alternative not chosen yet:** openpyxl with defusedxml, or an own reader.
 
 ### ADR-05 Encodings are never guessed
 
@@ -96,23 +100,72 @@ Version rules for a contract: **major** when a field is removed or renamed or it
 
 ### ADR-07 Limits are checked before work
 
-**Status:** accepted. **Decision:** size is checked before reading, declared archive sizes before decompression (nothing is decompressed in M1), and columns, records and cells while reading. **Measured** on 2026-12-15 on the development machine (Windows, Python 3.14, another job running): at 2,000,000 cells, profiling took 8 to 11 seconds with a peak working set of 162 to 444 MiB. Limits: 25 MiB, 1,000 columns, 500,000 records, 2,000,000 cells; archives up to 10,000 parts, 500 MiB declared size, and a compression ratio of 200 for parts over 1 MiB. The limits are a `Limits` value that an application can lower.
+**Status:** accepted. **Decision:** size is checked before reading, declared archive sizes before decompression (nothing is decompressed in M1), and columns, records and cells while reading. **Measured** on 2026-12-15 on the development machine (Windows, Python 3.14, another job running): at 2,000,000 cells, profiling took 8 to 11 seconds with a peak working set of 162 to 444 MiB. Limits: 25 MiB, 1,000 columns, 500,000 records, 2,000,000 cells; archives up to 10,000 parts, 500 MiB declared size, and a compression ratio of 200 for parts over 1 MiB. The limits are a `Limits` value that an application can lower. **Updated at the end of M1:** two limits for workbooks were added (ADR-13), and the CSV peaks fell to 151 to 315 MiB ([performance](performance.md)).
 
 ### ADR-08 Keep the engine inside the skill folder for v0.3.0
 
-**Status:** proposed; [decision C](README.md#decisions-that-need-the-product-owner). **Decision:** the engine stays at `.claude/skills/statistical-evidence/scripts/statevidence/`, where the skill package and the release process of v0.2.0 expect it. **Alternative:** move it to a top-level package (for example `src/statevidence`) and copy it into the skill at build time. That suits an API and other integrations, but changes packaging, CI and the release checks, so it belongs to the milestone that starts an API.
+**Status:** accepted on conditions (decision C, 2026-12-15); the conditions are met by ADR-02, ADR-15 and ADR-16. **Decision:** the engine stays at `.claude/skills/statistical-evidence/scripts/statevidence/`, where the skill package and the release process of v0.2.0 expect it. **Alternative:** move it to a top-level package (for example `src/statevidence`) and copy it into the skill at build time. That suits an API and other integrations, but changes packaging, CI and the release checks, so it belongs to the milestone that starts an API.
 
 ### ADR-09 Runtime dependencies for statistical methods
 
-**Status:** proposed; [decision B](README.md#decisions-that-need-the-product-owner). See the [dependency assessment](#dependency-assessment). **Recommendation:** standard-library core for the methods of v0.3.0, with SciPy and statsmodels as independent references in CI only (as in v0.2.0, D-06). This keeps the skill free of installations and keeps every reference independent of the implementation.
+**Status:** accepted with modifications (decision B, 2026-12-15). See the [dependency assessment](#dependency-assessment). **Decision:** dependencies are modular. The standard-library core must work without any optional package. NumPy, SciPy, statsmodels, pandas (for controlled data manipulation, never to interpret raw customer data) and, later, matplotlib are approved for evaluation; each needs the ten-point assessment of decision B and its own decision record before it is used. Working, verified calculations of v0.2.0 are not replaced without need, and results computed with a package are verified against published examples, analytical solutions or another independent implementation, never against the same package. **In M1** no statistical method uses a package; only the workbook reader does (ADR-11).
 
 ### ADR-10 Version number during development
 
 **Status:** accepted. **Decision:** `__version__` stays `0.2.0` on the development branch until the first v0.3.0 release candidate, as it did before v0.2.0-rc.1. **Reason:** the release tests tie the version to `SKILL.md` and the changelog, which change only for a candidate.
 
+### ADR-11 Read `.xlsx` worksheets with openpyxl as an optional package
+
+**Status:** accepted (decision A, 2026-12-15). **Decision:** one worksheet of an `.xlsx` workbook is read with openpyxl 3.1.5 in read-only mode, with `data_only=True`, `keep_vba=False` and `keep_links=False`, and only when defusedxml is active. The packages are optional and pinned with their hashes in `requirements/excel.txt`; without them, or with an openpyxl outside the reviewed 3.1 line, a workbook is refused with `excel_reader_unavailable` and CSV files work as before. Legacy `.xls`, binary `.xlsb`, macro-enabled and encrypted workbooks are refused.
+
+**Assessment, as decision A requires.** A reader of our own was not needed: every required control could be met around openpyxl.
+
+| Requirement of decision A | How it is met |
+|---|---|
+| Read-only processing; no formula or macro execution | Read-only mode; formulas are not calculated, because `data_only=True` reads the saved results and openpyxl has no calculation engine; macro-enabled workbooks are refused before reading |
+| ZIP validation before parsing; compressed and uncompressed size limits; decompression bombs | `workbook_check.py` checks the archive's directory: parts, declared sizes, compression ratio, repeated or encrypted parts ([ADR-07](#adr-07-limits-are-checked-before-work)) |
+| Worksheet, row, column and cell limits | A separate scan bounds rows, columns, positions and elements before openpyxl reads the worksheet ([ADR-12](#adr-12-check-openpyxl-against-a-separate-scan-of-the-worksheet)); parts read whole are bounded where they are opened ([ADR-13](#adr-13-limit-what-the-workbook-reader-holds-in-memory)) |
+| Explicit worksheet selection | With several worksheets, the user chooses with `--sheet` |
+| Formula detection; cached values handled explicitly | The scan counts formulas and formulas without saved results; both are findings |
+| No external resource retrieval; external links detected and rejected | Workbooks with external links are refused; any document type declaration, which external entities need, is refused before reading, as parts are opened, and by defusedxml |
+| Identifiers, leading zeros and number formats preserved; no silent conversion | Values keep the kind the workbook stores; differences between shown and stored values are findings |
+| Ambiguous dates and numbers | Dates use the workbook's date system; early 1900 dates, dates out of range and numbers beyond 15 digits are findings |
+| Actionable errors; CSV fallback | Every refusal says what to do, usually to save the worksheet as CSV UTF-8 |
+| Verification not only by openpyxl | Fixtures are written by hand from the Office Open XML parts (`tests/workbook_files.py`) with known expected values, and openpyxl's cells are compared with the separate scan |
+
+**Consequences.** Two packages to follow, licence notices to ship with them, and a dependency on internals of openpyxl 3.1 (ADR-13). openpyxl may be missing in the claude.ai sandbox; the skill then asks for a CSV copy.
+
+### ADR-12 Check openpyxl against a separate scan of the worksheet
+
+**Status:** accepted. **Decision:** before openpyxl reads a worksheet, `workbook_sheet.py` scans its XML once with the standard library's expat parser. It counts cells, formulas and saved results, the widest row and every position the reader will go through, and elements outside the rows; it refuses references outside the largest worksheet (1,048,576 rows by 16,384 columns), more rows than a worksheet has and rows of more elements than their cells could need. After reading, the cells openpyxl returned are compared with the scan; a difference refuses the workbook as damaged. **Reason:** decision A forbids relying only on openpyxl to verify its own reading, and openpyxl skips some damaged cells silently. **Cost:** about 3 to 5 seconds for a worksheet of 2,000,000 cells.
+
+### ADR-13 Limit what the workbook reader holds in memory
+
+**Status:** accepted. **Decision:** openpyxl gets a ZIP archive (`workbook_archive.CheckedArchive`) that measures each part where openpyxl opens it, before it parses it. Worksheets are read as streams and were scanned first. Every other part is limited to `max_part_bytes` (64 MiB), and its XML elements count, with the elements outside the rows of each worksheet, towards `max_workbook_elements` (500,000). The shared strings may not outnumber `max_cells`. A subclass of openpyxl's reader marks which parts it reads as shared strings and which as chart sheets. **Reason:** a 20 KB workbook made the profile use 534 MiB ([performance](performance.md#workbooks-built-to-exhaust-memory)); limits on the file and the archive do not see XML elements. **Alternatives not chosen:** limits by part name or folder, which openpyxl bypasses because it reads relationships and chart sheets from any path; patching openpyxl's parsers. **Consequence:** the engine depends on how openpyxl 3.1 opens parts and on two of its methods. The version is checked at run time, and a new release needs a new review.
+
+### ADR-14 A profile is not a verdict on the data
+
+**Status:** accepted (the product owner's instruction of 2026-12-15). **Decision:** the report keeps three things apart. `processing` says whether the file was profiled; `status` says what to do next (`no_findings`, `review_recommended`, `decisions_required`, `rejected`) and `status_meaning` says it in words; `not_established` lists what no profile shows: accuracy, completeness, suitability for a method and fitness for a decision. **Reason:** a status such as `ok` can be read as a statement that the data are correct. **Alternative not chosen:** a quality score, which would imply a judgement the engine cannot make.
+
+### ADR-15 A provider-independent application interface
+
+**Status:** accepted (decision C). **Decision:** `statevidence.interface.handle(request)` takes a request object (operation, input, options) and returns a response object (interface version, operation, `ok`, result, error), both plain JSON data described by versioned schemas. Content is passed as base64 with a file name; a file path is accepted only when the caller allows it, as the command line does, so that a service cannot be made to read its own files. Limits are the caller's, never the request's. Errors have codes (`invalid_request`, `unknown_operation`, `invalid_option`, `paths_not_allowed`, `input_too_large`, `file_not_found`, `file_not_readable`, `insufficient_memory`, `internal_error`) and never repeat the text of an engine fault. **Extension points:** a website or an API service calls `handle` behind its own authentication, quotas and logging; a new operation adds a name to `OPERATIONS` and a minor version of the interface. **Not built in M1:** a website, an HTTP API, Copilot integration.
+
+### ADR-16 A path to extract the engine into a package
+
+**Status:** accepted as the plan (decision C); nothing is moved in v0.3.0. **Decision:** the engine stays in the skill folder (ADR-08) and is kept ready to move: its modules import only each other and the standard library, the optional packages are imported only by `workbook_reader.py`, the schemas live inside the package, and no module imports the skill text or an AI service. **Steps when an API or a second integration needs it:**
+
+1. Move `statevidence/` to `src/statevidence/` with a `pyproject.toml` that declares the optional packages as an extra (for example `statevidence[excel]`).
+2. Build the skill package by copying the engine into the skill folder, and test that the copy is identical.
+3. Keep `scripts/analyze.py` as a thin command line over the package.
+4. Version the package with the engine; the contracts keep their own versions.
+5. Run the release checks of v0.2.0 against the built skill package, not the source tree.
+
+**Licensing.** The Community engine stays under the MIT licence; any other edition needs the product owner's approval.
+
 ## Dependency assessment
 
-Checked on PyPI on 2026-12-15: newest version, upload date, licence, supported Python versions and reported vulnerabilities. **No package was installed into the engine, and no code of these packages was reviewed.** "None reported" means that PyPI listed no known vulnerability for the newest version on that day.
+Checked on PyPI on 2026-12-15: newest version, upload date, licence, supported Python versions and reported vulnerabilities. "None reported" means that PyPI listed no known vulnerability for the newest version on that day. Only the workbook packages were installed, in test environments and with their hashes; their [ten-point assessment](#workbook-packages) follows the table. No other package was installed or reviewed.
 
 | Package | Newest | Uploaded | Licence | Python | Vulnerabilities | Would serve | Recommendation |
 |---|---|---|---|---|---|---|---|
@@ -125,9 +178,28 @@ Checked on PyPI on 2026-12-15: newest version, upload date, licence, supported P
 | [matplotlib](https://pypi.org/project/matplotlib/) | 3.11.2 | 2026-09-11 | PSF-based licence | ≥ 3.11 | None reported | Images of charts | Application layer only, not the engine |
 | [xlrd](https://pypi.org/project/xlrd/) | 2.0.2 | 2025-06-14 | BSD | – | None reported | Legacy `.xls` only | Not recommended; `.xls` stays refused |
 
-**Compatibility.** CI tests the engine on Python 3.10 to 3.14. The newest NumPy and SciPy need Python 3.12, and pandas 3.11, so a runtime dependency would either drop Python 3.10 and 3.11 or pin older releases. The skill's sandbox in claude.ai has packages whose versions are not documented; trial SE-34 would find them out.
+### Workbook packages
 
-**Security.** openpyxl's documentation says that by default it does not guard against "quadratic blowup or billion laughs" XML attacks and advises defusedxml. Python's own documentation says that Expat versions lower than 2.7.2 may be vulnerable to these attacks. Any XML reader must therefore run with protection and after the archive checks of ADR-07. Locked versions with hashes, as for the development tools of v0.2.0, would apply to every runtime package.
+Decision B asks for ten points for each package. They apply to the three packages that read workbooks (ADR-11).
+
+| Point | openpyxl 3.1.5 | et-xmlfile 2.0.0 | defusedxml 0.7.1 |
+|---|---|---|---|
+| 1. Licence | MIT | MIT; includes code from Python's standard library under the Python licence | Python Software Foundation licence |
+| 2. Python versions | 3.8 or later, as declared | 3.8 or later, as declared | 2.7 and 3.5 or later, as declared |
+| 3. Vulnerabilities | None reported on PyPI on 2026-12-15 | None reported on PyPI on 2026-12-15 | None reported on PyPI on 2026-12-15 |
+| 4. Maintenance and dependencies | Newest release, uploaded 2024-06-28; needs et-xmlfile | Newest release, uploaded 2024-10-25; no dependencies | Newest release, uploaded 2021-03-08; no dependencies |
+| 5. Version constraints | Pinned to 3.1.5 with its hash; at run time only a 3.1 release is used | Pinned with its hash | Pinned with its hash; at run time openpyxl must report it active |
+| 6. Intended use | Reading one worksheet of an `.xlsx` workbook in read-only mode; never writing | Needed by openpyxl; not used by the engine | Protecting openpyxl's XML parsing against entity expansion and external entities |
+| 7. Reproducible installation | `python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt`; all three are pure-Python wheels, one file for every system | Same | Same |
+| 8. Independent verification | Hand-written fixtures with known values, adversarial files, and the separate scan of ADR-12 | Not tested on its own | A test turns off the engine's own two checks and shows defusedxml refusing an entity declaration; with the standard library's parser in its place, the same workbook is read |
+| 9. Behaviour when unavailable | The workbook is refused with `excel_reader_unavailable`, which names what is missing; CSV files are not affected | As for openpyxl, which cannot be imported without it | The workbook is refused; openpyxl is never used without it |
+| 10. Decision record | ADR-11, ADR-13; D-54 | ADR-11 | ADR-11 |
+
+The packages are not part of the skill package: the user, or the environment that runs the skill, installs them. Their licence texts therefore do not need to ship with the skill.
+
+**Compatibility.** CI tests the engine on Python 3.10 to 3.14. The newest NumPy and SciPy need Python 3.12, and pandas 3.11, so a runtime dependency would either drop Python 3.10 and 3.11 or pin older releases. The skill's sandbox in claude.ai has packages whose versions are not documented; decision E asks the product owner to check them by hand.
+
+**Security.** openpyxl's documentation says that by default it does not guard against "quadratic blowup or billion laughs" XML attacks and advises defusedxml. Python's own documentation says that Expat versions lower than 2.7.2 may be vulnerable to these attacks. Any XML reader must therefore run with protection and after the archive checks of ADR-07. Locked versions with hashes, as for the development tools of v0.2.0, apply to every runtime package. The workbook reader meets this with ADR-11 to ADR-13 and the record of [security verification](security-verification.md).
 
 **Maintenance.** Each package adds updates to follow, licence notices to ship and a supply-chain risk. openpyxl and defusedxml had no new release for more than 18 months and 5 years at the check; that is not a defect, but their maintenance cannot be assumed.
 

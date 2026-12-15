@@ -28,9 +28,9 @@ class CapabilityMatrix(unittest.TestCase):
     def setUp(self):
         self.text = (PLANNING / 'capability-matrix.md').read_text(encoding='utf-8')
 
-    def test_each_of_the_28_capabilities_has_the_14_attributes_in_order(self):
+    def test_each_of_the_30_capabilities_has_the_14_attributes_in_order(self):
         sections = re.split(r'\n## (C-\d\d) ', self.text)[1:]
-        self.assertEqual(sections[::2], [f'C-{number:02d}' for number in range(1, 29)])
+        self.assertEqual(sections[::2], [f'C-{number:02d}' for number in range(1, 31)])
         for name, body in zip(sections[::2], sections[1::2]):
             with self.subTest(capability=name):
                 rows = [line.split('|')[1].strip() for line in body.splitlines() if line.startswith('| ')]
@@ -38,7 +38,7 @@ class CapabilityMatrix(unittest.TestCase):
 
     def test_the_summary_lists_every_capability_once(self):
         listed = [row[0] for row in table_rows(self.text, '## Summary and recommended scope')]
-        self.assertEqual(listed, [f'C-{number:02d}' for number in range(1, 29)])
+        self.assertEqual(listed, [f'C-{number:02d}' for number in range(1, 31)])
 
 
 class DataQualityReport(unittest.TestCase):
