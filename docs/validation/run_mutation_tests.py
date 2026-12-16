@@ -12,7 +12,10 @@ Each listed mutant has a category (D-94): equivalent; platform_dependent, when
 the argument holds only on CPython (K-42); or nonfunctional, when only memory or
 time can differ (K-41). The report counts the documented survivors by category.
 
-Works on a temporary copy, so the working tree is never mutated.
+Works on temporary copies, so the working tree is never mutated. The run lists
+every mutant once, runs them and checks that each has exactly one result before
+it counts anything, with the same checks as the sharded run in CI
+(mutation_shards.py, D-102).
 
 While it runs, it writes to stderr every 10 minutes how many mutants each share has
 finished, with the memory available, the free swap and the load where the system
@@ -48,11 +51,12 @@ SAMPLE_SECONDS = 5
 STARTED = time.monotonic()
 COSMIC_RAY = (sys.executable, '-m', 'cosmic_ray.cli')
 # -B: a cached .pyc could hide a mutant written within the same second.
+TEST_COMMAND = '-B -m unittest discover -s tests -f'
 CONFIG = '''[cosmic-ray]
 module-path = {modules}
 timeout = {timeout}
 excluded-modules = []
-test-command = "{python} -B -m unittest discover -s tests -f"
+test-command = "{python} ''' + TEST_COMMAND + '''"
 [cosmic-ray.distributor]
 name = "local"
 '''
@@ -75,28 +79,74 @@ def cosmic_ray(folder, *arguments):
     return run.stdout
 
 
-def keep_only_share(session, worker, workers):
-    """Leave every n-th mutant in this copy's session, so copies can run side by side."""
+def mutant_id(module_path, operator_name, occurrence):
+    """The name of a mutant: the same for the same code in every copy and on every machine."""
+    return f'{Path(module_path).as_posix()}|{operator_name}|{int(occurrence)}'
+
+
+def item_id(item):
+    mutation = item.mutations[0]
+    return mutant_id(mutation.module_path, mutation.operator_name, mutation.occurrence)
+
+
+def canonical_order(identifier):
+    module, operator, occurrence = identifier.split('|')
+    return module, operator, int(occurrence)
+
+
+def list_mutants(workspace):
+    """Every mutant of the engine, once, in canonical order: the inventory."""
     from cosmic_ray.work_db import WorkDB, use_db
+    folder = Path(workspace) / 'inventory'
+    copy_repository(folder)
+    cosmic_ray(folder, 'init', 'mutation.toml', 'session.sqlite')
+    with use_db(str(folder / 'session.sqlite'), WorkDB.Mode.open) as database:
+        return sorted((item_id(item) for item in database.work_items), key=canonical_order)
+
+
+def keep_only(session, identifiers):
+    """Leave only the named mutants in this copy's session, so copies can run side by side."""
+    from cosmic_ray.work_db import WorkDB, use_db
+    wanted = set(identifiers)
     with use_db(str(session), WorkDB.Mode.open) as database:
-        items = sorted(database.work_items, key=lambda item: (
-            str(item.mutations[0].module_path), item.mutations[0].operator_name,
-            item.mutations[0].occurrence))
+        items = {item_id(item): item for item in database.work_items}
+        absent = wanted - items.keys()
+        if absent:
+            raise SystemExit(f'{len(absent)} mutants of the inventory do not exist in this copy, '
+                             f'such as {sorted(absent)[0]}')
         database.clear()
-        database.add_work_items(items[worker::workers])
+        database.add_work_items([items[identifier] for identifier in sorted(wanted, key=canonical_order)])
 
 
-def run_share(workspace, worker, workers):
+def run_share(workspace, worker, identifiers):
     folder = Path(workspace) / f'copy{worker}'
     copy_repository(folder)
     cosmic_ray(folder, 'init', 'mutation.toml', 'session.sqlite')
-    keep_only_share(folder / 'session.sqlite', worker, workers)
+    keep_only(folder / 'session.sqlite', identifiers)
     if worker == 0:
         cosmic_ray(folder, 'baseline', 'mutation.toml')
     cosmic_ray(folder, 'exec', 'mutation.toml', 'session.sqlite')
     lines = cosmic_ray(folder, 'dump', 'session.sqlite').splitlines()
     log(f'share {worker} finished: {count_rows(folder / "session.sqlite", "work_results")} mutants')
     return [describe(*json.loads(line)) for line in lines if line.strip()]
+
+
+def run_mutants(workspace, identifiers, workers):
+    """Run the named mutants in interleaved shares, one copy of the repository each.
+
+    Returns the results and what could be measured of the machine (memory_used)."""
+    stop, measured = threading.Event(), {}
+    reporter = threading.Thread(target=report_progress, args=(workspace, workers, stop, measured), daemon=True)
+    reporter.start()
+    try:
+        with ThreadPoolExecutor(workers) as pool:
+            shares = pool.map(lambda worker: run_share(workspace, worker, identifiers[worker::workers]),
+                              range(workers))
+            mutants = [mutant for share in shares for mutant in share]
+    finally:
+        stop.set()
+        reporter.join()
+    return mutants, memory_used(measured)
 
 
 def log(message):
@@ -112,13 +162,19 @@ def count_rows(session, table):
         return '?'
 
 
-def system_load():
-    """Memory available, free swap and load, where the system reports them (Linux does)."""
-    parts = []
+def meminfo():
+    """The fields of /proc/meminfo in bytes, where the system has it (Linux does)."""
     with contextlib.suppress(OSError, ValueError, IndexError):
         fields = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
-        parts += [f'{name} {int(fields[name].split()[0]) / 2**20:.1f} GiB'
-                  for name in ('MemAvailable', 'SwapTotal', 'SwapFree') if name in fields]
+        return {name: int(value.split()[0]) * 1024 for name, value in fields.items()}
+    return {}
+
+
+def system_load():
+    """Memory available, free swap and load, where the system reports them (Linux does)."""
+    fields = meminfo()
+    parts = [f'{name} {fields[name] / 2**30:.1f} GiB'
+             for name in ('MemAvailable', 'SwapTotal', 'SwapFree') if name in fields]
     with contextlib.suppress(OSError, AttributeError):
         parts.append('load {:.1f} {:.1f} {:.1f}'.format(*os.getloadavg()))
     return '; '.join(parts)
@@ -126,18 +182,19 @@ def system_load():
 
 def free_memory():
     """MemAvailable and SwapFree in bytes, where the system reports them (Linux does)."""
-    with contextlib.suppress(OSError, ValueError, IndexError):
-        fields = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
-        return {name: int(fields[name].split()[0]) * 1024 for name in ('MemAvailable', 'SwapFree') if name in fields}
-    return {}
+    fields = meminfo()
+    return {name: fields[name] for name in ('MemAvailable', 'SwapFree') if name in fields}
 
 
-def report_progress(workspace, workers, stop):
-    """Sample memory every SAMPLE_SECONDS, so that a peak of one mutant is not missed between reports."""
+def report_progress(workspace, workers, stop, measured):
+    """Sample memory every SAMPLE_SECONDS, so that a peak of one mutant is not missed between reports.
+
+    The lowest values of the whole run are left in measured."""
     next_report, lowest = time.monotonic() + PROGRESS_SECONDS, {}
     while not stop.wait(SAMPLE_SECONDS):
         for name, value in free_memory().items():
             lowest[name] = min(value, lowest.get(name, value))
+            measured[name] = min(value, measured.get(name, value))
         if time.monotonic() < next_report:
             continue
         shares = [f'{count_rows(folder, "work_results")}/{count_rows(folder, "work_items")}'
@@ -149,13 +206,32 @@ def report_progress(workspace, workers, stop):
         next_report, lowest = next_report + PROGRESS_SECONDS, {}
 
 
+def memory_used(measured):
+    """Peak memory where the system reports it: the largest single process of the run, and the
+    lowest memory available and free swap of the machine. None where it cannot be measured."""
+    largest = None
+    with contextlib.suppress(ImportError):
+        import resource
+        # ru_maxrss of the children: kibibytes on Linux, bytes on macOS.
+        scale = 1 if sys.platform == 'darwin' else 1024
+        largest = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * scale
+    total = meminfo().get('MemTotal')
+
+    def gib(value):
+        return None if value is None else round(value / 2**30, 2)
+    return {'largest_process_gib': gib(largest), 'memory_total_gib': gib(total),
+            'lowest_memory_available_gib': gib(measured.get('MemAvailable')),
+            'lowest_swap_free_gib': gib(measured.get('SwapFree'))}
+
+
 def describe(item, result):
     mutation = item['mutations'][0]
     if result is None or result['worker_outcome'] != 'normal':
         raise SystemExit(f'A mutant did not run normally: {mutation} {result}')
     changed = [line for line in result['diff'].splitlines()
                if line[:1] in '+-' and line[:3] not in ('+++', '---')]
-    return {'file': Path(mutation['module_path']).name, 'line': mutation['start_pos'][0],
+    return {'id': mutant_id(mutation['module_path'], mutation['operator_name'], mutation['occurrence']),
+            'file': Path(mutation['module_path']).name, 'line': mutation['start_pos'][0],
             'operator': mutation['operator_name'].removeprefix('core/'),
             'occurrence': mutation['occurrence'], 'outcome': result['test_outcome'],
             # Cosmic Ray counts a mutant that exceeds the timeout as killed; such kills are counted apart.
@@ -168,12 +244,30 @@ def identity(mutant):
     return mutant['file'], mutant['original'], mutant['mutant']
 
 
+def equivalence_problems(explained):
+    """What is wrong with the records of equivalent_mutants.json; empty if nothing."""
+    if not isinstance(explained, list) or not explained:
+        return [f'{EQUIVALENT_MUTANTS.name} must be a non-empty list of records']
+    problems, seen = [], set()
+    for number, entry in enumerate(explained, 1):
+        fields = ('file', 'original', 'mutant', 'reason')
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(name), str) and entry[name].strip()
+                                                  for name in fields):
+            problems.append(f'record {number} needs a non-empty file, original, mutant and reason: {entry!r:.200}')
+        elif entry.get('category') not in CATEGORIES:
+            problems.append(f'record {number} has no known category ({", ".join(CATEGORIES)}): {entry!r:.200}')
+        elif identity(entry) in seen:
+            problems.append(f'record {number} repeats an earlier record: {entry!r:.200}')
+        else:
+            seen.add(identity(entry))
+    return problems
+
+
 def summarize(mutants, explained):
+    problems = equivalence_problems(explained)
+    if problems:
+        raise SystemExit(f'{len(problems)} records of {EQUIVALENT_MUTANTS.name} are invalid, such as {problems[0]}')
     survivors = [m for m in mutants if m['outcome'] == 'survived']
-    unknown = [entry for entry in explained if entry.get('category') not in CATEGORIES]
-    if unknown:
-        raise SystemExit(f'{len(unknown)} entries of {EQUIVALENT_MUTANTS.name} have no known category, '
-                         f'such as {unknown[0]}')
     reasons = {identity(entry): entry['reason'] for entry in explained}
     categories = {identity(entry): entry['category'] for entry in explained}
     stale = set(reasons) - {identity(m) for m in survivors}
@@ -193,26 +287,16 @@ def summarize(mutants, explained):
 
 
 def main():
+    import mutation_shards as shards
     parser = argparse.ArgumentParser(description='Mutation score of the calculation engine')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--report', type=Path, help='also write the full result to this JSON file')
     options = parser.parse_args()
-    stop = threading.Event()
-    with tempfile.TemporaryDirectory() as workspace, ThreadPoolExecutor(options.workers) as pool:
-        threading.Thread(target=report_progress, args=(workspace, options.workers, stop), daemon=True).start()
-        try:
-            shares = pool.map(lambda worker: run_share(workspace, worker, options.workers),
-                              range(options.workers))
-            mutants = [mutant for share in shares for mutant in share]
-        finally:
-            stop.set()
-    explained = json.loads(EQUIVALENT_MUTANTS.read_text(encoding='utf-8'))
-    summary = summarize(mutants, explained)
-    if options.report:
-        options.report.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(summary, indent=2))
-    if summary['stale_explanations'] or summary['score_without_equivalents_percent'] < MINIMUM_SCORE:
-        sys.exit(1)
+    with tempfile.TemporaryDirectory() as workspace:
+        inventory = shards.build_inventory(list_mutants(workspace))
+        record = shards.run_shard(inventory, 0, 1, options.workers, Path(workspace) / 'run')
+    summary = shards.aggregate(inventory, [record], 1, shards.read_equivalence_records())
+    shards.finish(summary, options.report)
 
 
 if __name__ == '__main__':

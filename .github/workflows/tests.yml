@@ -134,11 +134,13 @@ jobs:
           echo "Windows $WINDOWS"
           test -n "$LINUX" && test "$LINUX" = "$WINDOWS"
 
-  mutation:
-    name: Mutation score
+  # The mutation run in four shards on four runners (D-102). Every shard runs its mutants as a run
+  # on one machine does: the same Cosmic Ray settings, test command and 30-second limit, and 4 workers
+  # on the runner's 4 processors. 'Mutation score' counts only if every mutant has exactly one result.
+  mutation-inventory:
+    name: Mutation inventory
     runs-on: ubuntu-latest
-    # M2 has 9,624 mutants; 39 minutes on 16 workers of the development machine, 4 workers here (D-88).
-    timeout-minutes: 240
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,17 +152,86 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
           python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
-      - name: Generated mutants (fails below 85%)
+      - name: List every mutant once
+        run: python docs/validation/mutation_shards.py inventory mutation-inventory.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-inventory
+          path: mutation-inventory.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  mutation-shard:
+    name: Mutation shard ${{ matrix.shard }} of 4
+    needs: mutation-inventory
+    runs-on: ubuntu-latest
+    # A quarter of the mutants with 4 workers on the runner's 4 processors (D-102).
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install the locked tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-inventory
+      - name: Run the mutants of this shard
         env:
           STATEVIDENCE_REQUIRE_EXCEL: '1'
-        run: python docs/validation/run_mutation_tests.py --workers 4
+          SHARD: ${{ matrix.shard }}
+        run: python docs/validation/mutation_shards.py shard mutation-inventory.json "$SHARD" 4 "mutation-shard-$SHARD.json" --workers 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-shard-${{ matrix.shard }}
+          path: mutation-shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  mutation:
+    name: Mutation score
+    needs: [mutation-inventory, mutation-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutation-*
+          path: mutation-results
+          merge-multiple: true
+      - name: Every mutant exactly once, then the scores (fails below 85%)
+        run: python docs/validation/mutation_shards.py aggregate mutation-results 4 --report mutation-score.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-score
+          path: mutation-score.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
   # The only check that branch protection needs. Its name must not change.
   release-quality-gate:
     name: Release Quality Gate
     # A skipped check counts as passed on GitHub, so this job must always run.
     if: ${{ always() }}
-    needs: [unit-tests, validation, documents, packages, reproducible, mutation]
+    needs: [unit-tests, validation, documents, packages, reproducible, mutation-inventory, mutation-shard, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
