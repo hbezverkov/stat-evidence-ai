@@ -1,0 +1,943 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:inference:1.0.0",
+  "title": "Inference report",
+  "description": "Estimates, tests and intervals for one or two samples, each with its question, hypotheses, data, exclusions, assumptions, method, level, interval, effect, interpretation, limitations and references, or a reason in place of numbers. A result rests on the assumptions it lists.",
+  "type": "object",
+  "properties": {
+    "report": {
+      "const": "inference"
+    },
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "rejected",
+        "decisions_required",
+        "completed"
+      ]
+    },
+    "status_meaning": {
+      "type": "string"
+    },
+    "scope": {
+      "const": "This report estimates population parameters and tests the hypotheses the user stated, under the assumptions listed with each result. It does not show causes, and a test that does not reject a hypothesis does not show that the hypothesis is true."
+    },
+    "decisions": {
+      "type": "object",
+      "properties": {
+        "encoding": {},
+        "delimiter": {},
+        "number_format": {},
+        "date_order": {},
+        "key": {},
+        "sheet": {},
+        "header_row": {},
+        "roles": {},
+        "significance_level": {
+          "type": "number"
+        },
+        "adjustment": {
+          "enum": [
+            "none",
+            "bonferroni"
+          ]
+        },
+        "analyses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "significance_level",
+        "adjustment",
+        "analyses"
+      ],
+      "additionalProperties": false
+    },
+    "multiple_comparisons": {
+      "type": "object",
+      "properties": {
+        "analyses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adjustment": {
+          "enum": [
+            "none",
+            "bonferroni"
+          ]
+        },
+        "family_significance_level": {
+          "type": "number"
+        },
+        "per_analysis_significance_level": {
+          "type": "number"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/reference"
+            }
+          ]
+        }
+      },
+      "required": [
+        "analyses",
+        "tests",
+        "adjustment",
+        "family_significance_level",
+        "per_analysis_significance_level",
+        "note",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    },
+    "required_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "reason": {
+            "enum": [
+              "ambiguous_number_format",
+              "independence_not_confirmed",
+              "mixed_currencies",
+              "mixed_number_formats",
+              "mixed_numbers_and_percentages",
+              "non_finite_number",
+              "not_a_number",
+              "other_number_format",
+              "outliers_need_review",
+              "outside_supported_range",
+              "spreadsheet_error",
+              "table_needs_decision",
+              "too_many_characters",
+              "undeclared_missing_code",
+              "units_differ"
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "resolution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "analysis",
+          "column",
+          "reason",
+          "count",
+          "records",
+          "resolution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conventions": {
+      "const": {
+        "difference": "first minus second, in the order the user lists the groups or the columns",
+        "interval": "two-sided for a two-sided test; for a one-sided test, the one bound that matches it (lower for greater, upper for less); null marks the side without a bound",
+        "welch_degrees_of_freedom": "Welch-Satterthwaite, computed exactly and rounded once; they can be fractional",
+        "exact_binomial_two_sided": "the sum of the probabilities of every count no more likely than the one observed, compared exactly, the rule of the released Fisher test",
+        "null_value": "read as the shortest decimal that rounds to the number given, so 0.1 is one tenth",
+        "rejection": "a p-value below the significance level",
+        "outliers": "potential outliers by the quartile fences of the exploration report; never removed"
+      }
+    },
+    "limitations": {
+      "const": [
+        "Each result rests on its assumptions. The engine checks what the data can show and lists what only the user can confirm.",
+        "Records are taken as given: duplicates count in every statistic unless the user removes them in a copy of the file.",
+        "Each number is read as the decimal it shows, and each result is rounded once to the nearest double-precision number. Accuracy is claimed only within the tested conditions.",
+        "Analyses run in separate requests are not counted for multiple comparisons."
+      ]
+    },
+    "disclosure": {
+      "$ref": "disclosure-1.0.0.schema.json"
+    },
+    "data_quality": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "data-quality-report-1.0.0.schema.json"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "analysis": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "method": {
+          "enum": [
+            "one_mean_t_interval",
+            "one_sample_t_test",
+            "welch_two_sample_t",
+            "paired_t",
+            "one_proportion_exact_test",
+            "one_proportion_score_test",
+            "wilson_interval"
+          ]
+        },
+        "method_name": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "reported",
+            "decision_required",
+            "not_computable",
+            "withheld"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "below_disclosure_threshold",
+                "column_needs_decision",
+                "degrees_of_freedom_above_limit",
+                "empty_group",
+                "file_rejected",
+                "independence_not_confirmed",
+                "needs_two_values",
+                "no_trials",
+                "no_variation",
+                "not_computable",
+                "outliers_need_review",
+                "outside_double_range",
+                "outside_supported_range",
+                "success_failure_condition_not_met",
+                "table_needs_decision",
+                "too_many_trials_for_exact_test",
+                "units_differ"
+              ]
+            }
+          ]
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "hypotheses": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "null": {
+                  "type": "string"
+                },
+                "alternative": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "null",
+                "alternative"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "enum": [
+                "file",
+                "summary",
+                "counts"
+              ]
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "group_column": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "samples": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sample"
+              }
+            }
+          },
+          "required": [
+            "source",
+            "columns",
+            "group_column",
+            "samples"
+          ],
+          "additionalProperties": false
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "empty": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "declared_missing_code": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outside_the_groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pair_incomplete": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        },
+        "method_rationale": {
+          "type": "string"
+        },
+        "significance_level": {
+          "type": "number"
+        },
+        "confidence_level": {
+          "type": "number"
+        },
+        "estimate": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "standard_error": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "critical_value": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "standard_error",
+                "critical_value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "test": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/test"
+            }
+          ]
+        },
+        "confidence_interval": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/interval"
+            }
+          ]
+        },
+        "effect_size": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/effect_size"
+            }
+          ]
+        },
+        "interpretation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/interpretation"
+            }
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "data_quality": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "count": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "count",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "analysis",
+        "method",
+        "method_name",
+        "status",
+        "reason",
+        "resolution",
+        "question",
+        "hypotheses",
+        "data",
+        "excluded",
+        "assumptions",
+        "method_rationale",
+        "significance_level",
+        "confidence_level",
+        "estimate",
+        "test",
+        "confidence_interval",
+        "effect_size",
+        "interpretation",
+        "limitations",
+        "references",
+        "data_quality"
+      ],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "sample",
+            "first_group",
+            "second_group",
+            "differences"
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "n": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "successes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "standard_deviation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "label",
+        "n",
+        "successes",
+        "mean",
+        "standard_deviation"
+      ],
+      "additionalProperties": false
+    },
+    "assumption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "independent_observations",
+            "random_sample",
+            "pairs_belong_together",
+            "enough_expected_counts",
+            "approximately_normal_mean"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "confirmed_by_user",
+            "not_confirmed",
+            "user_to_confirm",
+            "checked_met",
+            "checked_not_met",
+            "reviewed_by_user"
+          ]
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "potential_outliers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "skewness": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "status",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    "test": {
+      "type": "object",
+      "properties": {
+        "statistic_name": {
+          "enum": [
+            "t",
+            "z",
+            "number_of_successes"
+          ]
+        },
+        "statistic": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "statistic_not_available": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "degrees_of_freedom": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "null_value": {
+          "type": "number"
+        },
+        "alternative": {
+          "enum": [
+            "two_sided",
+            "greater",
+            "less"
+          ]
+        },
+        "p_value": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "p_value_not_available": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "adjusted_p_value": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "statistic_name",
+        "statistic",
+        "statistic_not_available",
+        "degrees_of_freedom",
+        "null_value",
+        "alternative",
+        "p_value",
+        "p_value_not_available",
+        "adjusted_p_value"
+      ],
+      "additionalProperties": false
+    },
+    "interval": {
+      "type": "object",
+      "properties": {
+        "sides": {
+          "enum": [
+            "two_sided",
+            "lower_bound",
+            "upper_bound"
+          ]
+        },
+        "confidence_level": {
+          "type": "number"
+        },
+        "lower": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sides",
+        "confidence_level",
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "effect_size": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "enum": [
+            "difference_from_null_value",
+            "difference_from_null_proportion",
+            "difference_in_means",
+            "mean_paired_difference"
+          ]
+        },
+        "reference": {
+          "type": "number"
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "interval": {
+          "$ref": "#/$defs/interval"
+        }
+      },
+      "required": [
+        "measure",
+        "reference",
+        "estimate",
+        "interval"
+      ],
+      "additionalProperties": false
+    },
+    "interpretation": {
+      "type": "object",
+      "properties": {
+        "conclusion": {
+          "enum": [
+            "evidence_against_null",
+            "insufficient_evidence_against_null",
+            "estimation_only"
+          ]
+        },
+        "statistical": {
+          "type": "string"
+        },
+        "practical_reading": {
+          "enum": [
+            "not_assessed",
+            "important",
+            "negligible",
+            "inconclusive"
+          ]
+        },
+        "practical": {
+          "type": "string"
+        },
+        "causal": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conclusion",
+        "statistical",
+        "practical_reading",
+        "practical",
+        "causal"
+      ],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      },
+      "required": [
+        "title",
+        "section",
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "report",
+    "contract_version",
+    "engine_version",
+    "status",
+    "status_meaning",
+    "scope",
+    "decisions",
+    "multiple_comparisons",
+    "results",
+    "required_decisions",
+    "conventions",
+    "limitations",
+    "disclosure",
+    "data_quality"
+  ]
+}

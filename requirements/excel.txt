@@ -1,0 +1,13 @@
+# Written by hand on 2026-12-15 from the SHA-256 values that PyPI publishes for these wheels;
+# the same values were computed from the downloaded files. All three are pure-Python wheels,
+# so one file serves every system and Python 3.10 to 3.14. Review a new version before changing it.
+#    python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
+defusedxml==0.7.1 \
+    --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
+    # via -r requirements/excel.in
+et-xmlfile==2.0.0 \
+    --hash=sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa
+    # via openpyxl
+openpyxl==3.1.5 \
+    --hash=sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2
+    # via -r requirements/excel.in

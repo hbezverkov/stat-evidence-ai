@@ -40,6 +40,21 @@ def audit_rows(*rows, header=HEADER, **options):
     return audit_text('\n'.join((header, *rows)) + '\n', **options)
 
 
+def profile_bytes(data, name='data.csv', **options):
+    """The data quality report for bytes in memory. Tests of reading files use engine.profile_file."""
+    from statevidence.data_quality import profile_bytes as profile_data
+    return profile_data(data, name, **options)
+
+
+def profile_text(text, written_in='utf-8', **options):
+    return profile_bytes(text.encode(written_in), **options)
+
+
+def finding(report, code):
+    """The finding with this code, or None."""
+    return next((item for item in report['findings'] if item['code'] == code), None)
+
+
 def run_cli(*arguments):
     """Run the command line in-process. Return (exit status, stdout, stderr)."""
     stdout, stderr, status = io.StringIO(), io.StringIO(), 0

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:interface-request:1.0.0",
+  "title": "Request to interface.handle, interface 1.0.0",
+  "description": "A file is passed by its content. A path is accepted only where the caller allows it.",
+  "type": "object",
+  "properties": {
+    "operation": {
+      "enum": [
+        "data_quality_profile"
+      ]
+    },
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "content_base64": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file_name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "content_base64",
+            "file_name"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delimiter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "number_format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sheet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "header_row": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "roles": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "operation",
+    "input"
+  ],
+  "additionalProperties": false
+}

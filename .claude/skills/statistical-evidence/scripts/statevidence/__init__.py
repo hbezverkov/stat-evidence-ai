@@ -1,4 +1,4 @@
-"""StatEvidence calculation engine: campaign audits and comparisons of two proportions.
+"""StatEvidence calculation engine: campaign audits, comparisons of two proportions and data quality reports.
 
 Standard library only. The command line is ../analyze.py.
 """

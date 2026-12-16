@@ -3,102 +3,1883 @@
     "file": "proportions.py",
     "original": "if (type(successes) is not int or type(total) is not int",
     "mutant": "if (type(successes) != int or type(total) is not int",
-    "reason": "Two types are equal only if they are the same object."
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
   },
   {
     "file": "proportions.py",
     "original": "if (type(successes) is not int or type(total) is not int",
     "mutant": "if (type(successes) is not int or type(total) != int",
-    "reason": "Two types are equal only if they are the same object."
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
   },
   {
     "file": "proportions.py",
     "original": "or total <= 0 or not 0 <= successes <= total):",
     "mutant": "or total == 0 or not 0 <= successes <= total):",
-    "reason": "A negative total is still rejected, because no count can satisfy 0 <= successes <= total."
+    "reason": "A negative total is still rejected, because no count can satisfy 0 <= successes <= total.",
+    "category": "equivalent"
   },
   {
     "file": "proportions.py",
     "original": "for x in range(drawn + 1):",
     "mutant": "for x in range(drawn + 2):",
-    "reason": "The weight is 0 after x = drawn, so one more step adds nothing."
+    "reason": "The weight is 0 after x = drawn, so one more step adds nothing.",
+    "category": "equivalent"
   },
   {
     "file": "comparison.py",
     "original": "fisher_two_sided_p=test['two_sided_p'] if test['method'] == 'fisher_exact' else None,",
     "mutant": "fisher_two_sided_p=test['two_sided_p'] if test['method'] <= 'fisher_exact' else None,",
-    "reason": "The only other method name, pooled_two_proportion_z, sorts after fisher_exact."
+    "reason": "The only other method name, pooled_two_proportion_z, sorts after fisher_exact.",
+    "category": "equivalent"
   },
   {
     "file": "comparison.py",
     "original": "return interval_excludes_zero != (p_value < SIGNIFICANCE_LEVEL)",
     "mutant": "return interval_excludes_zero is not (p_value < SIGNIFICANCE_LEVEL)",
-    "reason": "Both sides are always True or False, which are single objects."
+    "reason": "Both sides are always True or False, which are single objects.",
+    "category": "equivalent"
   },
   {
     "file": "campaign_audit.py",
     "original": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']",
     "mutant": "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result <= 'invalid']",
-    "reason": "The other results, no, unknown and yes, all sort after invalid."
+    "reason": "The other results, no, unknown and yes, all sort after invalid.",
+    "category": "equivalent"
   },
   {
     "file": "campaign_file.py",
     "original": "if len(columns) != len(set(columns)) or not set(REQUIRED).issubset(columns):",
     "mutant": "if len(columns) > len(set(columns)) or not set(REQUIRED).issubset(columns):",
-    "reason": "A list never has fewer items than the set of its items."
+    "reason": "A list never has fewer items than the set of its items.",
+    "category": "equivalent"
   },
   {
     "file": "analyze.py",
     "original": "if options.command == 'audit':",
     "mutant": "if options.command >= 'audit':",
-    "reason": "The only other command, ab, sorts before audit."
+    "reason": "The only other command, ab, sorts before audit.",
+    "category": "equivalent"
   },
   {
     "file": "campaign_audit.py",
     "original": "subject = '1 group has' if small == 1 else f'{small} groups have'",
     "mutant": "subject = '1 group has' if small <= 1 else f'{small} groups have'",
-    "reason": "The line only runs when small is at least 1."
+    "reason": "The line only runs when small is at least 1.",
+    "category": "equivalent"
   },
   {
     "file": "customer_ids.py",
     "original": "return [ids for ids in groups.values() if len(ids) > 1]",
     "mutant": "return [ids for ids in groups.values() if len(ids) != 1]",
-    "reason": "A group always holds at least one ID."
+    "reason": "A group always holds at least one ID.",
+    "category": "equivalent"
   },
   {
     "file": "customer_ids.py",
     "original": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) > 1]",
     "mutant": "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) != 1]",
-    "reason": "The set is built from at least two IDs, so it is never empty."
+    "reason": "The set is built from at least two IDs, so it is never empty.",
+    "category": "equivalent"
   },
   {
     "file": "amounts.py",
     "original": "return (None, 'ambiguous_number_format') if len(values) > 1 else (values.pop(), None)",
     "mutant": "return (None, 'ambiguous_number_format') if len(values) != 1 else (values.pop(), None)",
-    "reason": "The function is only called with at least one reading."
+    "reason": "The function is only called with at least one reading.",
+    "category": "equivalent"
   },
   {
     "file": "amounts.py",
     "original": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark == ',' else ',')",
     "mutant": "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark <= ',' else ',')",
-    "reason": "The only other decimal mark, the point, sorts after the comma."
+    "reason": "The only other decimal mark, the point, sorts after the comma.",
+    "category": "equivalent"
   },
   {
     "file": "customer_ids.py",
     "original": "if len(set(map(SIMPLIFICATIONS[difference], ids))) == 1]",
     "mutant": "if len(set(map(SIMPLIFICATIONS[difference], ids))) <= 1]",
-    "reason": "The set is built from at least two IDs, so it is never empty."
+    "reason": "The set is built from at least two IDs, so it is never empty.",
+    "category": "equivalent"
   },
   {
     "file": "amounts.py",
     "original": "**(amount.readings if amount.problem == 'ambiguous_number_format' else {}))",
     "mutant": "**(amount.readings if amount.problem <= 'ambiguous_number_format' else {}))",
-    "reason": "Every other problem listed here sorts after ambiguous_number_format."
+    "reason": "Every other problem listed here sorts after ambiguous_number_format.",
+    "category": "equivalent"
   },
   {
     "file": "comparison.py",
     "original": "effect['caution'] = (f\"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change \"",
     "mutant": "effect['caution'] = (f\"Only {a} success{'' if a <= 1 else 'es'} in arm A: one more or one fewer would change \"",
-    "reason": "The line only runs when arm A has at least 1 success."
+    "reason": "The line only runs when arm A has at least 1 success.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+    "mutant": "sys.path.insert( 1, str(Path(__file__).resolve().parent))",
+    "reason": "Running a script puts its own folder first on the path already, so where the same folder is inserted again does not matter.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+    "mutant": "sys.path.insert( -1, str(Path(__file__).resolve().parent))",
+    "reason": "Running a script puts its own folder first on the path already, so where the same folder is inserted again does not matter.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'profile':",
+    "mutant": "if options.command >= 'profile':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; none sorts after profile.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "if __name__ == '__main__':",
+    "mutant": "if __name__ <= '__main__':",
+    "reason": "Run as a script, the name is __main__; imported, it is analyze, which sorts after __main__.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = list(amount.readings) if len(amount.readings) == 1 else [None]",
+    "mutant": "only = list(amount.readings) if len(amount.readings) <= 1 else [None]",
+    "reason": "Without a problem the amount has at least one reading, so the count is never 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "return Cell('percent' if percent else 'number', only[0], amount.currency)",
+    "mutant": "return Cell('percent' if percent else 'number', only[ -1], amount.currency)",
+    "reason": "The list has exactly one element.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+    "mutant": "year, month, day, hour, minute, second = (int(part or 1) for part in match.groups())",
+    "reason": "Only the seconds can be missing, and the default is only compared with 60; 0, 1 and -1 are all below it, and the parts are not returned.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+    "mutant": "year, month, day, hour, minute, second = (int(part or -1) for part in match.groups())",
+    "reason": "Only the seconds can be missing, and the default is only compared with 60; 0, 1 and -1 are all below it, and the parts are not returned.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "if len(year) == 2:",
+    "mutant": "if len(year) <= 2:",
+    "reason": "The pattern allows only two or four digits for the year.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = orders[0] if len(orders) == 1 else None",
+    "mutant": "only = orders[0] if len(orders) <= 1 else None",
+    "reason": "An empty list returns earlier, so the list has one or two orders.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "only = orders[0] if len(orders) == 1 else None",
+    "mutant": "only = orders[ -1] if len(orders) == 1 else None",
+    "reason": "The index is used only when the list has exactly one element.",
+    "category": "equivalent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "if only is None and first != second:",
+    "mutant": "if only is None and first is not second:",
+    "reason": "Day and month have at most two digits, and CPython, which CI uses, keeps one object for each integer from -5 to 256.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "cell_values.py",
+    "original": "return kind == 'text' and cell.startswith(FORMULA_STARTS)",
+    "mutant": "return kind >= 'text' and cell.startswith(FORMULA_STARTS)",
+    "reason": "The kinds that sort after text are two_digit_year and yes_no, which start with a digit or a letter, and whitespace_only, which is never checked for formulas.",
+    "category": "equivalent"
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if len(self.first_records[category]) < LISTED_RECORDS:",
+    "mutant": "if len(self.first_records[category]) is not LISTED_RECORDS:",
+    "reason": "The list grows by one from empty and stops at 10, and CPython, which CI uses, keeps one object for each integer from -5 to 256.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if len(self.first_records[category]) < LISTED_RECORDS:",
+    "mutant": "if len(self.first_records[category]) != LISTED_RECORDS:",
+    "reason": "The list grows by one from empty, so until it reaches 10 \"not 10\" means \"below 10\".",
+    "category": "equivalent"
+  },
+  {
+    "file": "column_profile.py",
+    "original": "return 'empty' if not kinds else 'one_kind' if len(kinds) == 1 else 'mixed'",
+    "mutant": "return 'empty' if not kinds else 'one_kind' if len(kinds) <= 1 else 'mixed'",
+    "reason": "An empty set of kinds returns before this test.",
+    "category": "equivalent"
+  },
+  {
+    "file": "column_profile.py",
+    "original": "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) == values,",
+    "mutant": "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) >= values,",
+    "reason": "The number of distinct values cannot exceed the number of values.",
+    "category": "equivalent"
+  },
+  {
+    "file": "column_profile.py",
+    "original": "if raw != text:",
+    "mutant": "if raw is not text:",
+    "reason": "The text is the cell with its spaces stripped; when there is nothing to strip, CPython returns the same object.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] == 'zip':",
+    "mutant": "if source['format'] >= 'zip':",
+    "reason": "No format name sorts after zip.",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] != 'text':",
+    "mutant": "if source['format'] < 'text':",
+    "reason": "Every format name except text and zip sorts before text, and zip returns earlier.",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[0])])",
+    "mutant": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[ -1])])",
+    "reason": "A one-column table is split at a character that does not occur in it, so every record has exactly one cell.",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if table.delimiter['source'] == 'single_column' and contains_delimiter(cells[0])])",
+    "mutant": "if table.delimiter['source'] >= 'single_column' and contains_delimiter(cells[0])])",
+    "reason": "The other sources, declared and detected, sort before single_column.",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if name.strip() and stripped[name.strip()] > 1])",
+    "mutant": "if name.strip() and stripped[name.strip()] != 1])",
+    "reason": "Each name occurs at least once, so \"not once\" means \"more than once\".",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if len(folded[look_alike(name)]) > 1])",
+    "mutant": "if len(folded[look_alike(name)]) != 1])",
+    "reason": "Each name occurs at least once, so \"not once\" means \"more than once\".",
+    "category": "equivalent"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if source['format'] and expected and expected != source['format']:",
+    "mutant": "if source['format'] and expected and expected is not source['format']:",
+    "reason": "Both are names written in the program, which CPython stores once, so equal names are the same object.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "def read_table(text, delimiter=None, *, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):",
+    "mutant": "def read_table(text, delimiter=None, /, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):",
+    "reason": "Every call passes the text and the delimiter by position and the limits by name, which both signatures accept.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "chosen = list(splitting) if len(splitting) == 1 else regular",
+    "mutant": "chosen = list(splitting) if len(splitting) <= 1 else regular",
+    "reason": "An empty selection returns earlier.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+    "mutant": "return DELIMITERS[chosen[0]], dict(value=chosen[ -1], source='detected')",
+    "reason": "The list has exactly one name here.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+    "mutant": "return DELIMITERS[chosen[ -1]], dict(value=chosen[0], source='detected')",
+    "reason": "The list has exactly one name here.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else ( 1, False)",
+    "reason": "A width of -1, 0 or 1 all mean that the delimiter does not split the header.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else ( -1, False)",
+    "reason": "A width of -1, 0 or 1 all mean that the delimiter does not split the header.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return (widths[0], False) if widths else (0, False)",
+    "mutant": "return (widths[0], False) if widths else (0, True)",
+    "reason": "A delimiter that cannot read the header does not split it, so whether its records agree is not used.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return widths[0], len(set(widths)) == 1",
+    "mutant": "return widths[0], len(set(widths)) <= 1",
+    "reason": "A file without a table is rejected earlier, so the set holds at least the width of the header.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range(0xE000, 63745)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range(0xE000, 63743)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range( 57345, 0xF900)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken.",
+    "category": "equivalent"
+  },
+  {
+    "file": "delimited_table.py",
+    "original": "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+    "mutant": "return next(character for character in map(chr, range( 57343, 0xF900)) if character not in text)",
+    "reason": "Any character that does not occur in the text serves, and the first is taken; decoded text never contains this lone surrogate.",
+    "category": "equivalent"
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "return [numbers for numbers in groups.values() if len(numbers) > 1]",
+    "mutant": "return [numbers for numbers in groups.values() if len(numbers) != 1]",
+    "reason": "Each group has at least one record.",
+    "category": "equivalent"
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "return positions[0]",
+    "mutant": "return positions[ -1]",
+    "reason": "The list has exactly one position here.",
+    "category": "equivalent"
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "for keys in groups.values() if len(keys) > 1]",
+    "mutant": "for keys in groups.values() if len(keys) != 1]",
+    "reason": "Each group has at least one key.",
+    "category": "equivalent"
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) > 1]",
+    "mutant": "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) != 1]",
+    "reason": "There is at least one key.",
+    "category": "equivalent"
+  },
+  {
+    "file": "duplicate_records.py",
+    "original": "if len({tuple(map(remove, key)) for key in keys}) == 1]",
+    "mutant": "if len({tuple(map(remove, key)) for key in keys}) <= 1]",
+    "reason": "There is at least one key.",
+    "category": "equivalent"
+  },
+  {
+    "file": "input_file.py",
+    "original": "if size == 0:",
+    "mutant": "if size <= 0:",
+    "reason": "A size is never negative.",
+    "category": "equivalent"
+  },
+  {
+    "file": "personal_data.py",
+    "original": "return total % 10 == 0",
+    "mutant": "return total % 10 <= 0",
+    "reason": "A remainder of division by 10 is never negative.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1023",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 ^ 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 % 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if mode == 'r':",
+    "mutant": "if mode >= 'r':",
+    "reason": "The archive is opened from bytes for reading, and zipfile and openpyxl only ever open its parts with mode 'r'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if mode == 'r':",
+    "mutant": "if mode <= 'r':",
+    "reason": "The archive is opened from bytes for reading, and zipfile and openpyxl only ever open its parts with mode 'r'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return matches[0], sheets",
+    "mutant": "return matches[ -1], sheets",
+    "reason": "Two worksheets of one name are refused above, so at most one worksheet matches.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros > 0 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(count_and_records[1]) < LISTED:",
+    "mutant": "if len(count_and_records[1]) is not LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(count_and_records[1]) < LISTED:",
+    "mutant": "if len(count_and_records[1]) != LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 65 * 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 | 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 - 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "number = number * 26 + ord(letter) - 64",
+    "mutant": "number = number * 26 + ord(letter) % 64",
+    "reason": "References match [A-Z], whose codes 65 to 90 leave the same remainder after division by 64 as after subtracting 64.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "parser.buffer_text = True",
+    "mutant": "parser.buffer_text = False",
+    "reason": "The scan only asks whether a value has any text; text delivered in several pieces gives the same answer.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 65 * 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STREAM:",
+    "mutant": "if self.role is STREAM:",
+    "reason": "The role is always one of the module's three constant strings, so it is the same object exactly when it is equal.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STREAM:",
+    "mutant": "if self.role <= STREAM:",
+    "reason": "Of the three roles 'stream', 'strings' and 'whole', only 'stream' sorts at or before 'stream'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros >= 1 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 63 * 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "if len(examples) < LISTED:",
+    "mutant": "if len(examples) is not LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects.",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 63 * 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 + 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 | 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 - 1024",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STRINGS:",
+    "mutant": "if self.role is STRINGS:",
+    "reason": "The role is always one of the module's three constant strings, so it is the same object exactly when it is equal.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if self.role == STRINGS:",
+    "mutant": "if self.role <= STRINGS:",
+    "reason": "Here the role is 'strings' or 'whole', since 'stream' returned above, and only 'strings' sorts at or before 'strings'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "if len(set(names)) != len(names):",
+    "mutant": "if len(set(names)) < len(names):",
+    "reason": "A set of names is never longer than the list it was made from.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return book.worksheets[0], sheets",
+    "mutant": "return book.worksheets[ -1], sheets",
+    "reason": "This line is reached only when there is exactly one worksheet.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "table = Rows(header_row, limits, book.epoch == datetime.datetime(1899, 12, 30), EMPTY_CELL)",
+    "mutant": "table = Rows(header_row, limits, book.epoch <= datetime.datetime(1899, 12, 30), EMPTY_CELL)",
+    "reason": "openpyxl has two epochs, 1899-12-30 and 1904-01-01, and only the first is at or before 1899-12-30.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+    "mutant": "return zeros != 1 and len(str(int(abs(value)))) < zeros",
+    "reason": "With one zero or none, the second condition is false: a whole number has at least one digit.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if number < declared if declared else not cells:",
+    "mutant": "if number != declared if declared else not cells:",
+    "reason": "Rows are numbered 1, 2, 3 and so on, openpyxl filling in missing ones, and at the declared row the header is read or refused, so a row number never passes the declared one here.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=False)",
+    "mutant": "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=True)",
+    "reason": "A workbook that declares a link is refused while openpyxl reads the part that declares it, before openpyxl would read the link, so keep_links never takes effect.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1025",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 + 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "data_quality.py",
+    "original": "if header_row is not None and (type(header_row) is not int or header_row < 1):",
+    "mutant": "if header_row is not None and (type(header_row) != int or header_row < 1):",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1025",
+    "reason": "The size of each read decides only how the part reaches the parser, not what it counts; a size of zero or less reads the whole part, which max_part_bytes limits.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "def open(self, name, mode='r', pwd=None, *, force_zip64=False):",
+    "mutant": "def open(self, name, mode='r', pwd=None, /, force_zip64=False):",
+    "reason": "zipfile and openpyxl 3.1.5 pass the name, mode and password by position, so making them positional-only changes no call.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "def open(self, name, mode='r', pwd=None, *, force_zip64=False):",
+    "mutant": "def open(self, name, mode='r', pwd=None, *, force_zip64=True):",
+    "reason": "zipfile uses force_zip64 only when it writes a part; the reader only reads.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "return end.args[0]",
+    "mutant": "return end.args[ -1]",
+    "reason": "Prolog is raised with exactly one argument, so the first and the last are the same.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_check.py",
+    "original": "return False",
+    "mutant": "return True",
+    "reason": "Unreachable: when the parse ends, the first element or a document type declaration has raised Prolog, or expat has raised an error for a part without an element.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(sheets) == 1:",
+    "mutant": "if len(sheets) <= 1:",
+    "reason": "A workbook without worksheets is refused just above, so there is at least one.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if moment.time() == datetime.time():",
+    "mutant": "if moment.time() <= datetime.time():",
+    "reason": "No time of day is earlier than midnight.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 * 1023",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 ^ 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "CHUNK = 64 * 1024",
+    "mutant": "CHUNK = 64 % 1024",
+    "reason": "The size of each read decides only how the worksheet reaches the parser, not what the scan finds; a size of zero or less reads the whole part at once, which uses more memory but gives the same facts.",
+    "category": "nonfunctional"
+  },
+  {
+    "file": "workbook_sheet.py",
+    "original": "if len(examples) < LISTED:",
+    "mutant": "if len(examples) != LISTED:",
+    "reason": "The list grows by one only while it is shorter than LISTED, so it never becomes longer, and its lengths up to 10 are shared objects.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_reader.py",
+    "original": "if len(set(titles)) < len(titles):  # Excel allows no two worksheets one name; a choice would be a guess",
+    "mutant": "if len(set(titles)) != len(titles):  # Excel allows no two worksheets one name; a choice would be a guess",
+    "reason": "A set of names is never longer than the list it was made from.",
+    "category": "equivalent"
+  },
+  {
+    "file": "categorical.py",
+    "original": "if type(value) is not int or value < 1:",
+    "mutant": "if type(value) != int or value < 1:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "categorical.py",
+    "original": "ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))",
+    "mutant": "ordered = sorted(counts.items(), key=lambda item: (~item[1], item[0]))",
+    "reason": "~c is -c - 1, so the counts sort in the same order.",
+    "category": "equivalent"
+  },
+  {
+    "file": "categorical.py",
+    "original": "modal = [display(label) for label, count in ordered if count == top]",
+    "mutant": "modal = [display(label) for label, count in ordered if count >= top]",
+    "reason": "top is the largest count, so no count is greater than it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "workbook_archive.py",
+    "original": "if attribute == 'Type':",
+    "mutant": "if attribute >= 'Type':",
+    "reason": "attribute is a value of DECLARATIONS here, 'Type' or 'ContentType', and only 'Type' sorts at or after 'Type'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'distribution':",
+    "mutant": "if options.command >= 'distribution':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; profile, explore and infer have returned, and of the rest only 'distribution' sorts at or after 'distribution'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'infer':",
+    "mutant": "if options.command >= 'infer':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; profile and explore have returned, and of the rest only 'infer' sorts at or after 'infer'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "repeated = sorted({name for name in names if names.count(name) > 1})",
+    "mutant": "repeated = sorted({name for name in names if names.count(name) != 1})",
+    "reason": "Every name in names occurs in it at least once, so names.count(name) != 1 holds exactly when names.count(name) > 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+    "mutant": "return Fraction(digits * 10 ** exponent) if exponent >= 1 else Fraction(digits, 10 ** -exponent)",
+    "reason": "When the exponent is 0 both branches give the same fraction.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+    "mutant": "return Fraction(digits * 10 ** exponent) if exponent > 0 else Fraction(digits, 10 ** -exponent)",
+    "reason": "When the exponent is 0 both branches give the same fraction.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value == -1:",
+    "reason": "Negative values are refused on the line before, and zero gives (0.0, None) through the general path too.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value < 0:",
+    "reason": "Negative values are refused on the line before, and zero gives (0.0, None) through the general path too.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if value == 0:",
+    "mutant": "if value <= 0:",
+    "reason": "Negative values are refused on the line before, so only zero reaches this test.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+    "mutant": "shift = 111 - (numerator.bit_length() - denominator.bit_length())",
+    "reason": "The integer square root then has at least 56 significant bits; 55 already make the rounding with the last bit set correct, and the correctly rounded result is unique.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+    "mutant": "shift = 109 - (numerator.bit_length() - denominator.bit_length())",
+    "reason": "whole is then at least 2**108, so the root still has at least 55 significant bits, enough for the rounding with the last bit set.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift >= 1:",
+    "reason": "At shift 0 both branches divide the unshifted numerator by the unshifted denominator.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift >= -1:",
+    "reason": "shift is even after line 71, so it is never -1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if shift >= 0:",
+    "mutant": "if shift > 0:",
+    "reason": "At shift 0 both branches divide the unshifted numerator by the unshifted denominator.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "if remainder or root * root != whole:",
+    "mutant": "if remainder or root * root < whole:",
+    "reason": "math.isqrt gives the largest root whose square does not exceed whole, so the square is never greater.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 1 else Fraction(root << -shift // 2))",
+    "reason": "At shift 0 both branches give Fraction(root).",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift >= -1 else Fraction(root << -shift // 2))",
+    "reason": "shift is even after line 71, so it is never -1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exact_numbers.py",
+    "original": "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+    "mutant": "return to_float(Fraction(root, 1 << shift // 2) if shift > 0 else Fraction(root << -shift // 2))",
+    "reason": "At shift 0 both branches give Fraction(root).",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "repeated = [numbers for numbers in records.values() if len(numbers) > 1]",
+    "mutant": "repeated = [numbers for numbers in records.values() if len(numbers) != 1]",
+    "reason": "Each list is created by its first append, so no list is shorter than 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "listed = sorted(patterns.items(), key=lambda item: (-item[1], item[0]))[:LISTED_PATTERNS]",
+    "mutant": "listed = sorted(patterns.items(), key=lambda item: (~item[1], item[0]))[:LISTED_PATTERNS]",
+    "reason": "~c is -c - 1, so the counts sort in the same order.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "order = sorted(sizes, key=lambda label: (-sizes[label], label))",
+    "mutant": "order = sorted(sizes, key=lambda label: (~sizes[label], label))",
+    "reason": "~c is -c - 1, so the sizes sort in the same order.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "if len(self.records[reason]) < LISTED_RECORDS:",
+    "mutant": "if len(self.records[reason]) is not LISTED_RECORDS:",
+    "reason": "No list grows beyond LISTED_RECORDS, so its length is LISTED_RECORDS exactly when it is not below it; is compares the cached small integer 10 (CPython-dependent).",
+    "category": "platform_dependent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "if len(self.records[reason]) < LISTED_RECORDS:",
+    "mutant": "if len(self.records[reason]) != LISTED_RECORDS:",
+    "reason": "No list grows beyond LISTED_RECORDS, so != is the same as <.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.missing = dict(empty=sum(reason == 'empty' for _, reason in self.left_out),",
+    "mutant": "self.missing = dict(empty=sum(reason >= 'empty' for _, reason in self.left_out),",
+    "reason": "A reason is 'empty' or 'declared_missing_code', and only 'empty' sorts at or after 'empty'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "declared_missing_code=sum(reason == 'declared_missing_code' for _, reason in self.left_out))",
+    "mutant": "declared_missing_code=sum(reason <= 'declared_missing_code' for _, reason in self.left_out))",
+    "reason": "A reason is 'empty' or 'declared_missing_code', and only the second sorts at or before 'declared_missing_code'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "body = text[:-1].rstrip() if cell.kind == 'percent' else text",
+    "mutant": "body = text[:-1].rstrip() if cell.kind >= 'percent' else text",
+    "reason": "add_number receives only the kinds 'number' and 'percent', and 'number' sorts before 'percent'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.kinds[cell.kind] += 1",
+    "mutant": "self.kinds[cell.kind] += 2",
+    "reason": "Only the keys of kinds are read (len and set), never the counts.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.kinds[cell.kind] += 1",
+    "mutant": "self.kinds[cell.kind] += 0",
+    "reason": "Adding 0 to a Counter still creates the key, and only the keys of kinds are read.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.currencies[cell.currency] += 1",
+    "mutant": "self.currencies[cell.currency] += 2",
+    "reason": "Only the keys of currencies are read (len, iteration, truthiness), never the counts.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.currencies[cell.currency] += 1",
+    "mutant": "self.currencies[cell.currency] += 0",
+    "reason": "Adding 0 to a Counter still creates the key, and only the keys of currencies are read.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "self.readable_as[cell.readable_as] += 1",
+    "mutant": "self.readable_as[cell.readable_as] += 2",
+    "reason": "The counts of readable_as are only tested for truth, and 2 is true as 1 is.",
+    "category": "equivalent"
+  },
+  {
+    "file": "exploration.py",
+    "original": "if any(finding['severity'] == 'decision' and finding['code'] not in COLUMN_DECISIONS",
+    "mutant": "if any(finding['severity'] <= 'decision' and finding['code'] not in COLUMN_DECISIONS",
+    "reason": "A severity is 'decision', 'review' or 'info' (SEVERITIES), and only 'decision' sorts at or before 'decision'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if times > 1:",
+    "mutant": "if times != 1:",
+    "reason": "A Counter holds only counts of at least 1, so != 1 is the same as > 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "self.exponent = min((exponent for _, exponent in readings), default=0)",
+    "mutant": "self.exponent = min((exponent for _, exponent in readings), default= 1)",
+    "reason": "The default applies only to an empty column, which returns on line 85 before the exponent is used.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "self.exponent = min((exponent for _, exponent in readings), default=0)",
+    "mutant": "self.exponent = min((exponent for _, exponent in readings), default= -1)",
+    "reason": "The default applies only to an empty column, which returns on line 85 before the exponent is used.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "elif scaled.mean == 0:",
+    "mutant": "elif scaled.mean <= 0:",
+    "reason": "This branch is reached only when no value is negative, so the mean is not negative and <= 0 is the same as == 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if second == 0:",
+    "mutant": "if second <= 0:",
+    "reason": "second is a sum of squares, never negative.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return (value if sign >= 0 or value is None else -value), reason",
+    "mutant": "return (value if sign >= -1 or value is None else -value), reason",
+    "reason": "sign is the sum of the cubes of integer deviations that sum to 0; d**3 - d is a multiple of 6 for every integer d, so the sum is a multiple of 6 and never -1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "position = proportion * (n + 1) if self.method == 'hyndman_fan_6' else 1 + proportion * (n - 1)",
+    "mutant": "position = proportion * (n + 1) if self.method <= 'hyndman_fan_6' else 1 + proportion * (n - 1)",
+    "reason": "The method is checked to be 'hyndman_fan_6' or 'hyndman_fan_7', and only the first sorts at or before 'hyndman_fan_6'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if k >= n:",
+    "mutant": "if k == n:",
+    "reason": "A percentile is below 100, so position is below n + 1 (or n for hyndman_fan_7) and k is never above n.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method >= 'hyndman_fan_6' and position > n",
+    "reason": "For hyndman_fan_7, k >= n only when n is 1, where position is 1 and not above n, so the result is False either way; for hyndman_fan_6 both are true.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method <= 'hyndman_fan_6' and position > n",
+    "reason": "The method is checked to be 'hyndman_fan_6' or 'hyndman_fan_7', and only the first sorts at or before 'hyndman_fan_6'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+    "mutant": "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position != n",
+    "reason": "This line is reached only when floor(position) >= n, so position >= n and != is the same as >.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+    "mutant": "return values[k - 1] + (position % k) * (values[k] - values[k - 1]), False",
+    "reason": "Here 1 <= k <= position < k + 1 <= 2k, so position // k is 1 and position % k is position - k.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "modal = sorted(value for value, count in counts.items() if count == frequency)",
+    "mutant": "modal = sorted(value for value, count in counts.items() if count >= frequency)",
+    "reason": "frequency is the largest count, so no count is greater than it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "if ordered.doubled_median_deviation == 0:",
+    "mutant": "if ordered.doubled_median_deviation <= 0:",
+    "reason": "A median of absolute deviations is never negative.",
+    "category": "equivalent"
+  },
+  {
+    "file": "descriptive.py",
+    "original": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])",
+    "mutant": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation // (2 * MODIFIED_Z['constant'])",
+    "reason": "Every doubled deviation is an integer, and an integer exceeds a threshold exactly when it exceeds its floor.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "LARGEST = 1.7976931348623157e308",
+    "mutant": "LARGEST = 1.7976931348623157e+308",
+    "reason": "The same number, written with the sign of its exponent.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+    "mutant": "((k, bernoulli_numbers( 17)[2 * k]) for k in range(1, 8))]",
+    "reason": "Only B_2 to B_14 are read, and each Bernoulli number is the same however many are computed.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+    "mutant": "((k, bernoulli_numbers( 15)[2 * k]) for k in range(1, 8))]",
+    "reason": "Only B_2 to B_14 are read, and each Bernoulli number is the same however many are computed.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "total += -term if k % 2 == 0 else term",
+    "mutant": "total += -term if k % 2 <= 0 else term",
+    "reason": "k % 2 is 0 or 1, so <= 0 is the same as == 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "+ stirling_correction(a) - stirling_correction(a + b))",
+    "mutant": "+ stirling_correction(a) % stirling_correction(a + b))",
+    "reason": "log_gamma_ratio is always called with b <= a, so stirling_correction(a + b) <= stirling_correction(a) < 2 stirling_correction(a + b); x % y is then x - y, and both are exact (Sterbenz lemma).",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if x <= 0:",
+    "mutant": "if x == 0:",
+    "reason": "incomplete_beta is never called with a negative x (nu / (nu + t**2), d1 F / (d1 F + d2) with F > 0, and 1 - p), so <= 0 is the same as == 0 there.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if y <= 0:",
+    "mutant": "if y == 0:",
+    "reason": "incomplete_beta is never called with a negative y (t**2 / (nu + t**2), d2 / (d1 F + d2) and p).",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "b, c = x + 1 - a, 1 / TINY",
+    "mutant": "b, c = x + 1 - a, 2 / TINY",
+    "reason": "The first step sets c = b + numerator / c with b >= 4 and |numerator| <= 5e5; divided by 1e300 or 2e300 the numerator is below half an ulp of b, so c = b either way.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "b, c = x + 1 - a, 1 / TINY",
+    "mutant": "b, c = x + 1 - a, 1 // TINY",
+    "reason": "The first step sets c = b + numerator / c with b >= 4 and |numerator| <= 5e5; divided by 1e300 or by 1 // 1e-300 the numerator is below half an ulp of b, so c = b either way.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 't':",
+    "mutant": "if name >= 't':",
+    "reason": "The names that reach this line are 't', 'chi_square' and 'f', and only 't' sorts at or after 't'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return (1 - half, half) if x >= 0 else (half, 1 - half)",
+    "mutant": "return (1 - half, half) if x > 0 else (half, 1 - half)",
+    "reason": "They differ only at t = 0, where both give (0.5, 0.5).",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if x <= 0:",
+    "mutant": "if x < 0:",
+    "reason": "At x = 0 the chi-square and F tails are (0, 1) either way: the leading terms are 0 ** a = 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 'chi_square':",
+    "mutant": "if name <= 'chi_square':",
+    "reason": "The names that reach this line are 'chi_square' and 'f', and 'f' sorts after 'chi_square'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return float(k == (0 if p == 0 else n))",
+    "mutant": "return float(k == (0 if p <= 0 else n))",
+    "reason": "In this branch p is 0 or 1, so <= 0 is the same as == 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = struct.unpack('<q', struct.pack('<d', value))[0]",
+    "mutant": "bits = struct.unpack('<q', struct.pack('<d', value))[ -1]",
+    "reason": "The tuple has one element, so [-1] is [0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits >= 1 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == 0, where -(0 & mask) is 0 as well.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits >= -1 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == -1, a NaN; float_key is called with -LARGEST, 0.0 and LARGEST only.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "mutant": "return bits if bits > 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+    "reason": "They differ only at bits == 0, where -(0 & mask) is 0 as well.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) + -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63 and shares no bit with -2**63, so | and + give the same number.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) ^ -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63 and shares no bit with -2**63, so | and ^ give the same number.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+    "mutant": "bits = key if key >= 0 else (-key) % -0x8000000000000000",
+    "reason": "For key < 0, -key is below 2**63, and -key % -2**63 is -key - 2**63, as -key | -2**63 is.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return struct.unpack('<d', struct.pack('<q', bits))[0]",
+    "mutant": "return struct.unpack('<d', struct.pack('<q', bits))[ -1]",
+    "reason": "The tuple has one element, so [-1] is [0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "target = probability if probability < 0.5 else 1 - probability  # exact for probability >= 0.5",
+    "mutant": "target = probability if probability <= 0.5 else 1 - probability  # exact for probability >= 0.5",
+    "reason": "They differ only at probability 0.5, where probability and 1 - probability are both 0.5.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "while high_key - low_key > 1:",
+    "mutant": "while high_key - low_key != 1:",
+    "reason": "The difference of the keys halves and stays at least 1, so != 1 is the same as > 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return tail <= probability if upper else tail >= probability",
+    "mutant": "return tail <= probability if upper else tail > probability",
+    "reason": "This line is reached only when the tail differs from the probability by more than TIE_TOLERANCE times it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return tail <= probability if upper else tail >= probability",
+    "mutant": "return tail < probability if upper else tail >= probability",
+    "reason": "This line is reached only when the tail differs from the probability by more than TIE_TOLERANCE times it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "while high - low > 1:",
+    "mutant": "while high - low != 1:",
+    "reason": "The difference of the counts halves and stays at least 1, so != 1 is the same as > 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if b == 0:",
+    "mutant": "if b <= 0:",
+    "reason": "b = d - a with a / d = p <= 1, so b is never negative.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k == n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k == n are both false.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k > n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k > n are both false.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return Fraction(int(k >= n))",
+    "mutant": "return Fraction(int(k is n))",
+    "reason": "With p = 1 the quantile search probes k from 0 to n - 1 only, where k >= n and k is n are both false.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if name == 'binomial':",
+    "mutant": "if name <= 'binomial':",
+    "reason": "The name has been checked to be 'normal', 't', 'chi_square', 'f' or 'binomial', and only 'binomial' sorts at or before 'binomial'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if type(parameters['trials']) is not int or not 0 <= parameters['trials'] <= MAX_TRIALS:",
+    "mutant": "if type(parameters['trials']) != int or not 0 <= parameters['trials'] <= MAX_TRIALS:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if function in ('quantile', 'upper_quantile') and name != 'binomial':",
+    "mutant": "if function in ('quantile', 'upper_quantile') and name > 'binomial':",
+    "reason": "Of 'normal', 't', 'chi_square', 'f' and 'binomial', every name but 'binomial' sorts after it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "upper = function == 'upper_quantile'",
+    "mutant": "upper = function >= 'upper_quantile'",
+    "reason": "In this branch the function is 'quantile' or 'upper_quantile', and 'quantile' sorts before the other.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "result['result'] = float(parameters['mean']) if name == 'normal' else 0.0",
+    "mutant": "result['result'] = float(parameters['mean']) if name <= 'normal' else 0.0",
+    "reason": "In this branch the name is 'normal' or 't', and 't' sorts after 'normal'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "if value != math.floor(value):",
+    "mutant": "if value > math.floor(value):",
+    "reason": "A finite value is never below its floor, so != is the same as >.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "result['result'] = lower_tail if function == 'cumulative_probability' else upper_tail",
+    "mutant": "result['result'] = lower_tail if function <= 'cumulative_probability' else upper_tail",
+    "reason": "Here the function is 'cumulative_probability' or 'upper_tail_probability', and only the first sorts at or before 'cumulative_probability'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "FAR_T = 1e150",
+    "mutant": "FAR_T = 1e+150",
+    "reason": "1e150 plus or minus 1 rounds to 1e150, so the constant is unchanged.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "FAR_RATIO = 1e300",
+    "mutant": "FAR_RATIO = 1e+300",
+    "reason": "1e300 plus or minus 1 rounds to 1e300, so the constant is unchanged.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "mutant": "return lower, 1 + lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - lower, 1 + lower and 1 ** lower are all 1.0 as doubles.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "mutant": "return lower, 1 ** lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - lower, 1 + lower and 1 ** lower are all 1.0 as doubles.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "mutant": "return 1 + upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - upper, 1 + upper and 1 ** upper are all 1.0 as doubles.",
+    "category": "equivalent"
+  },
+  {
+    "file": "distributions.py",
+    "original": "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "mutant": "return 1 ** upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+    "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - upper, 1 + upper and 1 ** upper are all 1.0 as doubles.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "if type(disclosure_threshold) is not int or disclosure_threshold < DEFAULT_THRESHOLD:",
+    "mutant": "if type(disclosure_threshold) != int or disclosure_threshold < DEFAULT_THRESHOLD:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "return self.mode == 'detailed_local'",
+    "mutant": "return self.mode <= 'detailed_local'",
+    "reason": "mode is one of MODES, checked in __init__, and only 'detailed_local' sorts at or before 'detailed_local'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "reasons[min(others, key=lambda index: (counts[index], -index))] = 'complementary'",
+    "mutant": "reasons[min(others, key=lambda index: (counts[index], ~index))] = 'complementary'",
+    "reason": "~index is -index - 1, so the keys sort in the same order.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "ends = {statistics['minimum'], statistics['maximum']} - {None}",
+    "mutant": "ends = {statistics['minimum'], statistics['maximum']} | {None}",
+    "reason": "ends is compared only with percentile values that are not None, and the operator changes only whether None is in it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "ends = {statistics['minimum'], statistics['maximum']} - {None}",
+    "mutant": "ends = {statistics['minimum'], statistics['maximum']} ^ {None}",
+    "reason": "ends is compared only with percentile values that are not None, and the operator changes only whether None is in it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "COLUMN_REASONS = tuple(sorted(set(exploration.RESOLUTIONS) - {'too_many_groups', TABLE_DECISION}))",
+    "mutant": "COLUMN_REASONS = tuple(sorted(set(exploration.RESOLUTIONS) ^ {'too_many_groups', TABLE_DECISION}))",
+    "reason": "'too_many_groups' and TABLE_DECISION are both keys of exploration.RESOLUTIONS, so the symmetric difference equals the difference.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if any(finding['severity'] == 'decision' and finding['code'] not in exploration.COLUMN_DECISIONS",
+    "mutant": "if any(finding['severity'] <= 'decision' and finding['code'] not in exploration.COLUMN_DECISIONS",
+    "reason": "A finding's severity is one of SEVERITIES ('decision', 'review', 'info'), and only 'decision' sorts at or before 'decision'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if len(used) != 1 or any(key not in given for key in forms[used[0]]):",
+    "mutant": "if len(used) != 1 or any(key not in given for key in forms[used[ -1]]):",
+    "reason": "used is indexed only when len(used) == 1 (the or stops at any other length), where used[-1] is used[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "self.source = used[0]",
+    "mutant": "self.source = used[ -1]",
+    "reason": "This line is reached only when used holds exactly one form, so used[-1] is used[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if type(given.get(flag, False)) is not bool:",
+    "mutant": "if type(given.get(flag, False)) != bool:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if type(given.get(flag, False)) is not bool:",
+    "mutant": "if type(given.get(flag, True)) is not bool:",
+    "reason": "The default is taken only for an absent flag, and only its type is read: True and False are both bool.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if self.method == 'two_means':",
+    "mutant": "if self.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif self.source == 'summary':",
+    "mutant": "elif self.source >= 'summary':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'summary' sorts at or after 'summary'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "self.level = self.family_level / len(self.analyses) if adjustment == 'bonferroni' else self.family_level",
+    "mutant": "self.level = self.family_level / len(self.analyses) if adjustment <= 'bonferroni' else self.family_level",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and declared.get(requested.given['group_column'].strip()) \\",
+    "mutant": "if requested.method >= 'two_means' and declared.get(requested.given['group_column'].strip()) \\",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source == 'summary':",
+    "mutant": "if requested.source >= 'summary':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'summary' sorts at or after 'summary'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "names = ('first_group', 'second_group') if requested.method == 'two_means' else \\",
+    "mutant": "names = ('first_group', 'second_group') if requested.method >= 'two_means' else \\",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "('differences',) if requested.method == 'paired_means' else ('sample',)",
+    "mutant": "('differences',) if requested.method >= 'paired_means' else ('sample',)",
+    "reason": "This branch is reached for one_mean or paired_means only, and of these only 'paired_means' sorts at or after 'paired_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source == 'counts':",
+    "mutant": "if requested.source <= 'counts':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'counts' sorts at or before 'counts'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "counted = Part('sample', methods.Sample(trials, None, Fraction(0)), successes=requested.given['successes'])",
+    "mutant": "counted = Part('sample', methods.Sample(trials, None, Fraction( 1)), successes=requested.given['successes'])",
+    "reason": "The squares of a counted sample are never read: a standard deviation is described only for a sample without successes, and only the means methods compute a variance.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "counted = Part('sample', methods.Sample(trials, None, Fraction(0)), successes=requested.given['successes'])",
+    "mutant": "counted = Part('sample', methods.Sample(trials, None, Fraction( -1)), successes=requested.given['successes'])",
+    "reason": "The squares of a counted sample are never read: a standard deviation is described only for a sample without successes, and only the means methods compute a variance.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'one_mean':",
+    "mutant": "if requested.method <= 'one_mean':",
+    "reason": "method is a key of SOURCES, and only 'one_mean' sorts at or before 'one_mean'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means':",
+    "mutant": "if requested.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if plan.adjustment == 'bonferroni':",
+    "mutant": "if plan.adjustment <= 'bonferroni':",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif count > 1:",
+    "mutant": "elif count != 1:",
+    "reason": "count is the number of analyses, at least 1 because an empty request is refused, so count > 1 is count != 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "reference=reference(BONFERRONI_REFERENCE) if plan.adjustment == 'bonferroni' else None)",
+    "mutant": "reference=reference(BONFERRONI_REFERENCE) if plan.adjustment <= 'bonferroni' else None)",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method != 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "mutant": "if requested.method != 'two_means' or requested.source > 'file' or table is None or plan.disclosure.privacy:",
+    "reason": "This operand is evaluated only for two_means, whose source is 'file' or 'summary', and only 'summary' sorts after 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method != 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "mutant": "if requested.method < 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "reason": "method is a key of SOURCES, and every method other than 'two_means' sorts before it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return repr(value) if isinstance(value, float) else str(value)",
+    "mutant": "return repr(value) if not isinstance(value, float) else str(value)",
+    "reason": "number_text receives only the null value as given, an int or a float (given_number refuses other types), and str and repr give the same text for both.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if not quality or table is None:",
+    "mutant": "if not quality and table is None:",
+    "reason": "quality is never None when a table exists, and column_findings gets no table only for summaries and counts (an analysis of the file stops earlier without a usable table), whose positions are empty: the mutant then finds no column names and returns [] as well.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and requested.source == 'file' and not shown:",
+    "mutant": "if requested.method >= 'two_means' and requested.source == 'file' and not shown:",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and requested.source == 'file' and not shown:",
+    "mutant": "if requested.method == 'two_means' and requested.source <= 'file' and not shown:",
+    "reason": "This operand is evaluated only for two_means, whose source is 'file' or 'summary', and only 'file' sorts at or before 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_proportion(parts[0].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "mutant": "return methods.one_proportion(parts[ -1].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_proportion(parts[0].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "mutant": "return methods.one_proportion(parts[0].successes, parts[ -1].sample.n, requested.given.get('null_value'),",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_mean(parts[0].sample, requested.given.get('null_value'), requested.alternative, level)",
+    "mutant": "return methods.one_mean(parts[ -1].sample, requested.given.get('null_value'), requested.alternative, level)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.test == 'score' and requested.null is not None:",
+    "mutant": "if requested.test >= 'score' and requested.null is not None:",
+    "reason": "This line is reached only for one proportion, whose test is 'exact' or 'score' (checked when the analysis is read), and only 'score' sorts at or after 'score'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source != 'file':",
+    "mutant": "if requested.source > 'file':",
+    "reason": "normality is called only for the means methods, whose source is 'file' or 'summary', and only 'summary' sorts after 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "statistic_name='number_of_successes' if requested.method_id == 'one_proportion_exact_test' else",
+    "mutant": "statistic_name='number_of_successes' if requested.method_id <= 'one_proportion_exact_test' else",
+    "reason": "This line is reached only with a null value, so method_id is one_sample_t_test, welch_two_sample_t, paired_t or a one-proportion test, and of these only 'one_proportion_exact_test' sorts at or before it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "adjusted_p_value=min(1.0, len(plan.analyses) * p_value) if plan.adjustment == 'bonferroni' and",
+    "mutant": "adjusted_p_value=min(1.0, len(plan.analyses) * p_value) if plan.adjustment <= 'bonferroni' and",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return (lower or upper) != rejected",
+    "mutant": "return (lower or upper) is not rejected",
+    "reason": "lower, upper and rejected are booleans, and True and False are each a single object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = Fraction(parts[0].successes, parts[0].sample.n)",
+    "mutant": "estimate = Fraction(parts[ -1].successes, parts[0].sample.n)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = Fraction(parts[0].successes, parts[0].sample.n)",
+    "mutant": "estimate = Fraction(parts[0].successes, parts[ -1].sample.n)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif requested.method == 'two_means':",
+    "mutant": "elif requested.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = parts[0].sample.mean",
+    "mutant": "estimate = parts[ -1].sample.mean",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "return Fraction(repr(value)) if type(value) is float else Fraction(value)",
+    "mutant": "return Fraction(repr(value)) if type(value) == float else Fraction(value)",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(alpha) is Fraction and 0 < alpha <= HIGHEST_SIGNIFICANCE_LEVEL:",
+    "mutant": "if type(alpha) == Fraction and 0 < alpha <= HIGHEST_SIGNIFICANCE_LEVEL:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(n) is not int or n < 0:",
+    "mutant": "if type(n) != int or n < 0:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "return level / 2 if alternative == 'two_sided' else level",
+    "mutant": "return level / 2 if alternative >= 'two_sided' else level",
+    "reason": "alternative is one of ALTERNATIVES, checked by every method before this line, and only 'two_sided' sorts at or after 'two_sided'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = as_float(estimate + margin) if alternative != 'greater' else None",
+    "mutant": "upper = as_float(estimate + margin) if alternative > 'greater' else None",
+    "reason": "alternative is one of ALTERNATIVES, and every alternative other than 'greater' sorts after it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "p_value = min(1.0, 2 * min(lower, upper)) if alternative == 'two_sided' else \\",
+    "mutant": "p_value = min(1.0, 2 * min(lower, upper)) if alternative >= 'two_sided' else \\",
+    "reason": "alternative is one of ALTERNATIVES, checked by every method before this line, and only 'two_sided' sorts at or after 'two_sided'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper if alternative == 'greater' else lower",
+    "mutant": "upper if alternative <= 'greater' else lower",
+    "reason": "Here alternative is 'greater' or 'less', and only 'greater' sorts at or before 'greater'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper if alternative != 'greater' else None, alternative, level))",
+    "mutant": "upper if alternative > 'greater' else None, alternative, level))",
+    "reason": "alternative is one of ALTERNATIVES, and every alternative other than 'greater' sorts after it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if test == 'exact':",
+    "mutant": "if test <= 'exact':",
+    "reason": "test is one of TESTS ('exact', 'score'), checked above, and only 'exact' sorts at or before 'exact'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(successes) is not int or type(trials) is not int or not 0 <= successes <= trials:",
+    "mutant": "if type(successes) != int or type(trials) is not int or not 0 <= successes <= trials:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(successes) is not int or type(trials) is not int or not 0 <= successes <= trials:",
+    "mutant": "if type(successes) is not int or type(trials) != int or not 0 <= successes <= trials:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "for count in range(trials + 1):",
+    "mutant": "for count in range(trials + 2):",
+    "reason": "Every term above trials successes has weight 0 (the recurrence multiplies by trials - count, which is 0 at count = trials), so more iterations add 0; trials is at least 1 here, since 0 trials are refused before.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "for count in range(trials + 1):",
+    "mutant": "for count in range(trials << 1):",
+    "reason": "Every term above trials successes has weight 0 (the recurrence multiplies by trials - count, which is 0 at count = trials), so more iterations add 0; trials is at least 1 here, since 0 trials are refused before, and trials << 1 is then at least trials + 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if (count >= successes if alternative == 'greater' else count <= successes if alternative == 'less'",
+    "mutant": "if (count >= successes if alternative <= 'greater' else count <= successes if alternative == 'less'",
+    "reason": "alternative is one of ALTERNATIVES, and only 'greater' sorts at or before 'greater'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if (count >= successes if alternative == 'greater' else count <= successes if alternative == 'less'",
+    "mutant": "if (count >= successes if alternative == 'greater' else count <= successes if alternative <= 'less'",
+    "reason": "Here alternative is 'less' or 'two_sided', and only 'less' sorts at or before 'less'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "lower = 0.0 if successes == 0 else max(0.0, float(centre - half))",
+    "mutant": "lower = 0.0 if successes == 0 else max( -1.0, float(centre - half))",
+    "reason": "From 1 success on, the computed centre - half is above 0: the exact lower limit is at least about 0.006 times half for every critical value the engine uses (up to about 4.06), and half has a relative error of at most 2**-53, since sqrt_to_float rounds correctly. Checked for 11 critical values and n up to 10**8.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "lower = 0.0 if successes == 0 else max(0.0, float(centre - half))",
+    "mutant": "lower = 0.0 if successes <= 0 else max(0.0, float(centre - half))",
+    "reason": "successes is 0 or more (check_counts), so successes <= 0 is successes == 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes == trials else min( 2.0, float(centre + half))",
+    "reason": "Below all successes the computed centre + half is below 1: the upper limit at k successes is 1 minus the lower limit at n - k, so the argument for the lower limit applies. Checked as for the lower limit.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes >= trials else min(1.0, float(centre + half))",
+    "reason": "successes is at most trials (check_counts), so successes >= trials is successes == trials.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes > trials else min(1.0, float(centre + half))",
+    "reason": "At all successes the formula gives exactly 1.0 too: centre + half is 1 + (round(h) - h) with h = z**2 / (2 (n + z**2)) below 1/2, and sqrt_to_float rounds correctly, so it is within 2**-54 of 1 and rounds to 1.0. Below all successes the condition is false in both.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes is trials else min(1.0, float(centre + half))",
+    "reason": "Whether equal counts are the same object or not, the result is 1.0 at all successes: the formula gives exactly 1.0 there (see the record for successes > trials). Below all successes the condition is false.",
+    "category": "equivalent"
+  },
+  {
+    "file": "interface.py",
+    "original": "if operation == 'statistical_inference' and source is None:",
+    "mutant": "if operation >= 'statistical_inference' and source is None:",
+    "reason": "operation is one of OPERATIONS and 'probability_distribution' has returned above; only 'statistical_inference' sorts at or after 'statistical_inference'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "interface.py",
+    "original": "if operation == 'statistical_inference' and source is None:",
+    "mutant": "if operation <= 'statistical_inference' and source is None:",
+    "reason": "Here operation is 'data_quality_profile', 'exploratory_analysis' or 'statistical_inference', and source is None only for statistical_inference: the other two always take a file (check_request).",
+    "category": "equivalent"
   }
 ]

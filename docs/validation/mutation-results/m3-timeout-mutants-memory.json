@@ -1,0 +1,79 @@
+[
+ {
+  "file": "inference_methods.py",
+  "line": 88,
+  "original": "return cls(n, given_number(mean, 'The mean'), deviation ** 2 * max(n - 1, 0))",
+  "mutant": "return cls(n, given_number(mean, 'The mean'), deviation ** 2 ** max(n - 1, 0))",
+  "ending": "timeout",
+  "seconds": 30.3,
+  "peak_one_process_mib": 995,
+  "peak_tree_mib": 996,
+  "most_processes": 4
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 228,
+  "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+  "mutant": "observed = math.comb(trials, successes) * a ** successes * b ** (trials << successes)",
+  "ending": "timeout",
+  "seconds": 30.4,
+  "peak_one_process_mib": 116,
+  "peak_tree_mib": 117,
+  "most_processes": 2
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 228,
+  "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+  "mutant": "observed = math.comb(trials, successes) ** a ** successes * b ** (trials - successes)",
+  "ending": "timeout",
+  "seconds": 30.4,
+  "peak_one_process_mib": 101,
+  "peak_tree_mib": 102,
+  "most_processes": 4
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 228,
+  "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+  "mutant": "observed = math.comb(trials, successes) * a ** successes ** b ** (trials - successes)",
+  "ending": "timeout",
+  "seconds": 30.3,
+  "peak_one_process_mib": 98,
+  "peak_tree_mib": 98,
+  "most_processes": 2
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 234,
+  "original": "weight = weight * (trials - count) * a // ((count + 1) * b)",
+  "mutant": "weight = weight ** (trials - count) * a // ((count + 1) * b)",
+  "ending": "timeout",
+  "seconds": 30.2,
+  "peak_one_process_mib": 88,
+  "peak_tree_mib": 89,
+  "most_processes": 2
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 235,
+  "original": "return total / d ** trials  # one correctly rounded division of two integers",
+  "mutant": "return total ** d ** trials  # one correctly rounded division of two integers",
+  "ending": "timeout",
+  "seconds": 30.3,
+  "peak_one_process_mib": 99,
+  "peak_tree_mib": 99,
+  "most_processes": 2
+ },
+ {
+  "file": "inference_methods.py",
+  "line": 228,
+  "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+  "mutant": "observed = math.comb(trials, successes) * a ** successes * b ** (trials ** successes)",
+  "ending": "timeout",
+  "seconds": 30.3,
+  "peak_one_process_mib": 123,
+  "peak_tree_mib": 124,
+  "most_processes": 2
+ }
+]

@@ -1,0 +1,1243 @@
+{
+  "environment": {
+    "python": "3.14.11",
+    "system": "Windows",
+    "numpy": "2.5.5",
+    "scipy": "1.17.0",
+    "statsmodels": "0.14.6"
+  },
+  "decisions": {
+    "counts_compared": 1986,
+    "disagreements": [],
+    "within_1e_9_of_the_level": [],
+    "largest_relative_p_value_difference": 1.3490947018131718e-13,
+    "p_value_tolerance": 1e-09
+  },
+  "exact_sizes": {
+    "n=25, p0=0.5, two_sided": {
+      "score": 0.043285250663757324,
+      "exact": 0.043285250663757324,
+      "score_rejects": "k <= 7 or k >= 18",
+      "exact_rejects": "k <= 7 or k >= 18"
+    },
+    "n=25, p0=0.5, greater": {
+      "score": 0.05387607216835022,
+      "exact": 0.021642625331878662,
+      "score_rejects": "k >= 17",
+      "exact_rejects": "k >= 18"
+    },
+    "n=25, p0=0.5, less": {
+      "score": 0.05387607216835022,
+      "exact": 0.021642625331878662,
+      "score_rejects": "k <= 8",
+      "exact_rejects": "k <= 7"
+    },
+    "n=60, p0=0.2, two_sided": {
+      "score": 0.03417462078910176,
+      "exact": 0.03417462078910176,
+      "score_rejects": "k <= 5 or k >= 19",
+      "exact_rejects": "k <= 5 or k >= 19"
+    },
+    "n=60, p0=0.2, greater": {
+      "score": 0.042697299417234116,
+      "exact": 0.042697299417234116,
+      "score_rejects": "k >= 18",
+      "exact_rejects": "k >= 18"
+    },
+    "n=60, p0=0.2, less": {
+      "score": 0.030837283839009133,
+      "exact": 0.030837283839009133,
+      "score_rejects": "k <= 6",
+      "exact_rejects": "k <= 6"
+    },
+    "n=60, p0=0.5, two_sided": {
+      "score": 0.051893895928921435,
+      "exact": 0.027340133868077935,
+      "score_rejects": "k <= 22 or k >= 38",
+      "exact_rejects": "k <= 21 or k >= 39"
+    },
+    "n=60, p0=0.5, greater": {
+      "score": 0.04623049053646187,
+      "exact": 0.04623049053646187,
+      "score_rejects": "k >= 37",
+      "exact_rejects": "k >= 37"
+    },
+    "n=60, p0=0.5, less": {
+      "score": 0.04623049053646187,
+      "exact": 0.04623049053646187,
+      "score_rejects": "k <= 23",
+      "exact_rejects": "k <= 23"
+    },
+    "n=60, p0=0.73, two_sided": {
+      "score": 0.05784973065010823,
+      "exact": 0.04073949669488295,
+      "score_rejects": "k <= 37 or k >= 51",
+      "exact_rejects": "k <= 36 or k >= 51"
+    },
+    "n=60, p0=0.73, greater": {
+      "score": 0.043886808268434045,
+      "exact": 0.043886808268434045,
+      "score_rejects": "k >= 50",
+      "exact_rejects": "k >= 50"
+    },
+    "n=60, p0=0.73, less": {
+      "score": 0.06472013839852334,
+      "exact": 0.03672005768621997,
+      "score_rejects": "k <= 38",
+      "exact_rejects": "k <= 37"
+    },
+    "n=150, p0=0.2, two_sided": {
+      "score": 0.051655212159457724,
+      "exact": 0.04105220404985217,
+      "score_rejects": "k <= 20 or k >= 40",
+      "exact_rejects": "k <= 20 or k >= 41"
+    },
+    "n=150, p0=0.2, greater": {
+      "score": 0.04458345771383911,
+      "exact": 0.04458345771383911,
+      "score_rejects": "k >= 39",
+      "exact_rejects": "k >= 39"
+    },
+    "n=150, p0=0.2, less": {
+      "score": 0.03721602386672555,
+      "exact": 0.03721602386672555,
+      "score_rejects": "k <= 21",
+      "exact_rejects": "k <= 21"
+    },
+    "n=150, p0=0.5, two_sided": {
+      "score": 0.04086849386649393,
+      "exact": 0.04086849386649393,
+      "score_rejects": "k <= 62 or k >= 88",
+      "exact_rejects": "k <= 62 or k >= 88"
+    },
+    "n=150, p0=0.5, greater": {
+      "score": 0.043035551592985374,
+      "exact": 0.043035551592985374,
+      "score_rejects": "k >= 86",
+      "exact_rejects": "k >= 86"
+    },
+    "n=150, p0=0.5, less": {
+      "score": 0.043035551592985374,
+      "exact": 0.043035551592985374,
+      "score_rejects": "k <= 64",
+      "exact_rejects": "k <= 64"
+    },
+    "n=150, p0=0.73, two_sided": {
+      "score": 0.04252161315691724,
+      "exact": 0.04252161315691724,
+      "score_rejects": "k <= 98 or k >= 121",
+      "exact_rejects": "k <= 98 or k >= 121"
+    },
+    "n=150, p0=0.73, greater": {
+      "score": 0.04611836822582211,
+      "exact": 0.04611836822582211,
+      "score_rejects": "k >= 119",
+      "exact_rejects": "k >= 119"
+    },
+    "n=150, p0=0.73, less": {
+      "score": 0.05114509269480785,
+      "exact": 0.03513886083075178,
+      "score_rejects": "k <= 100",
+      "exact_rejects": "k <= 99"
+    }
+  },
+  "map": {
+    "trials": "20 to 1000",
+    "nulls": "0.01 to 0.99 in steps of 0.01",
+    "levels": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "rule": "at least 10 expected successes and 10 expected failures",
+    "results": {
+      "two_sided, level 0.01": {
+        "cells": 90081,
+        "score_above_level": 42758,
+        "score_above_1_2_level": 1760,
+        "score_median": 0.009954205863937316,
+        "score_largest": [
+          {
+            "trials": 250,
+            "null": "24/25",
+            "size": 0.01494
+          },
+          {
+            "trials": 250,
+            "null": "1/25",
+            "size": 0.01494
+          },
+          {
+            "trials": 25,
+            "null": "1/2",
+            "size": 0.01463
+          },
+          {
+            "trials": 192,
+            "null": "47/50",
+            "size": 0.01463
+          },
+          {
+            "trials": 192,
+            "null": "3/50",
+            "size": 0.01463
+          }
+        ],
+        "exact_largest": 0.01,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.01494,
+            "above_1_2_level": 162
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.01463,
+            "above_1_2_level": 1061
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.01311,
+            "above_1_2_level": 533
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.01201,
+            "above_1_2_level": 4
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.01144,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 250,
+            "null": "24/25",
+            "score": 0.014939,
+            "map": 0.014939,
+            "score_rejects": "k <= 232 or k >= 248",
+            "exact": 0.008507,
+            "exact_rejects": "k <= 231 or k >= 248"
+          },
+          {
+            "trials": 250,
+            "null": "1/25",
+            "score": 0.014939,
+            "map": 0.014939,
+            "score_rejects": "k <= 2 or k >= 18",
+            "exact": 0.008507,
+            "exact_rejects": "k <= 2 or k >= 19"
+          },
+          {
+            "trials": 25,
+            "null": "1/2",
+            "score": 0.014633,
+            "map": 0.014633,
+            "score_rejects": "k <= 6 or k >= 19",
+            "exact": 0.004077,
+            "exact_rejects": "k <= 5 or k >= 20"
+          },
+          {
+            "trials": 192,
+            "null": "47/50",
+            "score": 0.01463,
+            "map": 0.01463,
+            "score_rejects": "k <= 172 or k >= 189",
+            "exact": 0.008662,
+            "exact_rejects": "k <= 171 or k >= 189"
+          },
+          {
+            "trials": 192,
+            "null": "3/50",
+            "score": 0.01463,
+            "map": 0.01463,
+            "score_rejects": "k <= 3 or k >= 20",
+            "exact": 0.008662,
+            "exact_rejects": "k <= 3 or k >= 21"
+          }
+        ],
+        "finer_search": {
+          "trials": 250,
+          "null": "0.96",
+          "size": 0.014939,
+          "exact_fraction": 0.014939,
+          "score_rejects": "k <= 232 or k >= 248"
+        }
+      },
+      "two_sided, level 0.05": {
+        "cells": 90081,
+        "score_above_level": 43232,
+        "score_above_1_2_level": 615,
+        "score_median": 0.04985714788553868,
+        "score_largest": [
+          {
+            "trials": 21,
+            "null": "1/2",
+            "size": 0.07835
+          },
+          {
+            "trials": 26,
+            "null": "1/2",
+            "size": 0.07552
+          },
+          {
+            "trials": 31,
+            "null": "1/2",
+            "size": 0.07076
+          },
+          {
+            "trials": 25,
+            "null": "12/25",
+            "size": 0.06947
+          },
+          {
+            "trials": 25,
+            "null": "13/25",
+            "size": 0.06947
+          }
+        ],
+        "exact_largest": 0.05,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.07835,
+            "above_1_2_level": 124
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.06743,
+            "above_1_2_level": 412
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.06297,
+            "above_1_2_level": 79
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.05844,
+            "above_1_2_level": 0
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.05573,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 21,
+            "null": "1/2",
+            "score": 0.078354,
+            "map": 0.078354,
+            "score_rejects": "k <= 6 or k >= 15",
+            "exact": 0.026604,
+            "exact_rejects": "k <= 5 or k >= 16"
+          },
+          {
+            "trials": 26,
+            "null": "1/2",
+            "score": 0.075519,
+            "map": 0.075519,
+            "score_rejects": "k <= 8 or k >= 18",
+            "exact": 0.028959,
+            "exact_rejects": "k <= 7 or k >= 19"
+          },
+          {
+            "trials": 31,
+            "null": "1/2",
+            "score": 0.070756,
+            "map": 0.070756,
+            "score_rejects": "k <= 10 or k >= 21",
+            "exact": 0.029449,
+            "exact_rejects": "k <= 9 or k >= 22"
+          },
+          {
+            "trials": 25,
+            "null": "12/25",
+            "score": 0.069466,
+            "map": 0.069466,
+            "score_rejects": "k <= 7 or k >= 17",
+            "exact": 0.047428,
+            "exact_rejects": "k <= 7 or k >= 18"
+          },
+          {
+            "trials": 25,
+            "null": "13/25",
+            "score": 0.069466,
+            "map": 0.069466,
+            "score_rejects": "k <= 8 or k >= 18",
+            "exact": 0.047428,
+            "exact_rejects": "k <= 7 or k >= 18"
+          }
+        ],
+        "finer_search": {
+          "trials": 21,
+          "null": "0.4996",
+          "size": 0.078356,
+          "exact_fraction": 0.078356,
+          "score_rejects": "k <= 6 or k >= 15"
+        }
+      },
+      "two_sided, level 0.1": {
+        "cells": 90081,
+        "score_above_level": 44072,
+        "score_above_1_2_level": 425,
+        "score_median": 0.0998721506160749,
+        "score_largest": [
+          {
+            "trials": 23,
+            "null": "12/25",
+            "size": 0.14249
+          },
+          {
+            "trials": 23,
+            "null": "13/25",
+            "size": 0.14249
+          },
+          {
+            "trials": 30,
+            "null": "9/20",
+            "size": 0.1408
+          },
+          {
+            "trials": 30,
+            "null": "11/20",
+            "size": 0.1408
+          },
+          {
+            "trials": 32,
+            "null": "9/25",
+            "size": 0.13903
+          }
+        ],
+        "exact_largest": 0.1,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.14249,
+            "above_1_2_level": 105
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.13138,
+            "above_1_2_level": 284
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.12385,
+            "above_1_2_level": 36
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.11425,
+            "above_1_2_level": 0
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.11023,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 23,
+            "null": "12/25",
+            "score": 0.142488,
+            "map": 0.142488,
+            "score_rejects": "k <= 7 or k >= 15",
+            "exact": 0.099125,
+            "exact_rejects": "k <= 7 or k >= 16"
+          },
+          {
+            "trials": 23,
+            "null": "13/25",
+            "score": 0.142488,
+            "map": 0.142488,
+            "score_rejects": "k <= 8 or k >= 16",
+            "exact": 0.099125,
+            "exact_rejects": "k <= 7 or k >= 16"
+          },
+          {
+            "trials": 30,
+            "null": "9/20",
+            "score": 0.140797,
+            "map": 0.140797,
+            "score_rejects": "k <= 9 or k >= 18",
+            "exact": 0.06465,
+            "exact_rejects": "k <= 8 or k >= 19"
+          },
+          {
+            "trials": 30,
+            "null": "11/20",
+            "score": 0.140797,
+            "map": 0.140797,
+            "score_rejects": "k <= 12 or k >= 21",
+            "exact": 0.06465,
+            "exact_rejects": "k <= 11 or k >= 22"
+          },
+          {
+            "trials": 32,
+            "null": "9/25",
+            "score": 0.139029,
+            "map": 0.139029,
+            "score_rejects": "k <= 7 or k >= 16",
+            "exact": 0.063482,
+            "exact_rejects": "k <= 6 or k >= 17"
+          }
+        ],
+        "finer_search": {
+          "trials": 23,
+          "null": "0.5192",
+          "size": 0.142571,
+          "exact_fraction": 0.142571,
+          "score_rejects": "k <= 8 or k >= 16"
+        }
+      },
+      "greater, level 0.01": {
+        "cells": 90081,
+        "score_above_level": 43291,
+        "score_above_1_2_level": 11316,
+        "score_median": 0.009928039355700503,
+        "score_largest": [
+          {
+            "trials": 526,
+            "null": "1/50",
+            "size": 0.02106
+          },
+          {
+            "trials": 525,
+            "null": "1/50",
+            "size": 0.02071
+          },
+          {
+            "trials": 212,
+            "null": "1/20",
+            "size": 0.0207
+          },
+          {
+            "trials": 351,
+            "null": "3/100",
+            "size": 0.02065
+          },
+          {
+            "trials": 563,
+            "null": "1/50",
+            "size": 0.02064
+          }
+        ],
+        "exact_largest": 0.01,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.0206,
+            "above_1_2_level": 400
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.02106,
+            "above_1_2_level": 2682
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.01747,
+            "above_1_2_level": 4744
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.01448,
+            "above_1_2_level": 2954
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.01282,
+            "above_1_2_level": 536
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 526,
+            "null": "1/50",
+            "score": 0.021059,
+            "map": 0.021059,
+            "score_rejects": "k >= 18",
+            "exact": 0.005422,
+            "exact_rejects": "k >= 20"
+          },
+          {
+            "trials": 525,
+            "null": "1/50",
+            "score": 0.020713,
+            "map": 0.020713,
+            "score_rejects": "k >= 18",
+            "exact": 0.005313,
+            "exact_rejects": "k >= 20"
+          },
+          {
+            "trials": 212,
+            "null": "1/20",
+            "score": 0.020696,
+            "map": 0.020696,
+            "score_rejects": "k >= 18",
+            "exact": 0.00514,
+            "exact_rejects": "k >= 20"
+          },
+          {
+            "trials": 351,
+            "null": "3/100",
+            "score": 0.020654,
+            "map": 0.020654,
+            "score_rejects": "k >= 18",
+            "exact": 0.00524,
+            "exact_rejects": "k >= 20"
+          },
+          {
+            "trials": 563,
+            "null": "1/50",
+            "score": 0.020637,
+            "map": 0.020637,
+            "score_rejects": "k >= 19",
+            "exact": 0.005518,
+            "exact_rejects": "k >= 21"
+          }
+        ],
+        "finer_search": {
+          "trials": 526,
+          "null": "0.02",
+          "size": 0.021059,
+          "exact_fraction": 0.021059,
+          "score_rejects": "k >= 18"
+        }
+      },
+      "greater, level 0.05": {
+        "cells": 90081,
+        "score_above_level": 44125,
+        "score_above_1_2_level": 2745,
+        "score_median": 0.049877237838529216,
+        "score_largest": [
+          {
+            "trials": 125,
+            "null": "2/25",
+            "size": 0.07483
+          },
+          {
+            "trials": 45,
+            "null": "23/100",
+            "size": 0.07477
+          },
+          {
+            "trials": 60,
+            "null": "17/100",
+            "size": 0.07453
+          },
+          {
+            "trials": 84,
+            "null": "3/25",
+            "size": 0.07433
+          },
+          {
+            "trials": 27,
+            "null": "2/5",
+            "size": 0.07433
+          }
+        ],
+        "exact_largest": 0.05,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.07483,
+            "above_1_2_level": 274
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.07425,
+            "above_1_2_level": 1324
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.0676,
+            "above_1_2_level": 1132
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.06073,
+            "above_1_2_level": 15
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.05728,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 125,
+            "null": "2/25",
+            "score": 0.074826,
+            "map": 0.074826,
+            "score_rejects": "k >= 15",
+            "exact": 0.041685,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 45,
+            "null": "23/100",
+            "score": 0.074772,
+            "map": 0.074772,
+            "score_rejects": "k >= 15",
+            "exact": 0.038607,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 60,
+            "null": "17/100",
+            "score": 0.07453,
+            "map": 0.07453,
+            "score_rejects": "k >= 15",
+            "exact": 0.039768,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 84,
+            "null": "3/25",
+            "score": 0.07433,
+            "map": 0.07433,
+            "score_rejects": "k >= 15",
+            "exact": 0.040632,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 27,
+            "null": "2/5",
+            "score": 0.074328,
+            "map": 0.074328,
+            "score_rejects": "k >= 15",
+            "exact": 0.033697,
+            "exact_rejects": "k >= 16"
+          }
+        ],
+        "finer_search": {
+          "trials": 22,
+          "null": "0.4615",
+          "size": 0.076197,
+          "exact_fraction": 0.076197,
+          "score_rejects": "k >= 14"
+        }
+      },
+      "greater, level 0.1": {
+        "cells": 90081,
+        "score_above_level": 44735,
+        "score_above_1_2_level": 1004,
+        "score_median": 0.09993015651486317,
+        "score_largest": [
+          {
+            "trials": 33,
+            "null": "8/25",
+            "size": 0.13696
+          },
+          {
+            "trials": 34,
+            "null": "31/100",
+            "size": 0.13689
+          },
+          {
+            "trials": 32,
+            "null": "9/25",
+            "size": 0.13674
+          },
+          {
+            "trials": 29,
+            "null": "2/5",
+            "size": 0.13621
+          },
+          {
+            "trials": 27,
+            "null": "31/50",
+            "size": 0.136
+          }
+        ],
+        "exact_largest": 0.1,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.13696,
+            "above_1_2_level": 242
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.13163,
+            "above_1_2_level": 706
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.12243,
+            "above_1_2_level": 56
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.11414,
+            "above_1_2_level": 0
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.10993,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 33,
+            "null": "8/25",
+            "score": 0.136955,
+            "map": 0.136955,
+            "score_rejects": "k >= 14",
+            "exact": 0.073429,
+            "exact_rejects": "k >= 15"
+          },
+          {
+            "trials": 34,
+            "null": "31/100",
+            "score": 0.136886,
+            "map": 0.136886,
+            "score_rejects": "k >= 14",
+            "exact": 0.073837,
+            "exact_rejects": "k >= 15"
+          },
+          {
+            "trials": 32,
+            "null": "9/25",
+            "score": 0.136739,
+            "map": 0.136739,
+            "score_rejects": "k >= 15",
+            "exact": 0.073322,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 29,
+            "null": "2/5",
+            "score": 0.136213,
+            "map": 0.136213,
+            "score_rejects": "k >= 15",
+            "exact": 0.070953,
+            "exact_rejects": "k >= 16"
+          },
+          {
+            "trials": 27,
+            "null": "31/50",
+            "score": 0.136004,
+            "map": 0.136004,
+            "score_rejects": "k >= 20",
+            "exact": 0.064431,
+            "exact_rejects": "k >= 21"
+          }
+        ],
+        "finer_search": {
+          "trials": 23,
+          "null": "0.5631",
+          "size": 0.141586,
+          "exact_fraction": 0.141586,
+          "score_rejects": "k >= 16"
+        }
+      },
+      "less, level 0.01": {
+        "cells": 90081,
+        "score_above_level": 43291,
+        "score_above_1_2_level": 11316,
+        "score_median": 0.009928039355700575,
+        "score_largest": [
+          {
+            "trials": 526,
+            "null": "49/50",
+            "size": 0.02106
+          },
+          {
+            "trials": 525,
+            "null": "49/50",
+            "size": 0.02071
+          },
+          {
+            "trials": 212,
+            "null": "19/20",
+            "size": 0.0207
+          },
+          {
+            "trials": 351,
+            "null": "97/100",
+            "size": 0.02065
+          },
+          {
+            "trials": 563,
+            "null": "49/50",
+            "size": 0.02064
+          }
+        ],
+        "exact_largest": 0.01,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.0206,
+            "above_1_2_level": 400
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.02106,
+            "above_1_2_level": 2682
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.01747,
+            "above_1_2_level": 4744
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.01448,
+            "above_1_2_level": 2954
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.01282,
+            "above_1_2_level": 536
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 526,
+            "null": "49/50",
+            "score": 0.021059,
+            "map": 0.021059,
+            "score_rejects": "k <= 508",
+            "exact": 0.005422,
+            "exact_rejects": "k <= 506"
+          },
+          {
+            "trials": 525,
+            "null": "49/50",
+            "score": 0.020713,
+            "map": 0.020713,
+            "score_rejects": "k <= 507",
+            "exact": 0.005313,
+            "exact_rejects": "k <= 505"
+          },
+          {
+            "trials": 212,
+            "null": "19/20",
+            "score": 0.020696,
+            "map": 0.020696,
+            "score_rejects": "k <= 194",
+            "exact": 0.00514,
+            "exact_rejects": "k <= 192"
+          },
+          {
+            "trials": 351,
+            "null": "97/100",
+            "score": 0.020654,
+            "map": 0.020654,
+            "score_rejects": "k <= 333",
+            "exact": 0.00524,
+            "exact_rejects": "k <= 331"
+          },
+          {
+            "trials": 563,
+            "null": "49/50",
+            "score": 0.020637,
+            "map": 0.020637,
+            "score_rejects": "k <= 544",
+            "exact": 0.005518,
+            "exact_rejects": "k <= 542"
+          }
+        ],
+        "finer_search": {
+          "trials": 526,
+          "null": "0.98",
+          "size": 0.021059,
+          "exact_fraction": 0.021059,
+          "score_rejects": "k <= 508"
+        }
+      },
+      "less, level 0.05": {
+        "cells": 90081,
+        "score_above_level": 44125,
+        "score_above_1_2_level": 2745,
+        "score_median": 0.04987723783852957,
+        "score_largest": [
+          {
+            "trials": 125,
+            "null": "23/25",
+            "size": 0.07483
+          },
+          {
+            "trials": 45,
+            "null": "77/100",
+            "size": 0.07477
+          },
+          {
+            "trials": 60,
+            "null": "83/100",
+            "size": 0.07453
+          },
+          {
+            "trials": 84,
+            "null": "22/25",
+            "size": 0.07433
+          },
+          {
+            "trials": 27,
+            "null": "3/5",
+            "size": 0.07433
+          }
+        ],
+        "exact_largest": 0.05,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.07483,
+            "above_1_2_level": 274
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.07425,
+            "above_1_2_level": 1324
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.0676,
+            "above_1_2_level": 1132
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.06073,
+            "above_1_2_level": 15
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.05728,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 125,
+            "null": "23/25",
+            "score": 0.074826,
+            "map": 0.074826,
+            "score_rejects": "k <= 110",
+            "exact": 0.041685,
+            "exact_rejects": "k <= 109"
+          },
+          {
+            "trials": 45,
+            "null": "77/100",
+            "score": 0.074772,
+            "map": 0.074772,
+            "score_rejects": "k <= 30",
+            "exact": 0.038607,
+            "exact_rejects": "k <= 29"
+          },
+          {
+            "trials": 60,
+            "null": "83/100",
+            "score": 0.07453,
+            "map": 0.07453,
+            "score_rejects": "k <= 45",
+            "exact": 0.039768,
+            "exact_rejects": "k <= 44"
+          },
+          {
+            "trials": 84,
+            "null": "22/25",
+            "score": 0.07433,
+            "map": 0.07433,
+            "score_rejects": "k <= 69",
+            "exact": 0.040632,
+            "exact_rejects": "k <= 68"
+          },
+          {
+            "trials": 27,
+            "null": "3/5",
+            "score": 0.074328,
+            "map": 0.074328,
+            "score_rejects": "k <= 12",
+            "exact": 0.033697,
+            "exact_rejects": "k <= 11"
+          }
+        ],
+        "finer_search": {
+          "trials": 22,
+          "null": "0.5385",
+          "size": 0.076197,
+          "exact_fraction": 0.076197,
+          "score_rejects": "k <= 8"
+        }
+      },
+      "less, level 0.1": {
+        "cells": 90081,
+        "score_above_level": 44735,
+        "score_above_1_2_level": 1004,
+        "score_median": 0.09993015651486287,
+        "score_largest": [
+          {
+            "trials": 33,
+            "null": "17/25",
+            "size": 0.13696
+          },
+          {
+            "trials": 34,
+            "null": "69/100",
+            "size": 0.13689
+          },
+          {
+            "trials": 32,
+            "null": "16/25",
+            "size": 0.13674
+          },
+          {
+            "trials": 29,
+            "null": "3/5",
+            "size": 0.13621
+          },
+          {
+            "trials": 27,
+            "null": "19/50",
+            "size": 0.136
+          }
+        ],
+        "exact_largest": 0.1,
+        "exact_above_level": 0,
+        "score_largest_by_null_variance": {
+          "5 to 10": {
+            "cells": 1368,
+            "largest": 0.13696,
+            "above_1_2_level": 242
+          },
+          "10 to 20": {
+            "cells": 8292,
+            "largest": 0.13163,
+            "above_1_2_level": 706
+          },
+          "20 to 50": {
+            "cells": 19806,
+            "largest": 0.12243,
+            "above_1_2_level": 56
+          },
+          "50 to 100": {
+            "cells": 24384,
+            "largest": 0.11414,
+            "above_1_2_level": 0
+          },
+          "100 or more": {
+            "cells": 36231,
+            "largest": 0.10993,
+            "above_1_2_level": 0
+          }
+        },
+        "largest_recomputed_exactly": [
+          {
+            "trials": 33,
+            "null": "17/25",
+            "score": 0.136955,
+            "map": 0.136955,
+            "score_rejects": "k <= 19",
+            "exact": 0.073429,
+            "exact_rejects": "k <= 18"
+          },
+          {
+            "trials": 34,
+            "null": "69/100",
+            "score": 0.136886,
+            "map": 0.136886,
+            "score_rejects": "k <= 20",
+            "exact": 0.073837,
+            "exact_rejects": "k <= 19"
+          },
+          {
+            "trials": 32,
+            "null": "16/25",
+            "score": 0.136739,
+            "map": 0.136739,
+            "score_rejects": "k <= 17",
+            "exact": 0.073322,
+            "exact_rejects": "k <= 16"
+          },
+          {
+            "trials": 29,
+            "null": "3/5",
+            "score": 0.136213,
+            "map": 0.136213,
+            "score_rejects": "k <= 14",
+            "exact": 0.070953,
+            "exact_rejects": "k <= 13"
+          },
+          {
+            "trials": 27,
+            "null": "19/50",
+            "score": 0.136004,
+            "map": 0.136004,
+            "score_rejects": "k <= 7",
+            "exact": 0.064431,
+            "exact_rejects": "k <= 6"
+          }
+        ],
+        "finer_search": {
+          "trials": 23,
+          "null": "0.4369",
+          "size": 0.141586,
+          "exact_fraction": 0.141586,
+          "score_rejects": "k <= 7"
+        }
+      }
+    }
+  },
+  "beyond_the_exact_test": [
+    {
+      "trials": 20000,
+      "null": "0.0005",
+      "null_variance": 10.0,
+      "two_sided": 0.03733,
+      "greater": 0.0487,
+      "less": 0.02922
+    },
+    {
+      "trials": 20000,
+      "null": "0.00055",
+      "null_variance": 10.99,
+      "two_sided": 0.04724,
+      "greater": 0.05587,
+      "less": 0.03748
+    },
+    {
+      "trials": 1000000,
+      "null": "0.00001",
+      "null_variance": 10.0,
+      "two_sided": 0.03738,
+      "greater": 0.04874,
+      "less": 0.02925
+    },
+    {
+      "trials": 1000000,
+      "null": "0.0000102",
+      "null_variance": 10.2,
+      "two_sided": 0.04057,
+      "greater": 0.05603,
+      "less": 0.02569
+    },
+    {
+      "trials": 1000000,
+      "null": "0.5",
+      "null_variance": 250000.0,
+      "two_sided": 0.05011,
+      "greater": 0.04998,
+      "less": 0.04998
+    }
+  ],
+  "seconds": 87.0
+}

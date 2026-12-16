@@ -23,8 +23,18 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      # No install step: the engine and its tests use the standard library only.
-      - run: python -m unittest discover -s tests -v
+      # First without any package: the engine and its tests need only the standard library, and the
+      # workbook tests are skipped. Then again with the optional workbook reader, where they must run.
+      - name: Every test, with the standard library only
+        run: python -m unittest discover -s tests -v
+      - name: Install the optional workbook reader (locked)
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
+          python -m pip check
+      - name: Every test again, with the workbook tests required to run
+        env:
+          STATEVIDENCE_REQUIRE_EXCEL: '1'
+        run: python -m unittest discover -s tests -v
 
   validation:
     name: Coverage and cross-checks (Python ${{ matrix.python }}, ${{ matrix.os }})
@@ -46,15 +56,78 @@ jobs:
       - name: Install the locked tools
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r requirements/validation.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
           python -m pip check
       - name: Branch coverage of the engine (fails below 95%)
+        env:
+          STATEVIDENCE_REQUIRE_EXCEL: '1'
         run: |
           python -m coverage run -m unittest discover -s tests
           python -m coverage report
       - name: SciPy, Statsmodels and exact arithmetic (fails above 1e-12)
         run: python docs/validation/validate_engine.py
+      - name: Descriptive statistics and distributions against exact, 50-digit and SciPy references
+        run: python docs/validation/validate_statistics.py
+      - name: Incomplete gamma and beta functions against 70-digit and exact references (fails above 1e-12)
+        run: python docs/validation/check_special_functions.py
       - name: Hand-picked faults (fails if one goes unnoticed)
         run: python docs/validation/check_test_strength.py
+
+  inference-validation:
+    name: Inference methods against exact and SciPy references (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the locked tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/validation.txt
+          python -m pip check
+      - name: One mean, Welch, paired and one proportion, with simulations (fails above 1e-12 or on a criterion)
+        run: python docs/validation/validate_inference.py --engine-outputs engine-outputs.json.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engine-outputs-${{ matrix.os }}-${{ matrix.python }}
+          path: engine-outputs.json.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  # Every value the engine returned in the four runs above, compared with Linux on Python 3.14. A status,
+  # reason or missing value that differs fails; numbers that differ are listed with their size (D-131).
+  inference-platforms:
+    name: Inference outputs compared across Linux, Windows and Python versions
+    needs: inference-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: engine-outputs-*
+          path: engine-outputs
+      - name: The same calls and values on every platform
+        run: |
+          python docs/validation/engine_outputs.py compare \
+            engine-outputs/engine-outputs-ubuntu-latest-3.14/engine-outputs.json.gz \
+            engine-outputs/engine-outputs-ubuntu-latest-3.12/engine-outputs.json.gz \
+            engine-outputs/engine-outputs-windows-latest-3.14/engine-outputs.json.gz \
+            engine-outputs/engine-outputs-windows-latest-3.12/engine-outputs.json.gz
 
   documents:
     name: Documents and evaluation results
@@ -117,10 +190,14 @@ jobs:
           echo "Windows $WINDOWS"
           test -n "$LINUX" && test "$LINUX" = "$WINDOWS"
 
-  mutation:
-    name: Mutation score
+  # The mutation run in six shards on six runners (D-102, D-127). Every shard runs its mutants as a
+  # run on one machine does: the same Cosmic Ray settings, test command and 30-second limit, and 4
+  # workers on the runner's 4 processors. 'Mutation score' counts only if every mutant has exactly one
+  # result.
+  mutation-inventory:
+    name: Mutation inventory
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,15 +208,87 @@ jobs:
       - name: Install the locked tools
         run: |
           python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
-      - name: Generated mutants (fails below 85%)
-        run: python docs/validation/run_mutation_tests.py --workers 4
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
+      - name: List every mutant once
+        run: python docs/validation/mutation_shards.py inventory mutation-inventory.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-inventory
+          path: mutation-inventory.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  mutation-shard:
+    name: Mutation shard ${{ matrix.shard }} of 6
+    needs: mutation-inventory
+    runs-on: ubuntu-latest
+    # A sixth of the mutants with 4 workers on the runner's 4 processors (D-102, D-127).
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install the locked tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-inventory
+      - name: Run the mutants of this shard
+        env:
+          STATEVIDENCE_REQUIRE_EXCEL: '1'
+          SHARD: ${{ matrix.shard }}
+        run: python docs/validation/mutation_shards.py shard mutation-inventory.json "$SHARD" 6 "mutation-shard-$SHARD.json" --workers 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-shard-${{ matrix.shard }}
+          path: mutation-shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  mutation:
+    name: Mutation score
+    needs: [mutation-inventory, mutation-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutation-*
+          path: mutation-results
+          merge-multiple: true
+      - name: Every mutant exactly once, then the scores (fails below 85%)
+        run: python docs/validation/mutation_shards.py aggregate mutation-results 6 --report mutation-score.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-score
+          path: mutation-score.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
   # The only check that branch protection needs. Its name must not change.
   release-quality-gate:
     name: Release Quality Gate
     # A skipped check counts as passed on GitHub, so this job must always run.
     if: ${{ always() }}
-    needs: [unit-tests, validation, documents, packages, reproducible, mutation]
+    needs: [unit-tests, validation, inference-validation, inference-platforms, documents, packages, reproducible, mutation-inventory, mutation-shard, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

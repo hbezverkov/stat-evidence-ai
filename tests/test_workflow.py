@@ -24,7 +24,8 @@ class WorkflowFile(unittest.TestCase):
         """Until v0.2.0-rc.1 the cross-checks "on Python 3.12" installed 3.14."""
         jobs = re.split(r'\n(?=  [\w-]+:\n)', WORKFLOW)
         with_versions = [job for job in jobs if re.search(r'^        python: \[', job, re.MULTILINE)]
-        self.assertEqual(len(with_versions), 2)
+        self.assertEqual([re.match(r'\s*([\w-]+):', job).group(1) for job in with_versions],
+                         ['unit-tests', 'validation', 'inference-validation'])
         for job in with_versions:
             self.assertEqual(re.findall(r'python-version: (.+)', job), ['${{ matrix.python }}'])
 

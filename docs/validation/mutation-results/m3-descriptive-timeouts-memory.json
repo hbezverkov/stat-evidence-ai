@@ -1,0 +1,73 @@
+{
+ "mutants": "the 3 kills by timeout of descriptive.py in m3-whole-engine-local-first-run.json that were not kills by timeout at the M2 closure",
+ "against_the_tables_drawn_with_the_reporting_modes": [
+  {
+   "file": "descriptive.py",
+   "line": 220,
+   "original": "record('range', to_float(scaled.value(values[-1] - values[0])))",
+   "mutant": "record('range', to_float(scaled.value(values[-1] ** values[0])))",
+   "ending": "timeout",
+   "seconds": 30.3,
+   "peak_one_process_mib": 110,
+   "peak_tree_mib": 111,
+   "most_processes": 2
+  },
+  {
+   "file": "descriptive.py",
+   "line": 172,
+   "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+   "mutant": "squared_skewness = Fraction(n * third << third, second ** 3)",
+   "ending": "stopped above 10 GiB",
+   "seconds": 15.7,
+   "peak_one_process_mib": 12163,
+   "peak_tree_mib": 12163,
+   "most_processes": 2
+  },
+  {
+   "file": "descriptive.py",
+   "line": 207,
+   "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+   "mutant": "return values[k - 1] + (position - k) * (values[k] ** values[k - 1]), False",
+   "ending": "timeout",
+   "seconds": 30.2,
+   "peak_one_process_mib": 90,
+   "peak_tree_mib": 91,
+   "most_processes": 2
+  }
+ ],
+ "against_the_tables_of_m2_with_the_modes_drawn_apart": [
+  {
+   "file": "descriptive.py",
+   "line": 220,
+   "original": "record('range', to_float(scaled.value(values[-1] - values[0])))",
+   "mutant": "record('range', to_float(scaled.value(values[-1] ** values[0])))",
+   "ending": "exit 1",
+   "seconds": 6.6,
+   "peak_one_process_mib": 61,
+   "peak_tree_mib": 58,
+   "most_processes": 4
+  },
+  {
+   "file": "descriptive.py",
+   "line": 172,
+   "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+   "mutant": "squared_skewness = Fraction(n * third << third, second ** 3)",
+   "ending": "exit 1",
+   "seconds": 2.6,
+   "peak_one_process_mib": 34,
+   "peak_tree_mib": 35,
+   "most_processes": 2
+  },
+  {
+   "file": "descriptive.py",
+   "line": 207,
+   "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+   "mutant": "return values[k - 1] + (position - k) * (values[k] ** values[k - 1]), False",
+   "ending": "exit 1",
+   "seconds": 4.9,
+   "peak_one_process_mib": 60,
+   "peak_tree_mib": 55,
+   "most_processes": 4
+  }
+ ]
+}

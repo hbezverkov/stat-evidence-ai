@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:interface-request:1.2.0",
+  "title": "Request to interface.handle, interface 1.2.0",
+  "description": "Adds statistical_inference and the reporting modes to 1.1.0; every request valid under 1.1.0 is valid here. statistical_inference takes input only for analyses of the columns of a file. A file is passed by its content; a path is accepted only where the caller allows it.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "data_quality_profile"
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "encoding": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "delimiter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number_format": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date_order": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sheet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "header_row": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "roles": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "exploratory_analysis"
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "encoding": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "delimiter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number_format": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date_order": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sheet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "header_row": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "roles": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "missing_codes": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "missing_codes_all_columns": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "group_by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "percentiles": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "percentile_method": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rare_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_categories": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_groups": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "disclosure_mode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "authorized_label_columns": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "disclosure_threshold": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "probability_distribution"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "distribution": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "function": {
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "distribution",
+            "function",
+            "value"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "statistical_inference"
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "encoding": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "delimiter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number_format": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date_order": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sheet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "header_row": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "roles": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "missing_codes": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "missing_codes_all_columns": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "analyses": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "significance_level": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "adjustment": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disclosure_mode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "authorized_label_columns": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "disclosure_threshold": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "content_base64": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file_name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "content_base64",
+            "file_name"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

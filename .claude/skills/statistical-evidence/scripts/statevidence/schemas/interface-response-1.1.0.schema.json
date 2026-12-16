@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:interface-response:1.1.0",
+  "title": "Response of interface.handle, interface 1.1.0",
+  "description": "ok says whether the request was processed. A result is not a verdict on the data; see its own status, not_established and limitations fields.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "interface_version": {
+          "const": "1.1.0"
+        },
+        "operation": {
+          "const": "data_quality_profile"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "data-quality-report-1.0.0.schema.json"
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "interface_version",
+        "operation",
+        "ok",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "interface_version": {
+          "const": "1.1.0"
+        },
+        "operation": {
+          "const": "exploratory_analysis"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "exploration-1.0.0.schema.json"
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "interface_version",
+        "operation",
+        "ok",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "interface_version": {
+          "const": "1.1.0"
+        },
+        "operation": {
+          "const": "probability_distribution"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "distribution-1.0.0.schema.json"
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "interface_version",
+        "operation",
+        "ok",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "interface_version": {
+          "const": "1.1.0"
+        },
+        "operation": {
+          "enum": [
+            null,
+            "data_quality_profile",
+            "exploratory_analysis",
+            "probability_distribution"
+          ]
+        },
+        "ok": {
+          "const": false
+        },
+        "result": {
+          "type": "null"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_request",
+                "unknown_operation",
+                "invalid_option",
+                "paths_not_allowed",
+                "input_too_large",
+                "file_not_found",
+                "file_not_readable",
+                "insufficient_memory",
+                "internal_error",
+                "not_computable"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "field": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "field"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "interface_version",
+        "operation",
+        "ok",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

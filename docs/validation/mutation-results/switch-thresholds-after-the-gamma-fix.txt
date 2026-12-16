@@ -1,0 +1,7 @@
+{"index": 44, "line": 259, "changed": 4, "largest": 2.344147587247697e-15, "errors": 0, "decisions_changed": 0}
+{"index": 20, "line": 270, "changed": 2, "largest": 2.4994799791992285e-14, "errors": 0, "decisions_changed": 0}
+{"index": 48, "line": 277, "changed": 4, "largest": 3.2036880101788744e-14, "errors": 0, "decisions_changed": 0}
+{"index": 27, "line": 280, "changed": 3, "largest": 3.2036880101788744e-14, "errors": 0, "decisions_changed": 0}
+{"index": 42, "line": 280, "changed": 3, "largest": 3.2036880101788744e-14, "errors": 0, "decisions_changed": 0}
+{"index": 59, "line": 351, "changed": 0, "largest": 0.0, "errors": 0, "decisions_changed": 0}
+82 calls

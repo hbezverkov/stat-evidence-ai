@@ -1,0 +1,1204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:data-quality-report:1.0.0",
+  "title": "StatEvidence data quality report, contract 1.0.0",
+  "description": "The report of data_quality.profile_file. It describes a file; it repeats no cell values and estimates nothing. processing says whether the file was read; status says what the checks found. Neither shows that the data is accurate, complete or suitable for an analysis.",
+  "type": "object",
+  "properties": {
+    "report": {
+      "const": "data_quality"
+    },
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "engine_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([a-z0-9.+-]*)$"
+    },
+    "processing": {
+      "enum": [
+        "profiled",
+        "waiting_for_decision",
+        "rejected"
+      ]
+    },
+    "status": {
+      "enum": [
+        "rejected",
+        "decisions_required",
+        "review_recommended",
+        "no_findings"
+      ]
+    },
+    "status_meaning": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "decision",
+        "review",
+        "info"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "string"
+    },
+    "not_established": {
+      "const": [
+        "accuracy",
+        "completeness",
+        "suitability_for_a_method",
+        "fitness_for_a_decision"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "file_name": {
+          "type": "string"
+        },
+        "extension": {
+          "type": "string"
+        },
+        "bytes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "format": {
+          "enum": [
+            null,
+            "7z",
+            "excel_binary_workbook",
+            "excel_workbook",
+            "gzip",
+            "jpeg",
+            "ole2",
+            "opendocument",
+            "pdf",
+            "png",
+            "sqlite",
+            "text",
+            "zip",
+            "zip_archive"
+          ]
+        },
+        "encoding": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "enum": [
+                    "utf-8",
+                    "utf-16-le",
+                    "utf-16-be",
+                    "cp1252",
+                    "iso-8859-1",
+                    "iso-8859-15",
+                    "cp1250",
+                    "shift_jis",
+                    "gb18030",
+                    "utf-8-sig",
+                    "utf-16",
+                    "utf-32"
+                  ]
+                },
+                "source": {
+                  "enum": [
+                    "byte_order_mark",
+                    "declared",
+                    "valid_utf8"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "enum": [
+                    null,
+                    "comma",
+                    "semicolon",
+                    "tab",
+                    "pipe"
+                  ]
+                },
+                "source": {
+                  "enum": [
+                    "declared",
+                    "detected",
+                    "single_column"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "file_name",
+        "extension",
+        "bytes",
+        "sha256",
+        "format",
+        "encoding",
+        "delimiter"
+      ],
+      "additionalProperties": false
+    },
+    "decisions": {
+      "type": "object",
+      "properties": {
+        "encoding": {
+          "enum": [
+            null,
+            "utf-8",
+            "utf-16-le",
+            "utf-16-be",
+            "cp1252",
+            "iso-8859-1",
+            "iso-8859-15",
+            "cp1250",
+            "shift_jis",
+            "gb18030"
+          ]
+        },
+        "delimiter": {
+          "enum": [
+            null,
+            "comma",
+            "semicolon",
+            "tab",
+            "pipe"
+          ]
+        },
+        "number_format": {
+          "enum": [
+            null,
+            "decimal_point",
+            "decimal_comma",
+            "mixed"
+          ]
+        },
+        "date_order": {
+          "enum": [
+            null,
+            "day_first",
+            "month_first"
+          ]
+        },
+        "key": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "header_row": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "identifier",
+              "measurement",
+              "category",
+              "outcome",
+              "time"
+            ]
+          }
+        }
+      },
+      "required": [
+        "encoding",
+        "delimiter",
+        "number_format",
+        "date_order",
+        "key",
+        "sheet",
+        "header_row",
+        "roles"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_records": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_cells": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_archive_entries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_archive_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_compression_ratio": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_part_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_workbook_elements": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "max_bytes",
+        "max_columns",
+        "max_records",
+        "max_cells",
+        "max_archive_entries",
+        "max_archive_bytes",
+        "max_compression_ratio",
+        "max_part_bytes",
+        "max_workbook_elements"
+      ],
+      "additionalProperties": false
+    },
+    "table": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "profiled_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blank_lines": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "records",
+            "profiled_records",
+            "columns",
+            "blank_lines"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      }
+    },
+    "duplicates": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/duplicates"
+        }
+      ]
+    },
+    "workbook": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/workbook"
+        }
+      ]
+    },
+    "rejection": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "archive_exceeds_limits",
+                "binary_content",
+                "damaged_archive",
+                "damaged_workbook",
+                "empty_file",
+                "encoding_conflicts_with_byte_order_mark",
+                "excel_reader_unavailable",
+                "file_too_large",
+                "legacy_or_protected_office_file",
+                "macro_enabled_workbook",
+                "malformed_csv",
+                "no_table",
+                "no_worksheet",
+                "not_in_byte_order_mark_encoding",
+                "not_in_declared_encoding",
+                "nul_character",
+                "too_many_cells",
+                "too_many_columns",
+                "too_many_records",
+                "unsafe_workbook_xml",
+                "unsupported_format",
+                "workbook_exceeds_limits",
+                "workbook_with_data_connections",
+                "workbook_with_embedded_objects",
+                "workbook_with_external_links"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "resolution": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "resolution",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "required": [
+    "report",
+    "contract_version",
+    "engine_version",
+    "processing",
+    "status",
+    "status_meaning",
+    "summary",
+    "scope",
+    "not_established",
+    "input",
+    "decisions",
+    "limits",
+    "table",
+    "columns",
+    "duplicates",
+    "workbook",
+    "rejection",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "column": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "whitespace_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "possible_missing_codes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "spreadsheet_errors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "value_kinds": {
+          "type": "object",
+          "properties": {
+            "ambiguous_date_order": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ambiguous_number_format": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "date": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "datetime": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "impossible_date": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "non_finite_number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "other_date_order": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "other_number_format": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "time": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "two_digit_year": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "yes_no": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "kind_summary": {
+          "enum": [
+            "empty",
+            "one_kind",
+            "mixed"
+          ]
+        },
+        "number_formats": {
+          "type": "object",
+          "properties": {
+            "only_readable_as": {
+              "type": "object",
+              "properties": {
+                "decimal_point": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "decimal_comma": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "decimal_point",
+                "decimal_comma"
+              ],
+              "additionalProperties": false
+            },
+            "currency_symbols": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "required": [
+            "only_readable_as",
+            "currency_symbols"
+          ],
+          "additionalProperties": false
+        },
+        "date_orders": {
+          "type": "object",
+          "properties": {
+            "only_readable_as": {
+              "type": "object",
+              "properties": {
+                "day_first": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "month_first": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day_first",
+                "month_first"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "only_readable_as"
+          ],
+          "additionalProperties": false
+        },
+        "distinct_values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "all_distinct": {
+          "type": "boolean"
+        },
+        "leading_zeros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "surrounding_spaces": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hidden_characters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formula_like": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flagged_text": {
+          "type": "object",
+          "properties": {
+            "line_break": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "long": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "line_break",
+            "long"
+          ],
+          "additionalProperties": false
+        },
+        "personal_data": {
+          "type": "object",
+          "properties": {
+            "name_suggests": {
+              "type": "boolean"
+            },
+            "values": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "phone": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "us_ssn_like": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "payment_card_like": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name_suggests",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "records": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "$comment": "The first records of each category that is not an ordinary value."
+        },
+        "role": {
+          "enum": [
+            null,
+            "identifier",
+            "measurement",
+            "category",
+            "outcome",
+            "time"
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "name",
+        "cells",
+        "blank",
+        "whitespace_only",
+        "possible_missing_codes",
+        "spreadsheet_errors",
+        "value_kinds",
+        "kind_summary",
+        "number_formats",
+        "date_orders",
+        "distinct_values",
+        "all_distinct",
+        "leading_zeros",
+        "surrounding_spaces",
+        "hidden_characters",
+        "formula_like",
+        "flagged_text",
+        "personal_data",
+        "records",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "duplicates": {
+      "type": "object",
+      "properties": {
+        "identical_extra_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "identical_after_trimming_extra_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "examples_after_trimming": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "missing_keys": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "duplicate_key_extra_records": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "similar_key_groups": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "records": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "differ_in": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "hidden_characters",
+                            "letter_case",
+                            "decimal_zeros",
+                            "leading_zeros"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "records",
+                      "differ_in"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "missing_keys",
+                "duplicate_key_extra_records",
+                "similar_key_groups",
+                "examples"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "identical_extra_records",
+        "identical_after_trimming_extra_records",
+        "examples",
+        "examples_after_trimming",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "workbook": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "enum": [
+            "excel_workbook",
+            "excel_binary_workbook",
+            "opendocument",
+            "zip_archive"
+          ]
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncompressed_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "worksheets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "macros": {
+          "type": "boolean"
+        },
+        "external_links": {
+          "type": "boolean"
+        },
+        "data_connections": {
+          "type": "boolean"
+        },
+        "embedded_objects": {
+          "type": "boolean"
+        },
+        "reader": {
+          "type": "object",
+          "properties": {
+            "package": {
+              "const": "openpyxl"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "package",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "visibility": {
+                "enum": [
+                  "visible",
+                  "hidden",
+                  "veryHidden"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sheet": {
+          "type": "string"
+        },
+        "date_system": {
+          "enum": [
+            1900,
+            1904
+          ]
+        },
+        "header_row": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows_before_header": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trailing_empty_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formulas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formulas_without_saved_results": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "merged_ranges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hidden_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hidden_columns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "format",
+        "entries",
+        "uncompressed_bytes",
+        "worksheets",
+        "macros",
+        "external_links",
+        "data_connections",
+        "embedded_objects"
+      ],
+      "additionalProperties": false,
+      "$comment": "The fields after embedded_objects are present once the worksheet was read."
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "ambiguous_date_order",
+            "ambiguous_delimiter",
+            "ambiguous_number_format",
+            "blank_cells",
+            "blank_column_names",
+            "blank_lines",
+            "dates_out_of_range",
+            "decision_not_used",
+            "delimiter_in_single_column",
+            "duplicate_column_names",
+            "duplicate_keys",
+            "duplicate_records",
+            "duplicate_records_after_trimming",
+            "early_spreadsheet_dates",
+            "empty_records",
+            "encoding_unknown",
+            "extension_does_not_match_content",
+            "flagged_text",
+            "formula_like_cells",
+            "formulas_without_saved_results",
+            "header_looks_like_data",
+            "header_row_empty",
+            "hidden_characters",
+            "hidden_characters_in_column_names",
+            "hidden_columns",
+            "hidden_rows",
+            "impossible_dates",
+            "leading_zeros",
+            "merged_cells",
+            "missing_keys",
+            "mixed_currencies",
+            "mixed_date_orders",
+            "mixed_number_formats",
+            "mixed_value_kinds",
+            "no_records",
+            "non_finite_numbers",
+            "numbers_beyond_15_digits",
+            "other_date_order",
+            "other_number_format",
+            "percent_formatted_numbers",
+            "personal_data_column_names",
+            "possible_missing_codes",
+            "possible_personal_data",
+            "ragged_records",
+            "role_values_do_not_fit",
+            "similar_column_names",
+            "similar_keys",
+            "spreadsheet_errors",
+            "surrounding_spaces",
+            "two_digit_years",
+            "values_stored_as_text",
+            "whitespace_only_cells",
+            "workbook_formulas",
+            "worksheet_choice_required",
+            "worksheet_not_found",
+            "zeros_added_by_format"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "decision",
+            "review",
+            "info"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "record": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cells": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cell": {
+                "type": "string"
+              },
+              "range": {
+                "type": "string"
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reason": {
+                "enum": [
+                  "line_break",
+                  "long"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "email",
+                  "phone",
+                  "us_ssn_like",
+                  "payment_card_like"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "count",
+        "locations",
+        "message",
+        "resolution"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

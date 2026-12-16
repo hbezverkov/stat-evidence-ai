@@ -1,12 +1,14 @@
 # Development guide
 
-The skill and its unit tests need only Python 3.10 or newer. The checks below use extra tools, which are never shipped with the skill.
+The skill and its unit tests need only Python 3.10 or newer. Reading `.xlsx` workbooks also needs the optional packages in `requirements/excel.txt`; without them, the workbook tests are skipped. The checks below use extra tools, which are never shipped with the skill.
 
 ## Run the checks
 
 | Check | Needs | Command, from the repository root |
 |---|---|---|
 | Unit tests | Nothing | `python -m unittest discover -s tests` |
+| Unit tests with workbooks | `requirements/excel.txt` | The same command with the environment variable `STATEVIDENCE_REQUIRE_EXCEL=1`, which makes the workbook tests fail instead of being skipped if the packages are missing |
+| Time and memory at the limits | `requirements/excel.txt` for the workbook files | `python docs/validation/measure_profile.py`; see [performance](v0.3.0/performance.md) |
 | Hand-picked faults | Nothing | `python docs/validation/check_test_strength.py` |
 | Branch coverage | `requirements/validation.txt` | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report` |
 | SciPy, Statsmodels and exact arithmetic | `requirements/validation.txt` | `python docs/validation/validate_engine.py` |
@@ -15,7 +17,7 @@ The skill and its unit tests need only Python 3.10 or newer. The checks below us
 | Source links and section titles | Internet | `python docs/validation/check_sources.py` |
 | Mutation score | `requirements/mutation.txt` | `python docs/validation/run_mutation_tests.py` |
 
-Each check exits with a non-zero status if it fails. Run one test class with `python -m unittest discover -s tests -k DifferenceInterval`. GitHub Actions runs the checks for every commit of a pull request and after every merge to `main`: the unit tests on Python 3.10 to 3.14, the cross-checks on 3.12 and 3.14, both on Linux and Windows. It also builds the packages on both systems and compares the checksums. The source links are checked once a week, so that an outage of another website does not block a change here.
+Each check exits with a non-zero status if it fails. Run one test class with `python -m unittest discover -s tests -k DifferenceInterval`. GitHub Actions runs the checks for every commit of a pull request and after every merge to `main`: the unit tests on Python 3.10 to 3.14, first without and then with the workbook packages, and the cross-checks on 3.12 and 3.14, all on Linux and Windows. Coverage and the mutation score are measured with the workbook packages installed. It also builds the packages on both systems and compares the checksums. The source links are checked once a week, so that an outage of another website does not block a change here.
 
 ## Install the tools
 
@@ -24,7 +26,10 @@ Use a separate virtual environment for each file, on Python 3.12 or newer. The h
 ```
 python -m pip install --require-hashes --only-binary=:all: -r requirements/validation.txt
 python -m pip install --require-hashes --only-binary=:all: --no-binary yattag -r requirements/mutation.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements/excel.txt
 ```
+
+Install `requirements/excel.txt` into the validation and mutation environments too, so that coverage and the mutation score include the workbook reader. Its three packages are pure-Python wheels; their review is in the [dependency assessment](v0.3.0/architecture.md#workbook-packages).
 
 `yattag`, which Cosmic Ray needs, is published as source only. Its build script was read on 2026-12-14 and contains metadata only.
 

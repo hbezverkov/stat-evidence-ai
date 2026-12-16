@@ -1,0 +1,908 @@
+{
+  "mutants": 702,
+  "killed": 672,
+  "survived": 30,
+  "documented_equivalent": 29,
+  "killed_by_timeout": 0,
+  "raw_score_percent": 95.73,
+  "score_without_equivalents_percent": 99.85,
+  "by_file": {
+    "data_quality.py": {
+      "killed": 339,
+      "survived": 8
+    },
+    "workbook_archive.py": {
+      "killed": 191,
+      "survived": 18
+    },
+    "workbook_check.py": {
+      "killed": 142,
+      "survived": 4
+    }
+  },
+  "unexplained_survivors": [
+    {
+      "file": "workbook_check.py",
+      "line": 28,
+      "operator": "NumberReplacer",
+      "occurrence": 10,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "SIGNATURE_BYTES = 8",
+      "mutant": "SIGNATURE_BYTES = 9"
+    }
+  ],
+  "stale_explanations": [
+    [
+      "amounts.py",
+      "**(amount.readings if amount.problem == 'ambiguous_number_format' else {}))",
+      "**(amount.readings if amount.problem <= 'ambiguous_number_format' else {}))"
+    ],
+    [
+      "amounts.py",
+      "return (None, 'ambiguous_number_format') if len(values) > 1 else (values.pop(), None)",
+      "return (None, 'ambiguous_number_format') if len(values) != 1 else (values.pop(), None)"
+    ],
+    [
+      "amounts.py",
+      "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark == ',' else ',')",
+      "return NEUTRAL_THOUSANDS_MARKS + ('.' if decimal_mark <= ',' else ',')"
+    ],
+    [
+      "analyze.py",
+      "if __name__ == '__main__':",
+      "if __name__ <= '__main__':"
+    ],
+    [
+      "analyze.py",
+      "if options.command == 'audit':",
+      "if options.command >= 'audit':"
+    ],
+    [
+      "analyze.py",
+      "if options.command == 'distribution':",
+      "if options.command >= 'distribution':"
+    ],
+    [
+      "analyze.py",
+      "if options.command == 'explore':",
+      "if options.command >= 'explore':"
+    ],
+    [
+      "analyze.py",
+      "if options.command == 'profile':",
+      "if options.command >= 'profile':"
+    ],
+    [
+      "analyze.py",
+      "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+      "sys.path.insert( -1, str(Path(__file__).resolve().parent))"
+    ],
+    [
+      "analyze.py",
+      "sys.path.insert(0, str(Path(__file__).resolve().parent))",
+      "sys.path.insert( 1, str(Path(__file__).resolve().parent))"
+    ],
+    [
+      "campaign_audit.py",
+      "subject = '1 group has' if small == 1 else f'{small} groups have'",
+      "subject = '1 group has' if small <= 1 else f'{small} groups have'"
+    ],
+    [
+      "campaign_audit.py",
+      "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result == 'invalid']",
+      "unrecognized = [row['responded'] for row, result in zip(rows, outcomes) if result <= 'invalid']"
+    ],
+    [
+      "campaign_file.py",
+      "if len(columns) != len(set(columns)) or not set(REQUIRED).issubset(columns):",
+      "if len(columns) > len(set(columns)) or not set(REQUIRED).issubset(columns):"
+    ],
+    [
+      "categorical.py",
+      "if type(value) is not int or value < 1:",
+      "if type(value) != int or value < 1:"
+    ],
+    [
+      "categorical.py",
+      "modal = [display(label) for label, count in ordered if count == top]",
+      "modal = [display(label) for label, count in ordered if count >= top]"
+    ],
+    [
+      "categorical.py",
+      "ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))",
+      "ordered = sorted(counts.items(), key=lambda item: (~item[1], item[0]))"
+    ],
+    [
+      "cell_values.py",
+      "if len(year) == 2:",
+      "if len(year) <= 2:"
+    ],
+    [
+      "cell_values.py",
+      "if only is None and first != second:",
+      "if only is None and first is not second:"
+    ],
+    [
+      "cell_values.py",
+      "only = list(amount.readings) if len(amount.readings) == 1 else [None]",
+      "only = list(amount.readings) if len(amount.readings) <= 1 else [None]"
+    ],
+    [
+      "cell_values.py",
+      "only = orders[0] if len(orders) == 1 else None",
+      "only = orders[ -1] if len(orders) == 1 else None"
+    ],
+    [
+      "cell_values.py",
+      "only = orders[0] if len(orders) == 1 else None",
+      "only = orders[0] if len(orders) <= 1 else None"
+    ],
+    [
+      "cell_values.py",
+      "return Cell('percent' if percent else 'number', only[0], amount.currency)",
+      "return Cell('percent' if percent else 'number', only[ -1], amount.currency)"
+    ],
+    [
+      "cell_values.py",
+      "return kind == 'text' and cell.startswith(FORMULA_STARTS)",
+      "return kind >= 'text' and cell.startswith(FORMULA_STARTS)"
+    ],
+    [
+      "cell_values.py",
+      "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+      "year, month, day, hour, minute, second = (int(part or -1) for part in match.groups())"
+    ],
+    [
+      "cell_values.py",
+      "year, month, day, hour, minute, second = (int(part or 0) for part in match.groups())",
+      "year, month, day, hour, minute, second = (int(part or 1) for part in match.groups())"
+    ],
+    [
+      "column_profile.py",
+      "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) == values,",
+      "distinct_values=len(self.values), all_distinct=values > 1 and len(self.values) >= values,"
+    ],
+    [
+      "column_profile.py",
+      "if len(self.first_records[category]) < LISTED_RECORDS:",
+      "if len(self.first_records[category]) != LISTED_RECORDS:"
+    ],
+    [
+      "column_profile.py",
+      "if len(self.first_records[category]) < LISTED_RECORDS:",
+      "if len(self.first_records[category]) is not LISTED_RECORDS:"
+    ],
+    [
+      "column_profile.py",
+      "if raw != text:",
+      "if raw is not text:"
+    ],
+    [
+      "column_profile.py",
+      "return 'empty' if not kinds else 'one_kind' if len(kinds) == 1 else 'mixed'",
+      "return 'empty' if not kinds else 'one_kind' if len(kinds) <= 1 else 'mixed'"
+    ],
+    [
+      "comparison.py",
+      "effect['caution'] = (f\"Only {a} success{'' if a == 1 else 'es'} in arm A: one more or one fewer would change \"",
+      "effect['caution'] = (f\"Only {a} success{'' if a <= 1 else 'es'} in arm A: one more or one fewer would change \""
+    ],
+    [
+      "comparison.py",
+      "fisher_two_sided_p=test['two_sided_p'] if test['method'] == 'fisher_exact' else None,",
+      "fisher_two_sided_p=test['two_sided_p'] if test['method'] <= 'fisher_exact' else None,"
+    ],
+    [
+      "comparison.py",
+      "return interval_excludes_zero != (p_value < SIGNIFICANCE_LEVEL)",
+      "return interval_excludes_zero is not (p_value < SIGNIFICANCE_LEVEL)"
+    ],
+    [
+      "customer_ids.py",
+      "if len(set(map(SIMPLIFICATIONS[difference], ids))) == 1]",
+      "if len(set(map(SIMPLIFICATIONS[difference], ids))) <= 1]"
+    ],
+    [
+      "customer_ids.py",
+      "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) > 1]",
+      "if len({simplify(customer_id, (*confirmed, difference)) for customer_id in ids}) != 1]"
+    ],
+    [
+      "customer_ids.py",
+      "return [ids for ids in groups.values() if len(ids) > 1]",
+      "return [ids for ids in groups.values() if len(ids) != 1]"
+    ],
+    [
+      "delimited_table.py",
+      "chosen = list(splitting) if len(splitting) == 1 else regular",
+      "chosen = list(splitting) if len(splitting) <= 1 else regular"
+    ],
+    [
+      "delimited_table.py",
+      "def read_table(text, delimiter=None, *, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):",
+      "def read_table(text, delimiter=None, /, max_columns=MAX_COLUMNS, max_records=MAX_RECORDS, max_cells=MAX_CELLS):"
+    ],
+    [
+      "delimited_table.py",
+      "return (widths[0], False) if widths else (0, False)",
+      "return (widths[0], False) if widths else ( -1, False)"
+    ],
+    [
+      "delimited_table.py",
+      "return (widths[0], False) if widths else (0, False)",
+      "return (widths[0], False) if widths else ( 1, False)"
+    ],
+    [
+      "delimited_table.py",
+      "return (widths[0], False) if widths else (0, False)",
+      "return (widths[0], False) if widths else (0, True)"
+    ],
+    [
+      "delimited_table.py",
+      "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+      "return DELIMITERS[chosen[ -1]], dict(value=chosen[0], source='detected')"
+    ],
+    [
+      "delimited_table.py",
+      "return DELIMITERS[chosen[0]], dict(value=chosen[0], source='detected')",
+      "return DELIMITERS[chosen[0]], dict(value=chosen[ -1], source='detected')"
+    ],
+    [
+      "delimited_table.py",
+      "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+      "return next(character for character in map(chr, range( 57343, 0xF900)) if character not in text)"
+    ],
+    [
+      "delimited_table.py",
+      "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+      "return next(character for character in map(chr, range( 57345, 0xF900)) if character not in text)"
+    ],
+    [
+      "delimited_table.py",
+      "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+      "return next(character for character in map(chr, range(0xE000, 63743)) if character not in text)"
+    ],
+    [
+      "delimited_table.py",
+      "return next(character for character in map(chr, range(0xE000, 0xF900)) if character not in text)",
+      "return next(character for character in map(chr, range(0xE000, 63745)) if character not in text)"
+    ],
+    [
+      "delimited_table.py",
+      "return widths[0], len(set(widths)) == 1",
+      "return widths[0], len(set(widths)) <= 1"
+    ],
+    [
+      "descriptive.py",
+      "elif scaled.mean == 0:",
+      "elif scaled.mean <= 0:"
+    ],
+    [
+      "descriptive.py",
+      "if k >= n:",
+      "if k == n:"
+    ],
+    [
+      "descriptive.py",
+      "if ordered.doubled_median_deviation == 0:",
+      "if ordered.doubled_median_deviation <= 0:"
+    ],
+    [
+      "descriptive.py",
+      "if second == 0:",
+      "if second <= 0:"
+    ],
+    [
+      "descriptive.py",
+      "if times > 1:",
+      "if times != 1:"
+    ],
+    [
+      "descriptive.py",
+      "modal = sorted(value for value, count in counts.items() if count == frequency)",
+      "modal = sorted(value for value, count in counts.items() if count >= frequency)"
+    ],
+    [
+      "descriptive.py",
+      "position = proportion * (n + 1) if self.method == 'hyndman_fan_6' else 1 + proportion * (n - 1)",
+      "position = proportion * (n + 1) if self.method <= 'hyndman_fan_6' else 1 + proportion * (n - 1)"
+    ],
+    [
+      "descriptive.py",
+      "return (value if sign >= 0 or value is None else -value), reason",
+      "return (value if sign >= -1 or value is None else -value), reason"
+    ],
+    [
+      "descriptive.py",
+      "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+      "return Fraction(values[-1]), self.method <= 'hyndman_fan_6' and position > n"
+    ],
+    [
+      "descriptive.py",
+      "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+      "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position != n"
+    ],
+    [
+      "descriptive.py",
+      "return Fraction(values[-1]), self.method == 'hyndman_fan_6' and position > n",
+      "return Fraction(values[-1]), self.method >= 'hyndman_fan_6' and position > n"
+    ],
+    [
+      "descriptive.py",
+      "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+      "return values[k - 1] + (position % k) * (values[k] - values[k - 1]), False"
+    ],
+    [
+      "descriptive.py",
+      "self.exponent = min((exponent for _, exponent in readings), default=0)",
+      "self.exponent = min((exponent for _, exponent in readings), default= -1)"
+    ],
+    [
+      "descriptive.py",
+      "self.exponent = min((exponent for _, exponent in readings), default=0)",
+      "self.exponent = min((exponent for _, exponent in readings), default= 1)"
+    ],
+    [
+      "descriptive.py",
+      "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])",
+      "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation // (2 * MODIFIED_Z['constant'])"
+    ],
+    [
+      "distributions.py",
+      "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+      "((k, bernoulli_numbers( 15)[2 * k]) for k in range(1, 8))]"
+    ],
+    [
+      "distributions.py",
+      "((k, bernoulli_numbers(16)[2 * k]) for k in range(1, 8))]",
+      "((k, bernoulli_numbers( 17)[2 * k]) for k in range(1, 8))]"
+    ],
+    [
+      "distributions.py",
+      "+ stirling_correction(a) - stirling_correction(a + b))",
+      "+ stirling_correction(a) % stirling_correction(a + b))"
+    ],
+    [
+      "distributions.py",
+      "FAR_RATIO = 1e300",
+      "FAR_RATIO = 1e+300"
+    ],
+    [
+      "distributions.py",
+      "FAR_T = 1e150",
+      "FAR_T = 1e+150"
+    ],
+    [
+      "distributions.py",
+      "LARGEST = 1.7976931348623157e308",
+      "LARGEST = 1.7976931348623157e+308"
+    ],
+    [
+      "distributions.py",
+      "b, c = x + 1 - a, 1 / TINY",
+      "b, c = x + 1 - a, 1 // TINY"
+    ],
+    [
+      "distributions.py",
+      "b, c = x + 1 - a, 1 / TINY",
+      "b, c = x + 1 - a, 2 / TINY"
+    ],
+    [
+      "distributions.py",
+      "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+      "bits = key if key >= 0 else (-key) % -0x8000000000000000"
+    ],
+    [
+      "distributions.py",
+      "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+      "bits = key if key >= 0 else (-key) + -0x8000000000000000"
+    ],
+    [
+      "distributions.py",
+      "bits = key if key >= 0 else (-key) | -0x8000000000000000",
+      "bits = key if key >= 0 else (-key) ^ -0x8000000000000000"
+    ],
+    [
+      "distributions.py",
+      "bits = struct.unpack('<q', struct.pack('<d', value))[0]",
+      "bits = struct.unpack('<q', struct.pack('<d', value))[ -1]"
+    ],
+    [
+      "distributions.py",
+      "if b == 0:",
+      "if b <= 0:"
+    ],
+    [
+      "distributions.py",
+      "if function in ('quantile', 'upper_quantile') and name != 'binomial':",
+      "if function in ('quantile', 'upper_quantile') and name > 'binomial':"
+    ],
+    [
+      "distributions.py",
+      "if name == 'binomial':",
+      "if name <= 'binomial':"
+    ],
+    [
+      "distributions.py",
+      "if name == 'chi_square':",
+      "if name <= 'chi_square':"
+    ],
+    [
+      "distributions.py",
+      "if name == 't':",
+      "if name >= 't':"
+    ],
+    [
+      "distributions.py",
+      "if type(parameters['trials']) is not int or not 0 <= parameters['trials'] <= MAX_TRIALS:",
+      "if type(parameters['trials']) != int or not 0 <= parameters['trials'] <= MAX_TRIALS:"
+    ],
+    [
+      "distributions.py",
+      "if value != math.floor(value):",
+      "if value > math.floor(value):"
+    ],
+    [
+      "distributions.py",
+      "if x <= 0:",
+      "if x < 0:"
+    ],
+    [
+      "distributions.py",
+      "if x <= 0:",
+      "if x == 0:"
+    ],
+    [
+      "distributions.py",
+      "if y <= 0:",
+      "if y == 0:"
+    ],
+    [
+      "distributions.py",
+      "result['result'] = float(parameters['mean']) if name == 'normal' else 0.0",
+      "result['result'] = float(parameters['mean']) if name <= 'normal' else 0.0"
+    ],
+    [
+      "distributions.py",
+      "result['result'] = lower_tail if function == 'cumulative_probability' else upper_tail",
+      "result['result'] = lower_tail if function <= 'cumulative_probability' else upper_tail"
+    ],
+    [
+      "distributions.py",
+      "return (1 - half, half) if x >= 0 else (half, 1 - half)",
+      "return (1 - half, half) if x > 0 else (half, 1 - half)"
+    ],
+    [
+      "distributions.py",
+      "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+      "return 1 ** upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0"
+    ],
+    [
+      "distributions.py",
+      "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
+      "return 1 + upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0"
+    ],
+    [
+      "distributions.py",
+      "return Fraction(int(k >= n))",
+      "return Fraction(int(k == n))"
+    ],
+    [
+      "distributions.py",
+      "return Fraction(int(k >= n))",
+      "return Fraction(int(k > n))"
+    ],
+    [
+      "distributions.py",
+      "return Fraction(int(k >= n))",
+      "return Fraction(int(k is n))"
+    ],
+    [
+      "distributions.py",
+      "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+      "return bits if bits > 0 else -(bits & 0x7FFFFFFFFFFFFFFF)"
+    ],
+    [
+      "distributions.py",
+      "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+      "return bits if bits >= -1 else -(bits & 0x7FFFFFFFFFFFFFFF)"
+    ],
+    [
+      "distributions.py",
+      "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+      "return bits if bits >= 1 else -(bits & 0x7FFFFFFFFFFFFFFF)"
+    ],
+    [
+      "distributions.py",
+      "return float(k == (0 if p == 0 else n))",
+      "return float(k == (0 if p <= 0 else n))"
+    ],
+    [
+      "distributions.py",
+      "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+      "return lower, 1 ** lower  # lower is below 1e-73 here, so 1 - lower is 1.0"
+    ],
+    [
+      "distributions.py",
+      "return lower, 1 - lower  # lower is below 1e-73 here, so 1 - lower is 1.0",
+      "return lower, 1 + lower  # lower is below 1e-73 here, so 1 - lower is 1.0"
+    ],
+    [
+      "distributions.py",
+      "return struct.unpack('<d', struct.pack('<q', bits))[0]",
+      "return struct.unpack('<d', struct.pack('<q', bits))[ -1]"
+    ],
+    [
+      "distributions.py",
+      "return tail <= probability if upper else tail >= probability",
+      "return tail < probability if upper else tail >= probability"
+    ],
+    [
+      "distributions.py",
+      "return tail <= probability if upper else tail >= probability",
+      "return tail <= probability if upper else tail > probability"
+    ],
+    [
+      "distributions.py",
+      "target = probability if probability < 0.5 else 1 - probability  # exact for probability >= 0.5",
+      "target = probability if probability <= 0.5 else 1 - probability  # exact for probability >= 0.5"
+    ],
+    [
+      "distributions.py",
+      "total += -term if k % 2 == 0 else term",
+      "total += -term if k % 2 <= 0 else term"
+    ],
+    [
+      "distributions.py",
+      "upper = function == 'upper_quantile'",
+      "upper = function >= 'upper_quantile'"
+    ],
+    [
+      "distributions.py",
+      "while high - low > 1:",
+      "while high - low != 1:"
+    ],
+    [
+      "distributions.py",
+      "while high_key - low_key > 1:",
+      "while high_key - low_key != 1:"
+    ],
+    [
+      "duplicate_records.py",
+      "for keys in groups.values() if len(keys) > 1]",
+      "for keys in groups.values() if len(keys) != 1]"
+    ],
+    [
+      "duplicate_records.py",
+      "if len({tuple(map(remove, key)) for key in keys}) == 1]",
+      "if len({tuple(map(remove, key)) for key in keys}) <= 1]"
+    ],
+    [
+      "duplicate_records.py",
+      "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) > 1]",
+      "needed = [name for name in SIMPLIFICATIONS if len({simplify_key(key, (name,)) for key in keys}) != 1]"
+    ],
+    [
+      "duplicate_records.py",
+      "return [numbers for numbers in groups.values() if len(numbers) > 1]",
+      "return [numbers for numbers in groups.values() if len(numbers) != 1]"
+    ],
+    [
+      "duplicate_records.py",
+      "return positions[0]",
+      "return positions[ -1]"
+    ],
+    [
+      "exact_numbers.py",
+      "if remainder or root * root != whole:",
+      "if remainder or root * root < whole:"
+    ],
+    [
+      "exact_numbers.py",
+      "if shift >= 0:",
+      "if shift > 0:"
+    ],
+    [
+      "exact_numbers.py",
+      "if shift >= 0:",
+      "if shift >= -1:"
+    ],
+    [
+      "exact_numbers.py",
+      "if shift >= 0:",
+      "if shift >= 1:"
+    ],
+    [
+      "exact_numbers.py",
+      "if value == 0:",
+      "if value < 0:"
+    ],
+    [
+      "exact_numbers.py",
+      "if value == 0:",
+      "if value <= 0:"
+    ],
+    [
+      "exact_numbers.py",
+      "if value == 0:",
+      "if value == -1:"
+    ],
+    [
+      "exact_numbers.py",
+      "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+      "return Fraction(digits * 10 ** exponent) if exponent > 0 else Fraction(digits, 10 ** -exponent)"
+    ],
+    [
+      "exact_numbers.py",
+      "return Fraction(digits * 10 ** exponent) if exponent >= 0 else Fraction(digits, 10 ** -exponent)",
+      "return Fraction(digits * 10 ** exponent) if exponent >= 1 else Fraction(digits, 10 ** -exponent)"
+    ],
+    [
+      "exact_numbers.py",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift > 0 else Fraction(root << -shift // 2))"
+    ],
+    [
+      "exact_numbers.py",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift >= -1 else Fraction(root << -shift // 2))"
+    ],
+    [
+      "exact_numbers.py",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift >= 0 else Fraction(root << -shift // 2))",
+      "return to_float(Fraction(root, 1 << shift // 2) if shift >= 1 else Fraction(root << -shift // 2))"
+    ],
+    [
+      "exact_numbers.py",
+      "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+      "shift = 109 - (numerator.bit_length() - denominator.bit_length())"
+    ],
+    [
+      "exact_numbers.py",
+      "shift = 110 - (numerator.bit_length() - denominator.bit_length())",
+      "shift = 111 - (numerator.bit_length() - denominator.bit_length())"
+    ],
+    [
+      "exploration.py",
+      "body = text[:-1].rstrip() if cell.kind == 'percent' else text",
+      "body = text[:-1].rstrip() if cell.kind >= 'percent' else text"
+    ],
+    [
+      "exploration.py",
+      "declared_missing_code=sum(reason == 'declared_missing_code' for _, reason in self.left_out))",
+      "declared_missing_code=sum(reason <= 'declared_missing_code' for _, reason in self.left_out))"
+    ],
+    [
+      "exploration.py",
+      "if any(finding['severity'] == 'decision' and finding['code'] not in COLUMN_DECISIONS",
+      "if any(finding['severity'] <= 'decision' and finding['code'] not in COLUMN_DECISIONS"
+    ],
+    [
+      "exploration.py",
+      "if len(self.records[reason]) < LISTED_RECORDS:",
+      "if len(self.records[reason]) != LISTED_RECORDS:"
+    ],
+    [
+      "exploration.py",
+      "if len(self.records[reason]) < LISTED_RECORDS:",
+      "if len(self.records[reason]) is not LISTED_RECORDS:"
+    ],
+    [
+      "exploration.py",
+      "listed = sorted(patterns.items(), key=lambda item: (-item[1], item[0]))[:LISTED_PATTERNS]",
+      "listed = sorted(patterns.items(), key=lambda item: (~item[1], item[0]))[:LISTED_PATTERNS]"
+    ],
+    [
+      "exploration.py",
+      "order = sorted(sizes, key=lambda label: (-sizes[label], label))",
+      "order = sorted(sizes, key=lambda label: (~sizes[label], label))"
+    ],
+    [
+      "exploration.py",
+      "repeated = [numbers for numbers in records.values() if len(numbers) > 1]",
+      "repeated = [numbers for numbers in records.values() if len(numbers) != 1]"
+    ],
+    [
+      "exploration.py",
+      "self.currencies[cell.currency] += 1",
+      "self.currencies[cell.currency] += 0"
+    ],
+    [
+      "exploration.py",
+      "self.currencies[cell.currency] += 1",
+      "self.currencies[cell.currency] += 2"
+    ],
+    [
+      "exploration.py",
+      "self.kinds[cell.kind] += 1",
+      "self.kinds[cell.kind] += 0"
+    ],
+    [
+      "exploration.py",
+      "self.kinds[cell.kind] += 1",
+      "self.kinds[cell.kind] += 2"
+    ],
+    [
+      "exploration.py",
+      "self.missing = dict(empty=sum(reason == 'empty' for _, reason in self.left_out),",
+      "self.missing = dict(empty=sum(reason >= 'empty' for _, reason in self.left_out),"
+    ],
+    [
+      "exploration.py",
+      "self.readable_as[cell.readable_as] += 1",
+      "self.readable_as[cell.readable_as] += 2"
+    ],
+    [
+      "input_file.py",
+      "if size == 0:",
+      "if size <= 0:"
+    ],
+    [
+      "interface.py",
+      "by_path, by_content = (profile_file, profile_bytes) if operation == 'data_quality_profile' else \\",
+      "by_path, by_content = (profile_file, profile_bytes) if operation <= 'data_quality_profile' else \\"
+    ],
+    [
+      "interface.py",
+      "if operation == 'probability_distribution':",
+      "if operation >= 'probability_distribution':"
+    ],
+    [
+      "personal_data.py",
+      "return total % 10 == 0",
+      "return total % 10 <= 0"
+    ],
+    [
+      "proportions.py",
+      "for x in range(drawn + 1):",
+      "for x in range(drawn + 2):"
+    ],
+    [
+      "proportions.py",
+      "if (type(successes) is not int or type(total) is not int",
+      "if (type(successes) != int or type(total) is not int"
+    ],
+    [
+      "proportions.py",
+      "if (type(successes) is not int or type(total) is not int",
+      "if (type(successes) is not int or type(total) != int"
+    ],
+    [
+      "proportions.py",
+      "or total <= 0 or not 0 <= successes <= total):",
+      "or total == 0 or not 0 <= successes <= total):"
+    ],
+    [
+      "workbook_reader.py",
+      "if len(count_and_records[1]) < LISTED:",
+      "if len(count_and_records[1]) != LISTED:"
+    ],
+    [
+      "workbook_reader.py",
+      "if len(count_and_records[1]) < LISTED:",
+      "if len(count_and_records[1]) is not LISTED:"
+    ],
+    [
+      "workbook_reader.py",
+      "if len(set(titles)) < len(titles):  # Excel allows no two worksheets one name; a choice would be a guess",
+      "if len(set(titles)) != len(titles):  # Excel allows no two worksheets one name; a choice would be a guess"
+    ],
+    [
+      "workbook_reader.py",
+      "if len(sheets) == 1:",
+      "if len(sheets) <= 1:"
+    ],
+    [
+      "workbook_reader.py",
+      "if moment.time() == datetime.time():",
+      "if moment.time() <= datetime.time():"
+    ],
+    [
+      "workbook_reader.py",
+      "if number < declared if declared else not cells:",
+      "if number != declared if declared else not cells:"
+    ],
+    [
+      "workbook_reader.py",
+      "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=False)",
+      "reader = Reader(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True, keep_links=True)"
+    ],
+    [
+      "workbook_reader.py",
+      "return book.worksheets[0], sheets",
+      "return book.worksheets[ -1], sheets"
+    ],
+    [
+      "workbook_reader.py",
+      "return matches[0], sheets",
+      "return matches[ -1], sheets"
+    ],
+    [
+      "workbook_reader.py",
+      "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+      "return zeros != 1 and len(str(int(abs(value)))) < zeros"
+    ],
+    [
+      "workbook_reader.py",
+      "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+      "return zeros > 0 and len(str(int(abs(value)))) < zeros"
+    ],
+    [
+      "workbook_reader.py",
+      "return zeros > 1 and len(str(int(abs(value)))) < zeros",
+      "return zeros >= 1 and len(str(int(abs(value)))) < zeros"
+    ],
+    [
+      "workbook_reader.py",
+      "table = Rows(header_row, limits, book.epoch == datetime.datetime(1899, 12, 30), EMPTY_CELL)",
+      "table = Rows(header_row, limits, book.epoch <= datetime.datetime(1899, 12, 30), EMPTY_CELL)"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 63 * 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 % 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 * 1023"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 * 1025"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 + 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 - 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 ^ 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 64 | 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "CHUNK = 64 * 1024",
+      "CHUNK = 65 * 1024"
+    ],
+    [
+      "workbook_sheet.py",
+      "if len(examples) < LISTED:",
+      "if len(examples) != LISTED:"
+    ],
+    [
+      "workbook_sheet.py",
+      "if len(examples) < LISTED:",
+      "if len(examples) is not LISTED:"
+    ],
+    [
+      "workbook_sheet.py",
+      "number = number * 26 + ord(letter) - 64",
+      "number = number * 26 + ord(letter) % 64"
+    ],
+    [
+      "workbook_sheet.py",
+      "parser.buffer_text = True",
+      "parser.buffer_text = False"
+    ]
+  ],
+  "killed_by_timeout_mutants": []
+}
