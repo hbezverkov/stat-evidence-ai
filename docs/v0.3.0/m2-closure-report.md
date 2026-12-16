@@ -625,3 +625,23 @@ Two of the last three runs of the single job, 27 and 29, exceeded 240 minutes. R
 The sharded design ([15.3](#153-sharded-mutation-run)) splits the same work into four jobs of 2,406 or 2,407 mutants. At run 29's pace each would take about 62 minutes against its limit of 120; at run 28's pace, about 35. These are estimates from the two runs, not measurements. Only a runner more than about 1.9 times slower than run 29's would stop a shard. A shard's limit could also be raised without changing any result.
 
 **What was not done.** Run 29 was not rerun. Rerunning the single job until a fast runner is assigned would pass the gate by chance rather than by a change, so it was not tried. No limit, criterion, threshold or test was changed (D-111).
+
+### 15.13 Adoption of the sharded mutation CI
+
+On 2026-12-16 the product owner adopted the sharded design and set the conditions for accepting M2 and starting M3 (D-112 to D-116). The proposal `d1cbf52` was merged into the feature branch with the merge commit `c43d587`, which keeps the proposal's history. It is pushed once, together with `a78c7b0` and this record. PR #5 stays a draft.
+
+**What CI runs now.** The workflow is that of 15.3: one job lists every mutant once, four shards run every fourth mutant each on their own runners, and "Mutation score" counts only after checking that every mutant has exactly one result from the right shard of the same commit and files. The test command, the 30-second limit counted as a kill and reported apart, the operators, the equivalence records and the 85% threshold are unchanged, and no mutant is excluded. The Release Quality Gate requires the inventory, every shard and the score, and its name is unchanged, so the branch rule is unchanged.
+
+**Checked before the push,** on `c43d587`:
+
+| Check | Result |
+|---|---|
+| The whole suite | 778 tests pass with Python 3.14 and the Excel libraries required, with Python 3.14 alone (51 skipped) and with Python 3.12 (51 skipped). The 34 new tests are those of the shard tools |
+| Document consistency | `check_documents.py`: 78 documents agree |
+| Packages | Both built from the commit and verified. The skill package's 41 files are identical to those built from `969f88f`; the repository package differs only in the changed documents, the workflow and the three new files |
+| Engine and skill | `git diff 50bcf70` shows no change under `.claude/`, where the engine and the skill are. Outside `docs/`, only the workflow and `tests/test_mutation_shards.py` changed |
+| Private data, credentials, copyrighted content | No credential pattern, private address, local path or personal detail in any tracked file; the merged files are the project's own code, tests, results and documents, with no textbook text |
+| v0.2.0 | The tag `v0.2.0` is still object `00ac97a` on commit `a66fd90`, locally and on GitHub. The release is still the latest, not a draft, published 2026-12-15 01:48:55 UTC, and its three files have the sizes and SHA-256 digests recorded at publication |
+| Availability and billing | GitHub's status page showed Actions operational. The billing page showed $0 billable for Actions in December 2026 |
+
+**The first CI run of the design** measures the time of each shard, the elapsed time, the runner minutes and the counts. Its result goes to the product owner in the M2 closure report that the approval asks for, and is recorded in the next commit of the branch.

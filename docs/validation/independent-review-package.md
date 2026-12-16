@@ -49,6 +49,18 @@ Python 3.14 from the repository root, on the commit under review. `requirements/
 |---|---|---|---|---|---|---|
 | | No review has been made yet | | | | | |
 
+### Added for M3 (D-115)
+
+The package is prepared as the development goes, not only before a release. The review's scope also covers the following, and the evidence for each is added here as M3 builds it:
+
+| # | Item | Evidence, once built |
+|---|---|---|
+| 11 | **Statistical method correctness** of every M3 method: the t intervals and tests for one mean, two independent means (Welch) and paired means; the exact and score methods for one proportion; the effect sizes | The M3 validation record and its references |
+| 12 | **Numerical stability**: the t quantiles at small degrees of freedom, the Welch–Satterthwaite degrees of freedom, cancellation in variances and differences | The M3 validation record |
+| 13 | **Confidence intervals**: coverage and the definition of each interval | The M3 validation record |
+| 14 | **Hypothesis tests**: hypotheses, sidedness, p-values and the rule at the significance level | The M3 validation record |
+| 15 | **Statistical interpretation**: what each report says and never says, such as treating a failure to reject as equality, significance as importance, or association as cause | The interpretation rules of the skill and the report contract |
+
 ## Effort
 
-A judgement, not a measurement, for planning: about 5 to 8 reviewer-days for items 1 to 8, and 2 to 4 more for item 9 by a security reviewer. The cost depends on who reviews; none is approved.
+A judgement, not a measurement, for planning: about 5 to 8 reviewer-days for items 1 to 8, and 2 to 4 more for item 9 by a security reviewer. Items 11 to 15 are not estimated yet. The cost depends on who reviews; none is approved.

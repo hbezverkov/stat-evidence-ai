@@ -285,3 +285,16 @@ These are proposals for the product owner, not criteria in force:
    *Correction at the M2 closure:* the last sentence above was true of the refusals measured in M1, where it was written. Two refusals measured in M2 do not meet the criterion: a CSV file just over the cell limit (190 MiB) and a workbook just over it (about 11 seconds). The criterion's wording is kept as proposed; see [why the workbook refusal takes about 11 seconds](#why-the-workbook-refusal-takes-about-11-seconds).
 3. **Time is compared, not targeted.** Times are compared with the last release as the median of several runs made one after the other, and a slowdown is reported only when it exceeds the spread of those runs. A fixed time target needs the file sizes and waiting times of real users, and no such data exists yet.
 4. **The script is the reference.** Measurements for a release are made with `docs/validation/measure_profile.py` and recorded with the machine they ran on.
+
+**Decision of 2026-12-16 (D-114).** Criteria 1, 3 and 4 are adopted, with each justified exception to criterion 1 documented. Criterion 2 stays a proposed target that is **not met**, by the two refusals above, and is never reported as passing. The wording of all four is unchanged.
+
+Prioritized in the development backlog, none of them scheduled yet:
+
+- Early rejection of oversized CSV files.
+- Memory-efficient input validation.
+- Streaming processing where appropriate.
+- Earlier detection of workbook limits.
+- Protection from resource exhaustion.
+- Explicit execution limits for any future hosted service.
+
+The known limitations do not block M3 while they stay documented and no public file upload is enabled. They are reassessed before any commercial deployment.

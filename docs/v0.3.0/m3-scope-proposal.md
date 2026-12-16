@@ -1,6 +1,6 @@
 # M3 scope proposal: estimation and one- and two-sample inference
 
-**Status: proposed at the M2 closure on 2026-12-15; not approved; nothing in it is implemented.** M3 starts only with the product owner's approval of a scope (decision log, open decision 7). This proposal is for the product owner and for the reviewer of D-94. It covers what the M2 closure asked for (point 13):
+**Status: proposed at the M2 closure on 2026-12-15. On 2026-12-16 the product owner approved the essential scope, E1 to E11, on a condition: M3 starts when the ten acceptance conditions of M2 hold and no new material issue needs the product owner (D-113). The stretch scope is not approved. Nothing in it is implemented yet.** This proposal is for the product owner and for the reviewer of D-94. It covers what the M2 closure asked for (point 13):
 
 - the methods and how they are split between essential and stretch;
 - dependencies, statistical references, verification, effort and risks.
