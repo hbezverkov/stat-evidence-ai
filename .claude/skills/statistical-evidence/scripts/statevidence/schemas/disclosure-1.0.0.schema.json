@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:statevidence:schema:disclosure:1.0.0",
   "title": "What a report withholds of the data it describes",
-  "description": "The reporting mode, the columns whose labels the caller authorized, the threshold, and every item withheld with its reason. Withholding is not anonymization; see limitations.",
+  "description": "The reporting mode, the columns whose labels the caller authorized, the threshold, every item withheld with its reason, and whether anything of fewer records than the threshold is shown. Withholding is not anonymization; see limitations.",
   "type": "object",
   "properties": {
     "mode": {
@@ -89,6 +89,10 @@
         "additionalProperties": false
       }
     },
+    "small_groups_shown": {
+      "type": "boolean",
+      "description": "True when the report shows a group, category, summary or result of fewer records than the threshold, which only the standard_analytical and detailed_local modes do."
+    },
     "limitations": {
       "const": [
         "Withholding small groups is not anonymization and gives no formal privacy guarantee.",
@@ -108,6 +112,7 @@
     "threshold",
     "local_only",
     "withheld",
+    "small_groups_shown",
     "limitations"
   ],
   "additionalProperties": false

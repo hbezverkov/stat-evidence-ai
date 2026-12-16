@@ -51,6 +51,9 @@ def shard_records(inventory, count, outcome_of=lambda identifier: 'killed'):
             for index in range(count)]
 
 
+# What a run measures, apart from how and where its shards ran.
+COUNTED = ('mutants', 'killed', 'survived', 'documented_equivalent', 'killed_by_timeout', 'raw_score_percent',
+           'score_without_equivalents_percent', 'by_file', 'stale_explanations')
 EXPLAINED = [{'file': 'alpha.py', 'original': 'x = 1', 'mutant': 'x = 2', 'reason': 'Unused.',
               'category': 'equivalent'}]
 
@@ -136,10 +139,26 @@ class Aggregation(unittest.TestCase):
         summary = shards.aggregate(self.inventory, self.records, 4, EXPLAINED)
         union = [r for record in self.records for r in record['results']]
         expected = runner.summarize(sorted(union, key=lambda r: r['id']), EXPLAINED)
-        for name in ('mutants', 'killed', 'survived', 'documented_equivalent', 'killed_by_timeout',
-                     'raw_score_percent', 'score_without_equivalents_percent', 'by_file', 'stale_explanations'):
+        for name in COUNTED:
             self.assertEqual(summary[name], expected[name], name)
         self.assertEqual((summary['mutants'], summary['survived'], summary['documented_equivalent']), (15, 1, 1))
+
+    def test_six_shards_count_exactly_as_four_and_as_one(self):
+        """D-127 changes how the inventory is divided, never what is counted."""
+        def counted(count):
+            records = shard_records(self.inventory, count, survives_alpha_1)
+            summary = shards.aggregate(self.inventory, records, count, EXPLAINED)
+            return {name: summary[name] for name in COUNTED}
+        self.assertEqual(counted(6), counted(4))
+        self.assertEqual(counted(6), counted(1))
+
+    def test_the_results_of_a_four_shard_run_are_refused_as_a_six_shard_run(self):
+        self.assertIn('shard 0 was run as one of 4 shards, not 6', self.refused(self.records, count=6))
+
+    def test_a_six_shard_run_without_its_last_two_shards_is_refused(self):
+        problems = self.refused(shard_records(self.inventory, 6, survives_alpha_1)[:4], count=6)
+        self.assertIn('shard 4 is missing', problems)
+        self.assertIn('shard 5 is missing', problems)
 
     def test_the_order_of_the_shard_files_does_not_matter(self):
         self.assertEqual(shards.aggregate(self.inventory, self.records[::-1], 4, EXPLAINED),
@@ -289,17 +308,36 @@ class Checkout(unittest.TestCase):
                 shards.aggregate_folder(Path(folder), 4, EXPLAINED)
             self.assertIn('other files than this checkout', ' '.join(caught.exception.problems))
 
+def workflow_jobs():
+    return dict(re.findall(r'^  ([\w-]+):\n((?:    .*\n|\n)+)', WORKFLOW.split('\njobs:\n')[1] + '\n', re.MULTILINE))
+
+
+def shard_indices():
+    matrix = re.search(r'^        shard: \[(.+)\]$', WORKFLOW, re.MULTILINE).group(1)
+    return [int(value) for value in matrix.split(', ')]
+
+
 class ShardsInWorkflow(unittest.TestCase):
     def test_every_shard_of_the_matrix_runs_and_is_counted(self):
-        matrix = re.search(r'^        shard: \[(.+)\]$', WORKFLOW, re.MULTILINE).group(1)
-        indices = [int(value) for value in matrix.split(', ')]
+        indices = shard_indices()
         self.assertEqual(indices, list(range(len(indices))))
         counts = re.findall(r'mutation_shards\.py (?:shard \S+ \S+|aggregate \S+) (\d+)', WORKFLOW)
         self.assertEqual(len(counts), 2)
         self.assertEqual(set(map(int, counts)), {len(indices)})
 
+    def test_the_job_name_gives_the_number_of_shards(self):
+        name = '    name: Mutation shard ${{ matrix.shard }} of %d\n' % len(shard_indices())
+        self.assertIn(name, workflow_jobs()['mutation-shard'])
+
+    def test_the_approved_design_is_six_shards_of_4_workers_within_120_minutes(self):
+        """D-112 approved four shards; D-127 approved six, with the same workers and limit per shard."""
+        shard_job = workflow_jobs()['mutation-shard']
+        self.assertEqual(len(shard_indices()), 6)
+        self.assertIn('    timeout-minutes: 120\n', shard_job)
+        self.assertIn(' --workers 4\n', shard_job)
+
     def test_the_score_job_counts_only_after_every_shard(self):
-        jobs = dict(re.findall(r'^  ([\w-]+):\n((?:    .*\n|\n)+)', WORKFLOW.split('\njobs:\n')[1] + '\n', re.MULTILINE))
+        jobs = workflow_jobs()
         self.assertIn('    name: Mutation score\n', jobs['mutation'])
         self.assertIn('    needs: [mutation-inventory, mutation-shard]\n', jobs['mutation'])
         self.assertIn('    needs: mutation-inventory\n', jobs['mutation-shard'])

@@ -184,3 +184,20 @@ Not built, as instructed: the stretch items S1 to S7, among them the pooled-vari
 3. **The threshold k = 10** is built as the default, raised by the caller and never lowered; the product owner may confirm it, change the default, or ask for any of the three optional additions of its assessment.
 4. **The mutation job's limit** (open decision 6): six shards, recommended; or a limit of 180 minutes for each shard; or no change, with the risk that the gate fails on a slow runner. The measurement is the same in all three.
 5. **Independent review** of items 11 to 17 of the review package before any commercial release, as already required; no paid reviewer is commissioned without approval.
+
+## 14. After the M3 push approval (added 2026-12-16)
+
+The product owner reviewed this report and approved one push of M3 for verification in CI with six mutation shards, under conditions. The sections above are kept as they were written; what changed since is listed here, and the results of CI will be recorded in a separate verification report.
+
+**The measured baseline.** These are measured local results of commit `577d1a1` on the development machine, not guaranteed future CI outcomes: 935 tests passing; 99% branch coverage of the engine; 191 of 191 hand-picked faults noticed; 15,116 inference comparisons without a failure; 12,408 mutants of the whole engine with a raw score of 97.17% and an adjusted score of 99.42%, and 70 unexplained survivors.
+
+**Changes since that commit:**
+
+- **Six mutation shards** instead of four, with the same inventory, partition rule, mutation semantics, equivalence records, separate counts of kills by timeout, thresholds, aggregation checks, limit of 120 minutes and gate dependency (D-127; the open decision on the number of shards is closed).
+- **The score test's actual level** was investigated over every count ([record](../validation/m3-score-test-size.md), D-129). The 6.5% of section 2 was the largest of 21 grid cells; over 20 to 1,000 trials the largest is 7.8% at a nominal 5%. No numerical defect was found and nothing in the computation changed. Every score-test result now says that its level is nominal, the skill keeps the exact test unless it is refused or the user asks, and `methods.md` gives the figures.
+- **Privacy reporting:** k = 10 is the provisional default and privacy-preserving the default mode (D-128). The disclosure object gains `small_groups_shown`, which says whether a report shows anything of fewer records than the threshold; repeated-query disclosure and differencing attacks are future requirements V3-R-27 and V3-R-28.
+- **Two designs, not built:** [resource controls for hosted execution](hosted-resource-controls.md) and the [M3X proposal for JSON and JSON Lines](m3x-json-ingestion-proposal.md) (D-130). K-51 stays open and performance criterion 2 stays not met.
+- **Platforms:** each CI run of the inference validation records every value the engine returns, and a new job compares Linux and Windows on Python 3.12 and 3.14 (D-131).
+- **The review package** gains items 18 to 21: the score test's level and its two unread sources, method-selection safeguards, effect sizes and assumptions, and the 70 unexplained survivors ranked by whether they could change a statistical conclusion.
+
+**Checks before the push,** on the development machine, of the tree that is pushed: 963 tests pass, also with openpyxl required and none skipped; branch coverage of the engine 99%; 191 of 191 hand-picked faults noticed; the inference validation makes 15,116 comparisons without a failure; 87 documents agree. Two recordings of every value the engine returns during that validation, made by separate runs, are equal in all 1,263,021 values. The whole engine in six shards: 12,419 mutants, the 11 new ones all killed; raw score 97.17%, adjusted 99.42%; the same 70 unexplained survivors and 88 kills by timeout as at `577d1a1`; no stale entry ([records](../validation/mutation-records.md#m3-risk-based-round)). These are local results; CI's are recorded in the verification report. The counts of the baseline above are not updated, because they describe the commit that was reviewed.

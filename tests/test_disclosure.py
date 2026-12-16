@@ -173,6 +173,44 @@ class Groups(unittest.TestCase):
 
 
 
+class SmallGroupsShown(unittest.TestCase):
+    """The report says whether it shows anything of fewer records than the threshold, which only the
+    standard_analytical and detailed_local modes do (D-128)."""
+
+    def test_a_small_count_is_noted_only_in_the_modes_that_show_it(self):
+        for mode, noted in (('privacy_preserving', False), ('standard_analytical', True), ('detailed_local', True)):
+            with self.subTest(mode=mode):
+                shown = disclosure.Disclosure(mode)
+                self.assertEqual(shown.below_threshold(9), not noted)
+                self.assertIs(shown.describe()['small_groups_shown'], noted)
+
+    def test_a_count_at_the_threshold_is_not_small(self):
+        shown = disclosure.Disclosure('standard_analytical')
+        shown.below_threshold(10)
+        shown.suppressed([10, 25])
+        self.assertIs(shown.describe()['small_groups_shown'], False)
+
+    def test_a_small_category_or_group_count_is_noted(self):
+        shown = disclosure.Disclosure('standard_analytical')
+        self.assertEqual(shown.suppressed([12, 9]), {})
+        self.assertIs(shown.describe()['small_groups_shown'], True)
+
+    def test_the_threshold_raised_by_the_caller_decides_what_is_small(self):
+        shown = disclosure.Disclosure('standard_analytical', disclosure_threshold=20)
+        shown.below_threshold(15)
+        self.assertIs(shown.describe()['small_groups_shown'], True)
+
+    def test_an_exploration_says_whether_it_shows_small_groups(self):
+        self.assertIs(explore(group_by='channel')['disclosure']['small_groups_shown'], False)
+        report = explore(group_by='channel', disclosure_mode='standard_analytical', **AUTHORIZED)
+        self.assertIs(report['disclosure']['small_groups_shown'], True)
+
+    def test_a_report_without_a_small_count_shows_none(self):
+        data = ('amount\n' + '\n'.join(str(number) for number in range(1, 31)) + '\n').encode()
+        report = explore(data, roles=dict(amount='measurement'), disclosure_mode='standard_analytical')
+        self.assertIs(report['disclosure']['small_groups_shown'], False)
+
+
 class Bookkeeping(unittest.TestCase):
     """The list of withheld items, and the counts that could undo a suppression."""
 

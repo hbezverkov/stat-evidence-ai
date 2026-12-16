@@ -33,11 +33,14 @@ Every record in this folder uses these words in this sense:
 | [Verification strategy](verification-strategy.md) | Software, method and interpretation quality kept apart; the [AI evaluation strategy](verification-strategy.md#ai-interpretation-quality) |
 | [Risk register](risk-register.md) | Risks K-19 to K-51, in addition to the unchanged v0.2.0 register |
 | [Backlog and traceability](backlog.md) | The [ordered backlog](backlog.md#prioritized-backlog) and the [path](backlog.md#traceability) from each requirement to code and tests |
-| [Decision log](../decision-log.md) | Decisions D-43 to D-126 of v0.3.0, after the unchanged D-01 to D-42 |
+| [Decision log](../decision-log.md) | Decisions D-43 to D-131 of v0.3.0, after the unchanged D-01 to D-42 |
 | [M2 closure report](m2-closure-report.md) | CI run 27, the proposed M2 baseline, mutation results, K-40, performance criteria, ADR-17, the claude.ai test, remaining risks and effort, and the decisions at the M2 gate; and the [closure verification](m2-closure-report.md#15-closure-verification): CI run 28, the baseline and later commits, a sharded mutation design held as a proposal, the gate, the answers to the other points of the closure verification, CI run 29, the adoption of the sharded design, and CI run 30 with the ten acceptance conditions |
 | [M3 scope proposal](m3-scope-proposal.md) | Essential and stretch scope of M3, with references, dependencies, verification, effort and risks; the essential scope E1 to E11 was approved on 2026-12-16, the stretch items S1 to S7 were not |
 | [M3 completion report](m3-completion-report.md) | What M3 built, its numerical verification, security, privacy, performance, traceability, CI status, residual risks and the decisions at the M3 gate |
 | [M3 inference validation](../validation/m3-inference-validation.md) | How the inference methods were checked against exact and independent references, the first run's two failures and their cause, and what the checks do not cover |
+| [Score test: actual significance level](../validation/m3-score-test-size.md) | Investigation of the score test's Type I error over every count, its cause, and the safeguards (D-129) |
+| [Resource controls for hosted execution](hosted-resource-controls.md) | Design for a host: time, memory, size, concurrency, cancellation, isolation of uploads and errors; not built (D-130) |
+| [M3X proposal: JSON and JSON Lines](m3x-json-ingestion-proposal.md) | Implementation proposal and the path to XML; not approved, no code (D-130) |
 | [Mutation records](../validation/mutation-records.md) | The six kinds of mutation result kept apart, the disposition of each unexplained survivor, and the independent review requirement |
 | [Independent review package](../validation/independent-review-package.md) | What the independent reviews of D-94 and D-105 cover, where the evidence is, and how to record a review; no review made yet |
 | [OpenStax inquiry](../openstax-permission-inquiry.md) | A draft request for permission, not sent (D-109) |

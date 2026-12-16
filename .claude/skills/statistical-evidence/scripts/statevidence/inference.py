@@ -115,11 +115,18 @@ METHOD_LIMITATIONS = {
                                            'fractional.'),
     'paired_t': (*T_LIMITATIONS, 'Only complete pairs are used.'),
     'one_proportion_exact_test': (
-        'The exact test is conservative: a result that is not significant can miss a real difference.',
+        'The exact test is conservative: it never rejects a true null value more often than the significance '
+        'level, and often less often, so a result that is not significant can miss a real difference.',
         'The interval is the Wilson score interval, not an exact interval, so near the significance level the test '
         'and the interval can disagree.'),
-    'one_proportion_score_test': ('The score test and the Wilson interval are approximations that need enough '
-                                  'expected successes and failures.',),
+    'one_proportion_score_test': (
+        'The score test and the Wilson interval are approximations that need enough expected successes and '
+        'failures.',
+        'The significance level is nominal. The count is a whole number, with a skewed distribution unless the null '
+        'value is 0.5, so the actual chance that the score test rejects a true null value differs from the level '
+        'and can be above it: computed over every count without simulation, up to 7.8% at a nominal 5% for 20 '
+        'to 1,000 trials. The exact test never rejects a true null value more often than the level; it is '
+        f'computed for up to {methods.EXACT_TEST_MAX_TRIALS:,} trials.'),
     'wilson_interval': ('The Wilson interval is an approximation; its coverage can fall below the stated level for '
                         'some proportions.',),
 }

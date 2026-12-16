@@ -58,6 +58,7 @@ class Disclosure:
         self.mode, self.threshold = disclosure_mode, disclosure_threshold
         self.authorized_names, self.authorized, self.header = tuple(authorized_label_columns), set(), None
         self.withheld = []
+        self.small_groups_shown = False
 
     @property
     def privacy(self):
@@ -83,7 +84,14 @@ class Disclosure:
         return position in self.authorized
 
     def below_threshold(self, count):
+        """Whether this mode withholds an item of count records. A smaller item that the mode shows is noted for
+        the report."""
+        if not self.privacy:
+            self.note_shown([count])
         return self.privacy and count < self.threshold
+
+    def note_shown(self, counts):
+        self.small_groups_shown = self.small_groups_shown or any(count < self.threshold for count in counts)
 
     def withhold(self, item, reason, column=None, analysis=None):
         for entry in self.withheld:
@@ -94,8 +102,10 @@ class Disclosure:
 
     def suppressed(self, counts):
         """{index: reason} of the counts to withhold in the privacy_preserving mode: those below the threshold,
-        and the next smallest when only one would be, so that it cannot be found by subtraction from a total."""
+        and the next smallest when only one would be, so that it cannot be found by subtraction from a total.
+        The other modes withhold none, and a count below the threshold is noted for the report."""
         if not self.privacy:
+            self.note_shown(counts)
             return {}
         reasons = {index: 'below_disclosure_threshold' for index, count in enumerate(counts)
                    if count < self.threshold}
@@ -172,4 +182,5 @@ class Disclosure:
         names = [display(self.header[position]) for position in sorted(self.authorized)] if self.header else \
             [display(name) for name in self.authorized_names]
         return dict(mode=self.mode, authorized_label_columns=names, threshold=self.threshold,
-                    local_only=self.detailed, withheld=list(self.withheld), limitations=list(LIMITATIONS))
+                    local_only=self.detailed, withheld=list(self.withheld), small_groups_shown=self.small_groups_shown,
+                    limitations=list(LIMITATIONS))

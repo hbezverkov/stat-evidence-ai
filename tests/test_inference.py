@@ -42,6 +42,17 @@ def sample(values):
 
 
 class ReportingFields(unittest.TestCase):
+    def test_the_score_test_says_that_its_significance_level_is_nominal(self):
+        """D-129: the score test's actual Type I error can exceed the level; the exact test's cannot."""
+        counts = dict(method='one_proportion', successes=26, trials=200, null_value=0.1, independence_confirmed=True)
+        exact, score = infer_without_file(analyses=[dict(counts, test='exact'), dict(counts, test='score')])['results']
+        nominal = [text for text in score['limitations'] if 'nominal' in text]
+        self.assertEqual(len(nominal), 1)
+        self.assertIn('can be above it', nominal[0])
+        self.assertIn('The exact test never rejects a true null value more often than the level', nominal[0])
+        self.assertTrue(any('never rejects a true null value more often than the significance level' in text
+                            for text in exact['limitations']))
+
     def test_a_reported_test_carries_every_field_the_m3_approval_lists(self):
         result = run([one_mean()])['results'][0]
         self.assertEqual((result['status'], result['method']), ('reported', 'one_sample_t_test'))
@@ -460,6 +471,12 @@ class Designs(unittest.TestCase):
 
 class Privacy(unittest.TestCase):
     """What the reporting modes leave out of a result, and what the report records as withheld."""
+
+    def test_the_report_says_when_it_shows_a_result_of_fewer_records_than_the_threshold(self):
+        grouped = dict(method='two_means', column='count', group_column='line', groups=['a', 'b'], null_value=0,
+                       independence_confirmed=True)
+        self.assertIs(run([grouped], disclosure_mode='standard_analytical')['disclosure']['small_groups_shown'], True)
+        self.assertIs(run([grouped])['disclosure']['small_groups_shown'], False)
 
     PAIRED = dict(method='paired_means', columns=['before', 'after'], null_value=0, independence_confirmed=True)
     GROUPED = dict(method='two_means', column='count', group_column='line', groups=['a', 'b'],

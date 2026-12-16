@@ -39,7 +39,9 @@ The coverage of the Wilson interval and the size of the score test are reported,
 with n and p, and no criterion was set for them.
 
 Exits with status 1 on any failure. Usage, from the repository root:
-    python docs/validation/validate_inference.py
+    python docs/validation/validate_inference.py [--engine-outputs FILE]
+With --engine-outputs, every value the engine returns is also written to FILE, so that engine_outputs.py can
+compare the platforms (D-131). Recording changes no check and draws no random numbers.
 Requires NumPy, SciPy and Statsmodels (requirements/validation.txt). The engine itself has no dependencies.
 """
 import json
@@ -62,6 +64,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_statistics import (ABSOLUTE_TOLERANCE, DIGITS, ENGINE_PATH, EXACT_TOLERANCE,  # noqa: E402
                                  LIBRARY_TOLERANCE, SMALLEST_COMPARED, Results, normal_tails, relative,
                                  t_even_tails)
+from engine_outputs import record_inference  # noqa: E402
 
 RANDOM_SEED = 20261216
 RANDOM_CASES = 250  # per method and source
@@ -599,9 +602,15 @@ def wilson_coverage(methods, checks):
     checks.simulations['Wilson 95% coverage, p from 0.01 to 0.99, reported only'] = found
 
 
-def main():
+def main(arguments=()):
+    arguments = list(arguments)
+    if arguments and (len(arguments) != 2 or arguments[0] != '--engine-outputs'):
+        print('Usage: python docs/validation/validate_inference.py [--engine-outputs FILE]', file=sys.stderr)
+        return 2
+    outputs_file = arguments[1] if arguments else None
     root = Path(__file__).resolve().parents[2]
     inference, methods = load_engine(root)
+    recording = record_inference(inference, methods) if outputs_file else None
     checks, generator = Checks(), random.Random(RANDOM_SEED)
     started = time.perf_counter()
     timings = {}
@@ -616,6 +625,9 @@ def main():
         begun = time.perf_counter()
         step()
         timings[name] = round(time.perf_counter() - begun, 1)
+    if recording:
+        recording.restore()
+        recording.write(outputs_file)
     report = dict(
         environment=dict(python=platform.python_version(), system=platform.platform(), numpy=numpy.__version__,
                          scipy=scipy.__version__, statsmodels=statsmodels.__version__),
@@ -624,10 +636,11 @@ def main():
         largest_difference={family: dict(difference=f'{error:.2e}', case=case)
                             for family, (error, case) in sorted(checks.worst.items())},
         scipy_disagreements_decided_by_reference=checks.adjudicated, simulations=checks.simulations,
-        failures=checks.failures[:50], failure_count=len(checks.failures))
+        failures=checks.failures[:50], failure_count=len(checks.failures),
+        engine_outputs=dict(file=outputs_file, calls=len(recording.calls)) if recording else None)
     print(json.dumps(report, indent=2, default=str))
     return 1 if checks.failures else 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
