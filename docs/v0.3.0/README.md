@@ -1,6 +1,6 @@
 # StatEvidence AI v0.3.0: plan and progress
 
-This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestones M0 and M1 are done on the branch `feature/v0.3.0-statistical-engine`, after the product owner's [decisions A to F](#decisions-of-the-product-owner). The M1 baseline is commit `aaafd48`, recorded without a tag (D-68). The product owner approved M2 with conditions on 2026-12-15. M2 is implemented and tested on the same branch and waits at the M2 approval gate ([completion report](m2-completion-report.md)); M3 is not started. The branch is pushed for CI in a draft pull request (decision D); nothing of v0.3.0 is merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020).
+This folder holds the plan for v0.3.0 and the evidence for the work done so far. It is for the product owner and for reviewers who want to check a claim. **Status on 2026-12-15:** milestones M0 and M1 are done on the branch `feature/v0.3.0-statistical-engine`, after the product owner's [decisions A to F](#decisions-of-the-product-owner). The M1 baseline is commit `aaafd48`, recorded without a tag (D-68). The product owner approved M2 with conditions on 2026-12-15. M2 is implemented and tested on the same branch ([completion report](m2-completion-report.md)). The closure activities that the product owner authorized on 2026-12-15 are done ([closure report](m2-closure-report.md)), and M2 waits at its approval gate. In CI run 27 the mutation job did not finish within its limit of 240 minutes, so the Release Quality Gate has not passed for M2; the cause is being investigated (D-101). M3 is proposed ([scope proposal](m3-scope-proposal.md)) and not started. The branch is pushed for CI in a draft pull request (decision D); nothing of v0.3.0 is merged or released. The current release is still [v0.2.0](../decision-log.md#publication-of-v020).
 
 **Goal of v0.3.0.** A general statistical engine that runs on its own, without a language model, an AI subscription or a network connection. The AI layer, today the Claude skill, explains its results but never calculates them. See the [architecture](architecture.md#adr-01-separate-the-deterministic-engine-from-the-ai-layer).
 
@@ -29,11 +29,14 @@ Every record in this folder uses these words in this sense:
 | [Security verification](security-verification.md) | Each threat that the product owner named, with its controls, the tests that show them, and what is not verified |
 | [Performance](performance.md) | Time and memory by file size and kind, behaviour when resources run out, limits, hosting, and proposed acceptance criteria |
 | [Check in claude.ai](claude-ai-check.md) | Decision E: what was checked here, and a 10-minute manual check for the product owner |
-| [XML and JSON assessment](xml-json-ingestion-assessment.md) | Feasibility, dependencies, security risks, effort and priority; not approved, no code |
+| [XML and JSON assessment](xml-json-ingestion-assessment.md) | Feasibility, dependencies, security risks, effort and priority; approved as planned extensions (D-92), no code |
 | [Verification strategy](verification-strategy.md) | Software, method and interpretation quality kept apart; the [AI evaluation strategy](verification-strategy.md#ai-interpretation-quality) |
-| [Risk register](risk-register.md) | Risks K-19 to K-44, in addition to the unchanged v0.2.0 register |
+| [Risk register](risk-register.md) | Risks K-19 to K-46, in addition to the unchanged v0.2.0 register |
 | [Backlog and traceability](backlog.md) | The [ordered backlog](backlog.md#prioritized-backlog) and the [path](backlog.md#traceability) from each requirement to code and tests |
-| [Decision log](../decision-log.md) | Decisions D-43 to D-89 of v0.3.0, after the unchanged D-01 to D-42 |
+| [Decision log](../decision-log.md) | Decisions D-43 to D-101 of v0.3.0, after the unchanged D-01 to D-42 |
+| [M2 closure report](m2-closure-report.md) | CI run 27, the proposed M2 baseline, mutation results, K-40, performance criteria, ADR-17, the claude.ai test, remaining risks and effort, and the decisions at the M2 gate |
+| [M3 scope proposal](m3-scope-proposal.md) | Essential and stretch scope of M3, with references, dependencies, verification, effort and risks; not approved, no code |
+| [Mutation records](../validation/mutation-records.md) | The six kinds of mutation result kept apart, the disposition of each unexplained survivor, and the independent review requirement |
 
 Customer evidence: none. Personas, jobs and commercial relevance are hypotheses; no interviews, adoption, market or willingness-to-pay data exist.
 

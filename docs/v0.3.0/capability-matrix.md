@@ -1,6 +1,6 @@
 # Capability matrix: v0.3.0
 
-Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 that are assessed but not approved. Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 and approved at the M2 closure as planned extensions (D-92). Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
 
 Each capability has the same 14 attributes. Priorities follow the [backlog of 2026-12-14](../backlog-v0.3.0.md#priorities): P0 makes v0.3.0, P1 belongs in v0.3.0 but may move, P2 comes later. Complexity is an estimate: S is under half a day, M about a day, L several days, XL more than a week. **Commercial relevance is a hypothesis.** No customers were interviewed, and there is no market, adoption or willingness-to-pay data.
 
@@ -17,7 +17,7 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-05 | Variable type identification | Value kinds and roles declared by the user implemented and tested | P0 | M | v0.3.0, M1 |
 | C-06 | Exploratory data analysis | Implemented and tested in M2: `explore` with declared roles, missing values by kind, duplicates, constant columns, potential outliers flagged and never removed, groups of a declared column (up to 50) | P0 | M | v0.3.0, M2 |
 | C-07 | Descriptive statistics | Implemented and tested in M2: summaries of measurements, with every convention named, and of categories ([method registry](method-registry.md#implemented-and-tested-in-m2-not-released)) | P0 | S | v0.3.0, M2 |
-| C-08 | Probability distributions | Implemented and tested in M2: normal, t, chi-square, F and binomial, in the standard library ([SciPy assessment](architecture.md#scipy-for-distributions)). Poisson is planned (D-83) | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F |
+| C-08 | Probability distributions | Implemented and tested in M2: normal, t, chi-square, F and binomial, in the standard library ([SciPy assessment](architecture.md#scipy-for-distributions)). Poisson is deferred unless an approved method needs it (D-93; backlog SE-50) | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F |
 | C-09 | Sampling distributions | Planned | P1 | S | Explanations in v0.3.0; no separate command |
 | C-10 | Point estimation | Planned | P0 | S | v0.3.0, M3 |
 | C-11 | Confidence intervals | Wilson and Newcombe released in v0.2.0; others planned | P0 | M | v0.3.0, M3 |
@@ -38,8 +38,8 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-26 | Assumption checking | Partly in v0.2.0 (independence must be stated) | P0 | M | Part of every method in M2 to M4 |
 | C-27 | Interpretation and limitations | Partly in v0.2.0 (fixed limitations, skill text) | P0 | M | Part of every method; evaluated separately |
 | C-28 | Academic reference traceability | Released in v0.2.0 for 4 methods | P0 | S | An entry for every new method |
-| C-29 | XML ingestion | Assessed; not approved | P2 | L | Optional extension; [assessment](xml-json-ingestion-assessment.md) |
-| C-30 | JSON ingestion | Assessed; not approved | P2 | M | Optional extension; [assessment](xml-json-ingestion-assessment.md) |
+| C-29 | XML ingestion | Approved as a planned extension (D-92); not built | P2 | L | Milestone M3X proposed after M3 and before the release; [scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone) |
+| C-30 | JSON ingestion | Approved as a planned extension (D-92); not built | P2 | M | Milestone M3X proposed after M3 and before the release; [scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone) |
 
 **Recommended v0.3.0 scope (M0):** C-01 to C-15, C-22, C-23 and C-25 to C-28, with C-02 limited by decision A. **Recommended deferrals:** C-16, C-19 and C-20 move to v0.3.x or v0.4.0 if M3 is late; C-17, C-18, C-21 and C-24 go to v0.4.0 or later. The reason is risk, not value. Each method needs an independent reference, an assumption list and a reference entry before release, so fewer methods with full evidence are worth more than many without it.
 
@@ -68,7 +68,7 @@ These may be in v0.3.0 if the minimum is finished with its evidence; otherwise t
 
 - Within the 21 recommended: probability distributions (C-08), sampling distributions (C-09), sample size determination (C-22) and power analysis (C-23).
 - Proposed for deferral in M0: chi-square tests, correlation and simple linear regression (C-16, C-19, C-20); ANOVA, nonparametric tests, multiple regression and visualizations (C-17, C-18, C-21, C-24).
-- Optional extensions of M1, not approved: XML and JSON reading (C-29, C-30).
+- XML and JSON reading (C-29, C-30): approved at the M2 closure as planned extensions (D-92), for a milestone after M3 that is still subject to an effort review.
 
 ## Gap analysis
 
@@ -632,7 +632,7 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | Edge cases | Namespaces and prefixes; attributes and elements of the same name; repeated fields in one record; empty elements, absent elements and `xsi:nil`; mixed content; time stamps with time zones; units in attributes; very deep nesting. |
 | Failure modes | Entity expansion, external entities, deep nesting and very large documents; each refused before or while parsing, never by guessing. |
 | Independent verification | Synthetic files written by hand, each with its expected records and fields written down separately, never taken from the reader; adversarial files for every limit. |
-| Product priority | P2. Optional extension; [assessment](xml-json-ingestion-assessment.md) awaits approval. |
+| Product priority | P2. Approved as a planned extension with a minimum scope (D-92); [scope and proposed milestone](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone). |
 | Implementation complexity | L |
 | Commercial relevance | Medium (hypothesis). Engineering and life sciences use XML exports; no user has asked. Compatibility with any industry standard, such as CDISC ODM, would need its own verification and is not claimed. |
 
@@ -651,6 +651,6 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | Edge cases | Duplicate keys; numbers beyond what a float holds; `NaN` and `Infinity`, which JSON does not allow; `null` against an absent field; deep nesting; a byte order mark; lone surrogates in escapes. |
 | Failure modes | Deep nesting and very large documents (limits); invalid JSON (refused with the line and column). |
 | Independent verification | Synthetic files with known records; each edge case as a fixture; numbers compared as text with the file. |
-| Product priority | P2. Optional extension; [assessment](xml-json-ingestion-assessment.md) awaits approval. |
+| Product priority | P2. Approved as a planned extension with a minimum scope (D-92); [scope and proposed milestone](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone). |
 | Implementation complexity | M |
 | Commercial relevance | Medium (hypothesis). |

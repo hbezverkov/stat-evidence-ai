@@ -135,7 +135,43 @@ The differences are within the run-to-run spread. For the styles part that sprea
 | CSV, 8.9 MiB | 0.27 to 0.32 s | 190–192 MiB |
 | Workbook, 9.5 MiB | 10.7 to 11.5 s | 79 MiB |
 
-A CSV file is parsed record by record, and the cells are counted as they are read. The file is refused when the limit is passed, near its end, with the parsed records still in memory. A workbook's cells are counted by the engine's scan of the worksheet XML before openpyxl reads it, so memory stays low, but the scan itself takes about 11 seconds for 2,000,000 cells. Neither refusal meets the second proposed [acceptance criterion](#recommended-acceptance-criteria) in full; the refusals measured in M1 were of other limits.
+A CSV file is parsed record by record, and the cells are counted as they are read. The file is refused when the limit is passed, near its end, with the parsed records still in memory. Neither refusal meets the second proposed [acceptance criterion](#recommended-acceptance-criteria) in full; the refusals measured in M1 were of other limits. The [investigation of the workbook refusal](#why-the-workbook-refusal-takes-about-11-seconds) follows.
+
+### Why the workbook refusal takes about 11 seconds
+
+Investigated at the M2 closure on 2026-12-15, on the machine described in [how it was measured](#how-it-was-measured), with the same file rewritten by the measuring script's code: 333,333 records of the sales table and a header, 2,000,004 cells, 9.5 MiB. Its worksheet part is 100.4 MB of XML when decompressed and holds 5,666,690 elements. The engine refused it with `too_many_cells` in 11.3, 9.2 and 8.9 seconds in three runs.
+
+| Step | Time, measured alone |
+|---|---|
+| Decompressing the worksheet part | 0.08 s |
+| The engine's scan of the worksheet, which counts its cells | 4.7 s |
+| openpyxl's search for the size of the worksheet | 4.1 to 6.5 s: the rest of each of the three refusals, by subtraction, not measured alone |
+| expat alone, with no handler, for comparison | 0.5 s; 1.3 s with one empty handler per element |
+
+**Root cause.** The cell limit is checked only after openpyxl has loaded the workbook, and loading takes two full passes over the 100 MB of XML:
+
+1. When openpyxl's read-only reader loads a workbook, it builds an object for every worksheet. Each object looks for the worksheet's size by parsing the XML until it finds a `<dimension>` element. A file without one, such as those written by openpyxl's write-only mode, is parsed to the end of its data.
+2. The engine's archive scans each worksheet the first time openpyxl opens it, during that same loading, to count its cells (ADR-12). The scan runs a Python handler for every element, which is most of its time.
+
+The engine applies the cell and column limits (`check_work`) to the chosen worksheet only after loading, because the worksheet is chosen from the names that openpyxl has read.
+
+**An experiment, not a change.** With the limits applied as soon as the scan ends, inside the archive's first opening of the worksheet, the same file was refused in 4.44, 4.47 and 4.46 seconds, because openpyxl's size search never ran. That change was not made:
+
+- It would apply the limits to every worksheet as it is opened, so a workbook whose other worksheet is over the limit would be refused even when the user chose a small one.
+- 4.5 seconds still does not meet the criterion's "under a second". The rest is the scan itself, which must count every cell to know that there are too many. Stopping the scan as soon as the limit is passed saves time only for files far over the limit; this file passes it at its last record.
+
+**What could meet the criterion, for the product owner's decision.** None was made; each changes the reader or the criterion:
+
+| Option | Effect | Cost or risk |
+|---|---|---|
+| Apply the limits to every worksheet as it is scanned | Refusal in 4.44 to 4.47 s for this file (the experiment) | Refuses workbooks with any worksheet over the limit, even when another is chosen |
+| Find the chosen worksheet's part from the workbook's own lists before openpyxl loads, scan only that one, and apply the limits | About 4.5 s for this file, estimated from the experiment; other worksheets are no longer scanned twice | New code that reads the workbook's list of sheets, which openpyxl already does; must agree with openpyxl's choice |
+| A faster scan: fewer Python calls per element | Perhaps 2 times faster, not measured | Changes the verified scan (ADR-12) |
+| Trust the `<dimension>` element | Instant | Rejected: it is written by whoever made the file and can be wrong |
+| A smaller limit on a worksheet part's decompressed size | Instant refusal of very large parts | A size in bytes is not a count of cells, so it would refuse some workbooks within the cell limit |
+
+**The CSV refusal** reaches 190 MiB because the records parsed before the limit is passed stay in memory until the refusal. A first pass that only counts records and cells would refuse with little memory, at the cost of parsing every accepted file twice. Not measured; not made.
+
 
 ### Concurrency
 
@@ -202,5 +238,7 @@ These are proposals for the product owner, not criteria in force:
 
 1. **Memory regression.** For every kind in the measuring script, the peak memory of a change must not exceed that of the last release by more than the run-to-run spread measured on the same machine (here at most 2 MiB), unless the change explains the increase. Memory is stable enough for this; time is not.
 2. **Refusals stay cheap.** Each file beyond a limit is refused in under a second with a peak near the interpreter's own memory. All refusals measured here met this.
+
+   *Correction at the M2 closure:* the last sentence above was true of the refusals measured in M1, where it was written. Two refusals measured in M2 do not meet the criterion: a CSV file just over the cell limit (190 MiB) and a workbook just over it (about 11 seconds). The criterion's wording is kept as proposed; see [why the workbook refusal takes about 11 seconds](#why-the-workbook-refusal-takes-about-11-seconds).
 3. **Time is compared, not targeted.** Times are compared with the last release as the median of several runs made one after the other, and a slowdown is reported only when it exceeds the spread of those runs. A fixed time target needs the file sizes and waiting times of real users, and no such data exists yet.
 4. **The script is the reference.** Measurements for a release are made with `docs/validation/measure_profile.py` and recorded with the machine they ran on.

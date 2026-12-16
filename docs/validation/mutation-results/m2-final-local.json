@@ -1,0 +1,1664 @@
+{
+  "mutants": 9624,
+  "killed": 9340,
+  "survived": 284,
+  "documented_equivalent": 211,
+  "killed_by_timeout": 81,
+  "raw_score_percent": 97.05,
+  "score_without_equivalents_percent": 99.22,
+  "by_file": {
+    "amounts.py": {
+      "killed": 183,
+      "survived": 3
+    },
+    "analyze.py": {
+      "killed": 109,
+      "survived": 7
+    },
+    "campaign_audit.py": {
+      "killed": 57,
+      "survived": 2
+    },
+    "campaign_file.py": {
+      "killed": 14,
+      "survived": 1
+    },
+    "categorical.py": {
+      "killed": 80,
+      "survived": 3
+    },
+    "cell_values.py": {
+      "killed": 110,
+      "survived": 9
+    },
+    "column_profile.py": {
+      "killed": 88,
+      "survived": 5
+    },
+    "column_roles.py": {
+      "killed": 12
+    },
+    "comparison.py": {
+      "killed": 318,
+      "survived": 3
+    },
+    "customer_ids.py": {
+      "killed": 74,
+      "survived": 3
+    },
+    "data_quality.py": {
+      "killed": 340,
+      "survived": 8
+    },
+    "delimited_table.py": {
+      "killed": 139,
+      "survived": 12
+    },
+    "descriptive.py": {
+      "killed": 1044,
+      "survived": 15
+    },
+    "distributions.py": {
+      "killed": 3539,
+      "survived": 125
+    },
+    "duplicate_records.py": {
+      "killed": 87,
+      "survived": 5
+    },
+    "exact_numbers.py": {
+      "killed": 317,
+      "survived": 14
+    },
+    "exploration.py": {
+      "killed": 422,
+      "survived": 14
+    },
+    "input_file.py": {
+      "killed": 48,
+      "survived": 1
+    },
+    "interface.py": {
+      "killed": 139,
+      "survived": 2
+    },
+    "outcomes.py": {
+      "killed": 108
+    },
+    "personal_data.py": {
+      "killed": 82,
+      "survived": 1
+    },
+    "proportions.py": {
+      "killed": 899,
+      "survived": 4
+    },
+    "quality_findings.py": {
+      "killed": 4
+    },
+    "untrusted_text.py": {
+      "killed": 46
+    },
+    "workbook_archive.py": {
+      "killed": 206,
+      "survived": 18
+    },
+    "workbook_check.py": {
+      "killed": 134,
+      "survived": 3
+    },
+    "workbook_reader.py": {
+      "killed": 375,
+      "survived": 13
+    },
+    "workbook_sheet.py": {
+      "killed": 366,
+      "survived": 13
+    }
+  },
+  "unexplained_survivors": [
+    {
+      "file": "distributions.py",
+      "line": 170,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "return math.log1p(-y) if x > 0.5 else math.log(x)",
+      "mutant": "return math.log1p(-y) if x >= 0.5 else math.log(x)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 130,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "return math.log(ratio) - difference if ratio < 0.5 else log1pmx(difference)",
+      "mutant": "return math.log(ratio) - difference if ratio <= 0.5 else log1pmx(difference)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 146,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 2) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 182,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "y = Decimal(y) if x > 0.5 else 1 - Decimal(x)",
+      "mutant": "y = Decimal(y) if x >= 0.5 else 1 - Decimal(x)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) != tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x <= (a + 1) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 42,
+      "operator": "NumberReplacer",
+      "occurrence": 19,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "EPSILON = 2.0 ** -53",
+      "mutant": "EPSILON = 2.0 ** - 52"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 147,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 0) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Div",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) / 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 141,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if b >= STIRLING_FROM:",
+      "mutant": "if b > STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) >= tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) != tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 196,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(c * d - 1) <= tolerance:",
+      "mutant": "if abs(c * d - 1) < tolerance:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x <= a + 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 100,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal( 11) ** -(FRACTION_DIGITS - 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 148,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 1) / (a + b + 3):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_BitOr",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS | 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 154,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM and b >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM and b >= STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) >= tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) != tiny else tiny"
+    },
+    {
+      "file": "distributions.py",
+      "line": 270,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < NEAR_ZERO:  # P(a, x / 2) = (x / 2)**a / Gamma(a + 1) (DLMF 8.7.1); x / 2 itself could be rounded",
+      "mutant": "if x <= NEAR_ZERO:  # P(a, x / 2) = (x / 2)**a / Gamma(a + 1) (DLMF 8.7.1); x / 2 itself could be rounded"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 101,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal( 9) ** -(FRACTION_DIGITS - 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 149,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 1) / (a + b + 1):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS ** 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 154,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM and b >= STIRLING_FROM:",
+      "mutant": "if a >= STIRLING_FROM and b > STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) >= tiny else tiny"
+    },
+    {
+      "file": "distributions.py",
+      "line": 242,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) != TINY else TINY)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 280,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio < 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio",
+      "mutant": "if ratio <= 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio"
+    },
+    {
+      "file": "distributions.py",
+      "line": 44,
+      "operator": "NumberReplacer",
+      "occurrence": 22,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "FRACTION_DIGITS = 40",
+      "mutant": "FRACTION_DIGITS = 41"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 102,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 16)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a * 1) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_FloorDiv",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) // 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS + 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 160,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM or b >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM or b >= STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 242,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) >= TINY else TINY)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 244,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 7,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) != TINY else TINY"
+    },
+    {
+      "file": "distributions.py",
+      "line": 231,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if term <= total * EPSILON:",
+      "mutant": "if term < total * EPSILON:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 44,
+      "operator": "NumberReplacer",
+      "occurrence": 23,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "FRACTION_DIGITS = 40",
+      "mutant": "FRACTION_DIGITS = 39"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 103,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 14)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 160,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM or b >= STIRLING_FROM:",
+      "mutant": "if a >= STIRLING_FROM or b > STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 244,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 7,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) >= TINY else TINY"
+    },
+    {
+      "file": "distributions.py",
+      "line": 319,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "use_upper = upper if probability < 0.5 else not upper",
+      "mutant": "use_upper = upper if probability <= 0.5 else not upper"
+    },
+    {
+      "file": "distributions.py",
+      "line": 280,
+      "operator": "NumberReplacer",
+      "occurrence": 232,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio < 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio",
+      "mutant": "if ratio < 2 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio"
+    },
+    {
+      "file": "distributions.py",
+      "line": 217,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 259,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 8,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(x) > FAR_T:  # the beta argument nu / (nu + t**2) is nu / t**2",
+      "mutant": "if abs(x) >= FAR_T:  # the beta argument nu / (nu + t**2) is nu / t**2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) is not tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "NumberReplacer",
+      "occurrence": 313,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) // 1"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a ** 1) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 277,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio > FAR_RATIO:  # the beta argument of the upper tail, 1 / (1 + ratio), is 1 / ratio",
+      "mutant": "if ratio >= FAR_RATIO:  # the beta argument of the upper tail, 1 / (1 + ratio), is 1 / ratio"
+    },
+    {
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) is not tiny else tiny)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 39,
+      "operator": "NumberReplacer",
+      "occurrence": 10,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "MAX_ITERATIONS = 100_000",
+      "mutant": "MAX_ITERATIONS = 100001"
+    },
+    {
+      "file": "distributions.py",
+      "line": 46,
+      "operator": "NumberReplacer",
+      "occurrence": 26,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "STIRLING_FROM = 10.0",
+      "mutant": "STIRLING_FROM = 11.0"
+    },
+    {
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a / 1) / (a + b + 2):"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a * 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) is not tiny else tiny"
+    },
+    {
+      "file": "distributions.py",
+      "line": 39,
+      "operator": "NumberReplacer",
+      "occurrence": 11,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "MAX_ITERATIONS = 100_000",
+      "mutant": "MAX_ITERATIONS = 99999"
+    },
+    {
+      "file": "distributions.py",
+      "line": 46,
+      "operator": "NumberReplacer",
+      "occurrence": 27,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "STIRLING_FROM = 10.0",
+      "mutant": "STIRLING_FROM = 9.0"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_BitXor",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS ^ 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 196,
+      "operator": "ReplaceBinaryOperator_Sub_Mod",
+      "occurrence": 24,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(c * d - 1) <= tolerance:",
+      "mutant": "if abs(c * d % 1) <= tolerance:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 351,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 11,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(tail - probability) > TIE_TOLERANCE * probability:",
+      "mutant": "if abs(tail - probability) >= TIE_TOLERANCE * probability:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 242,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) is not TINY else TINY)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceUnaryOperator_USub_Invert",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** ~(FRACTION_DIGITS - 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Mod",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) % 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 244,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) is not TINY else TINY"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a ** 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Pow_FloorDiv",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) // -(FRACTION_DIGITS - 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "NumberReplacer",
+      "occurrence": 78,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) * 1.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "NumberReplacer",
+      "occurrence": 158,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a + 2:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a / 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_Mul",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS * 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 226,
+      "operator": "NumberReplacer",
+      "occurrence": 159,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a + 0:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS << 15)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 115,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(u) > 0.2:",
+      "mutant": "if abs(u) >= 0.2:"
+    }
+  ],
+  "stale_explanations": [],
+  "killed_by_timeout_mutants": [
+    {
+      "file": "descriptive.py",
+      "line": 172,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 13,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+      "mutant": "squared_skewness = Fraction(n ** third * third, second ** 3)"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 195,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 6,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.doubled_deviations = [abs(2 * value - self.doubled_median) for value in scaled.integers]",
+      "mutant": "self.doubled_deviations = [abs(2 * value ** self.doubled_median) for value in scaled.integers]"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "NumberReplacer",
+      "occurrence": 305,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) // 1"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key - high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Sub",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) - 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 380,
+      "operator": "ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 53,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = term * (n - j) * a // ((j + 1) * b)",
+      "mutant": "term = term * (n << j) * a // ((j + 1) * b)"
+    },
+    {
+      "file": "exact_numbers.py",
+      "line": 71,
+      "operator": "ReplaceBinaryOperator_Mod_Pow",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "shift += shift % 2",
+      "mutant": "shift += shift ** 2"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 172,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 14,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+      "mutant": "squared_skewness = Fraction(n * third ** third, second ** 3)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low - high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_LShift",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) << 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 331,
+      "operator": "ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key + low_key > 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) < EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "AddNot",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if not abs(term) <= EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key & high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_LShift",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low << high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Add",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) + 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_NotEq",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) != EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low & high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mod",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) % 2"
+    },
+    {
+      "file": "workbook_sheet.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 64,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "number, remainder = divmod(number - 1, 26)",
+      "mutant": "number, remainder = divmod(number - 2, 26)"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 110,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "deviation = self.n * value - self.total",
+      "mutant": "deviation = self.n ** value - self.total"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 178,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 17,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "kurtosis = Fraction(n * fourth, second ** 2)",
+      "mutant": "kurtosis = Fraction(n ** fourth, second ** 2)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key % high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitAnd",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) & 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mod",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) % 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Sub",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) - 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 362,
+      "operator": "ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high + low > 1:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Eq",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) == EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 195,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 18,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.doubled_deviations = [abs(2 * value - self.doubled_median) for value in scaled.integers]",
+      "mutant": "self.doubled_deviations = [abs(2 ** value - self.doubled_median) for value in scaled.integers]"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key | high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low % high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitAnd",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) & 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Gt",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) > EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 362,
+      "operator": "NumberReplacer",
+      "occurrence": 311,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high - low > 0:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low | high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 331,
+      "operator": "ReplaceBinaryOperator_Sub_BitXor",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key ^ low_key > 1:"
+    },
+    {
+      "file": "comparison.py",
+      "line": 51,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 4,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na/(a*nb))",
+      "mutant": "return effect | dict(change_percent=100*(b*na - a*nb)**(a*nb), rate_ratio=b*na/(a*nb))"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 231,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return 2 * ordered[middle] if odd else ordered[middle - 1] + ordered[middle]",
+      "mutant": "return 2 * ordered[middle] if odd else ordered[middle - 1] ** ordered[middle]"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 114,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 4,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.fourth += square * square",
+      "mutant": "self.fourth += square ** square"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "NumberReplacer",
+      "occurrence": 312,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) // 3"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mul",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) * 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Is",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) is EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "file": "comparison.py",
+      "line": 51,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 5,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na/(a*nb))",
+      "mutant": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na**(a*nb))"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 207,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 21,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+      "mutant": "return values[k - 1] + (position - k) ** (values[k] - values[k - 1]), False"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key ^ high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low * high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitOr",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) | 2"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 231,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 22,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return 2 * ordered[middle] if odd else ordered[middle - 1] + ordered[middle]",
+      "mutant": "return 2 ** ordered[middle] if odd else ordered[middle - 1] + ordered[middle]"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low ^ high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 331,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 10,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key - low_key >= 1:"
+    },
+    {
+      "file": "workbook_reader.py",
+      "line": 263,
+      "operator": "ReplaceAndWithOr",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while width and row[width - 1].value in (None, ''):",
+      "mutant": "while width or row[width - 1].value in (None, ''):"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 255,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 23,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor * spread))}",
+      "mutant": "for side, edge in (('lower', first - factor ** spread), ('upper', third + factor * spread))}"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key ** high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Pow",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) ** 2"
+    },
+    {
+      "file": "proportions.py",
+      "line": 50,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 8,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed_weight = math.comb(marked, observed)*math.comb(unmarked, drawn - observed)",
+      "mutant": "observed_weight = math.comb(marked, observed)**math.comb(unmarked, drawn - observed)"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 255,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 24,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor * spread))}",
+      "mutant": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor ** spread))}"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 110,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "deviation = self.n * value - self.total",
+      "mutant": "deviation = self.n * value ** self.total"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low ** high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitXor",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) ^ 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 362,
+      "operator": "ReplaceBinaryOperator_Sub_BitAnd",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high & low > 1:"
+    },
+    {
+      "file": "proportions.py",
+      "line": 56,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "weight = weight*(marked - x)*(drawn - x)//((x + 1)*(unmarked - drawn + x + 1))",
+      "mutant": "weight = weight**(marked - x)*(drawn - x)//((x + 1)*(unmarked - drawn + x + 1))"
+    },
+    {
+      "file": "descriptive.py",
+      "line": 265,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 25,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])",
+      "mutant": "threshold = MODIFIED_Z['cut_off'] ** ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low / high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 308,
+      "operator": "ReplaceBinaryOperator_BitAnd_Pow",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+      "mutant": "return bits if bits >= 0 else -(bits ** 0x7FFFFFFFFFFFFFFF)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_FloorDiv_RShift",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) >> 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 362,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 13,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high - low >= 1:"
+    },
+    {
+      "file": "workbook_reader.py",
+      "line": 264,
+      "operator": "NumberReplacer",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "width -= 1",
+      "mutant": "width -= 0"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key >> high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 119,
+      "operator": "ReplaceBinaryOperator_Div_Add",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = power / k",
+      "mutant": "term = power + k"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_FloorDiv_RShift",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) >> 2"
+    },
+    {
+      "file": "exact_numbers.py",
+      "line": 77,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 2,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if remainder or root * root != whole:",
+      "mutant": "if remainder or root ** root != whole:"
+    },
+    {
+      "file": "proportions.py",
+      "line": 57,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return as_extreme/math.comb(na + nb, drawn)",
+      "mutant": "return as_extreme**math.comb(na + nb, drawn)"
+    },
+    {
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "NumberReplacer",
+      "occurrence": 79,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) * -0.99:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 331,
+      "operator": "NumberReplacer",
+      "occurrence": 303,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key - low_key > 0:"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key // high_key) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low >> high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "NumberReplacer",
+      "occurrence": 304,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) // 3"
+    },
+    {
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low // high) // 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 119,
+      "operator": "ReplaceBinaryOperator_Div_Sub",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = power / k",
+      "mutant": "term = power - k"
+    },
+    {
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Sub",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) - 2"
+    },
+    {
+      "file": "distributions.py",
+      "line": 331,
+      "operator": "ReplaceBinaryOperator_Sub_BitOr",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key | low_key > 1:"
+    }
+  ]
+}

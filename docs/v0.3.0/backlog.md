@@ -19,7 +19,7 @@ Prepared 2026-12-15 for milestone M0 and updated at the end of M1. It orders the
 | 11 | SE-34 | Check of packages in claude.ai, by the product owner (decision E) | Architecture | P1 | S | M1 | [Instructions](claude-ai-check.md) written; not done |
 | 12 | SE-19 | Describe a numeric column | C-07 | P0 | S | M2 | Implemented and tested |
 | 13 | SE-36 | Explore a whole table | C-06 | P0 | M | M2 | Implemented and tested |
-| 14 | SE-18 | Probability distributions | C-08 | P1 (stretch, decision F) | S to M | M2 | Implemented and tested for five distributions; Poisson planned (D-83) |
+| 14 | SE-18 | Probability distributions | C-08 | P1 (stretch, decision F) | S to M | M2 | Implemented and tested for five distributions; Poisson deferred (D-93, SE-50) |
 | 15 | SE-43 | Missing-value codes declared by the user for an analysis | C-04 | P0 | S | M2 | Implemented and tested |
 | 16 | SE-37 | Estimate a mean or a proportion with its interval | C-10, C-11 | P0 | M | M3 | Planned |
 | 17 | SE-44 | One-sample tests for a mean and a proportion | C-12, C-15 | P0 | M | M3 | Planned |
@@ -31,8 +31,9 @@ Prepared 2026-12-15 for milestone M0 and updated at the end of M1. It orders the
 | 23 | SE-38 | Correlation | C-19 | P1 | S | M5 or v0.3.x | Planned |
 | 24 | SE-25 | Simple linear regression | C-20 | P1 | M | M5 or v0.3.x | Planned |
 | 25 | SE-22 | Two-way table test | C-16 | P1 | M | M5 or v0.3.x | Planned |
-| – | SE-48 | Read JSON files with a declared mapping | C-30 | P2 | M | Optional extension | [Assessed](xml-json-ingestion-assessment.md); waiting for approval |
-| – | SE-49 | Read XML files with a declared mapping | C-29 | P2 | L | Optional extension | [Assessed](xml-json-ingestion-assessment.md); waiting for approval |
+| – | SE-48 | Read JSON files with a declared mapping | C-30 | P2 | M | M3X, proposed after M3 and before the release | Approved as a planned extension with a minimum scope (D-92); milestone subject to an effort review; no code ([scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone)) |
+| – | SE-49 | Read XML files with a declared mapping | C-29 | P2 | L | M3X, proposed after M3 and before the release | Approved as a planned extension with a minimum scope (D-92); milestone subject to an effort review; no code ([scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone)) |
+| – | SE-50 | Poisson distribution: probabilities, tails and quantiles of counts | C-08 | P2 | S | When an approved method needs it | Deferred (D-93); about half a day, with the incomplete gamma function of M2. Applications noted by the product owner: defect counts, instrument failure events, manufacturing quality incidents, reliability analysis and customer arrival rates. None is a commitment or a measure of demand |
 | – | SE-23, SE-24 | More than two means; correction for many comparisons | C-17 | P2 | M | v0.4.0 | Deferred |
 | – | SE-29 | Rank-based tests | C-18 | P2 | M | v0.4.0 | Deferred; needs a source |
 | – | SE-45 | Chart data in results | C-24 | P2 | M | v0.4.0 | Deferred |

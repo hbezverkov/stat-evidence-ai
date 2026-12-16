@@ -1,6 +1,51 @@
 # Assessment: reading XML and JSON files
 
-This assessment is for the product owner, who asked on 2026-12-15 whether the engine could read XML and JSON files and what that would cost. It covers feasibility, dependencies, security risks, effort and priority, and looks ahead to instrument exports and CDISC ODM-XML. **Status: assessment only.** No code was written, and none will be until the product owner approves. The capabilities are listed as C-29 and C-30 in the [capability matrix](capability-matrix.md#c-29-xml-ingestion), as optional extensions of M1. The M2 approval of 2026-12-15 asked for every point below to be covered; the [checklist](#coverage-of-the-points-of-the-m2-approval) shows where each one is answered.
+This assessment is for the product owner, who asked on 2026-12-15 whether the engine could read XML and JSON files and what that would cost. It covers feasibility, dependencies, security risks, effort and priority, and looks ahead to instrument exports and CDISC ODM-XML. **Status:** approved as planned product extensions at the M2 closure, with the minimum scope below (D-92). Not implemented: nothing is built during the M2 closure, and the milestone that would build them needs the product owner's approval after a review of its effort. The sections after [approved scope and proposed milestone](#approved-scope-and-proposed-milestone) are the assessment as first written; its recommendation to build after v0.3.0 is kept as history. The capabilities are listed as C-29 and C-30 in the [capability matrix](capability-matrix.md#c-29-xml-ingestion), as optional extensions of M1. The M2 approval of 2026-12-15 asked for every point below to be covered; the [checklist](#coverage-of-the-points-of-the-m2-approval) shows where each one is answered.
+
+## Approved scope and proposed milestone
+
+On 2026-12-15 the product owner approved XML and JSON reading as planned extensions with this minimum scope. Each point maps to the design in the sections that follow.
+
+| Minimum scope | Design | Feasible with the standard library? |
+|---|---|---|
+| XML: secure parsing | expat, every document type declaration refused, as for workbook parts | Yes |
+| XML: repeated records; namespaces and attributes | A record element named by namespace and local name; fields as child elements or attributes | Yes |
+| XML: explicit record and field mappings | Declared by the user; without one, the report lists the repeated elements and asks | Yes |
+| XML: identifiers, units and timestamps preserved | Every value kept as the text in the file; units and time zones reported, never converted | Yes |
+| XML: unsupported or ambiguous structures rejected | Mixed content, several record elements, a field that holds a structure without a path: refused with a reason | Yes |
+| JSON: arrays of records | A top-level array, or one at a declared key path | Yes |
+| JSON: explicit mappings for nested structures | Key paths into nested objects; an array or object used as a field is refused, not flattened | Yes |
+| JSON Lines, if feasible | Feasible: one object per line, read one line at a time | Yes |
+| JSON: missing key versus null | Absent key, empty string and `null` are different kinds of missing value | Yes |
+| JSON: duplicate keys detected | `object_pairs_hook` sees every pair | Yes |
+| JSON: ambiguous values handled explicitly | Numbers kept as written; the same field as a number in one record and a string in another is a finding; `NaN`, `Infinity`, lone surrogates and numbers beyond a double's precision are refused or reported, never converted | Yes |
+| Both: the existing data quality controls | The mapped table goes through the existing profile | Yes |
+| Both: the same validated internal representation | Columns, records of cell texts with record numbers, and the kind of each value, as for workbooks | Yes |
+| Both: resource limits | Size, depth, elements, attributes, keys and text length, checked while parsing; then the existing record, column and cell limits | Yes |
+| Both: malicious or malformed input rejected | See [security risks](#security-risks) and [malformed files](#malformed-files) | Yes |
+| Both: no silent flattening | A structure is never flattened; unused elements and keys are counted and reported | Yes |
+| Both: no external resources | Document type declarations refused; XInclude, schema locations and processing instructions never followed; no network access, as a test already enforces | Yes |
+| Both: versioned contracts | Data quality contract 1.1.0, a minor version: new formats, the mapping, new codes; nothing removed | Yes |
+
+**Feasibility.** Every point can be met with Python's standard library; no new package is needed. The hardest parts are the mapping language, kept to a subset of paths without predicates, and the adversarial fixtures.
+
+**Proposed milestone: M3X, ingestion extensions.** After M3 and before the v0.3.0 release, as the product owner recommended, subject to this effort review:
+
+| Work | Estimate (engineering days, about ±50%) |
+|---|---|
+| Shared: mapping option on the command line and in the interface, contract 1.1.0, documents | 1 to 2 |
+| JSON and JSON Lines | 3 to 5 |
+| Generic XML | 6 to 10 |
+| Total | 10 to 17 |
+
+The basis is the same as the [milestone estimates](product-requirements.md#estimated-development-costs): Claude-assisted engineering days, not measured. M3X would be about as large as M3 itself, which the original [milestone estimates](product-requirements.md#estimated-development-costs) put at 5 to 8 days and the [M3 scope proposal](m3-scope-proposal.md#effort) at 7.5 to 12.5 days for its essential scope, and would move the v0.3.0 release by the same amount. Two ways to keep the scope in check, for the product owner's choice at the effort review:
+
+1. **Both formats in M3X** (10 to 17 days), as approved.
+2. **JSON and JSON Lines in M3X, XML in a later milestone** (4 to 7 days in M3X). JSON is smaller and needs no new parser; XML keeps the same mapping design.
+
+**Not in the scope:** ODM, instrument formats, XPath predicates, schema validation, XSLT and XInclude. Compatibility with any industry format is not claimed.
+
+**Risks.** A new parser widens the attack surface just before a release; every limit needs an adversarial fixture before the milestone closes. The mapping is a new kind of user decision that can be wrong without any sign in the data, so the report repeats it in full, as it repeats every other decision.
 
 ## Summary
 
@@ -147,6 +192,8 @@ That discovery would take an estimated 2 to 3 days. Clinical data are regulated;
 
 ## Recommendation
 
+*As first written, before the M2 closure decision (D-92); kept as history.*
+
 1. **Approve neither for v0.3.0.** Neither is in the minimum viable scope of decision F, and both would delay exploratory analysis and descriptive statistics (M2).
 2. **JSON first, when a user needs it.** It is smaller and needs no new parser; it could be a minor addition after v0.3.0.
 3. **Generic XML after JSON,** with the mapping designed for both.
@@ -178,6 +225,6 @@ That discovery would take an estimated 2 to 3 days. Clinical data are regulated;
 
 ## Decisions for the product owner
 
-- Approve, change or reject this assessment.
-- If approved: in which release to build JSON reading, and whether generic XML follows it.
-- Whether to plan the ODM discovery, which needs no code and no expense.
+- Decided at the M2 closure: XML and JSON reading are approved as planned extensions with the minimum scope above (D-92).
+- Open: after the effort review, whether M3X builds both formats or JSON first.
+- Open: whether to plan the ODM discovery, which needs no code and no expense.

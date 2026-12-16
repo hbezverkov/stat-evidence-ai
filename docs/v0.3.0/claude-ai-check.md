@@ -67,7 +67,7 @@ It uses your existing claude.ai plan and no paid API, needs no new subscription,
 **Before you begin:**
 
 - Sign in to claude.ai with your usual account. The setting that lets Claude create files and run code must be on.
-- Download the branch as a ZIP file from GitHub: open `https://github.com/hbezverkov/stat-evidence-ai/archive/refs/heads/feature/v0.3.0-statistical-engine.zip`. The ZIP records the commit it was made from, and the script prints it. It should be `4892324` or a later commit of M2, which changes only documents ([M2 completion report](m2-completion-report.md#11-cross-platform-ci), point 11).
+- Download the ZIP of the proposed M2 baseline from GitHub: open `https://github.com/hbezverkov/stat-evidence-ai/archive/50bcf705ab7d200e3ea2107a51c929a11e4f9809.zip`. The ZIP records the commit it was made from, and the script prints it: it must be `50bcf705ab7d200e3ea2107a51c929a11e4f9809` ([M2 closure report](m2-closure-report.md#10-claudeai-test), D-100). Before the M2 closure, this step named the branch's ZIP and commit `4892324`; the closure pinned it to one commit, because the closure changed the engine.
 
 **Steps:**
 
@@ -157,7 +157,7 @@ It uses your existing claude.ai plan and no paid API, needs no new subscription,
 
 ### Expected values
 
-Produced on 2026-12-15 by running the script of step 2, as written, on a ZIP of commit `4892324` made with `git archive`. Later commits of M2 change only documents, so a ZIP of the branch gives the same values. It was run once with Python 3.14.11 alone, and once with openpyxl 3.1.5 and defusedxml 0.7.1 installed. The commit's CI repeats the tests behind these values:
+Produced on 2026-12-15 by running the script of step 2, as written, on a ZIP of commit `4892324` made with `git archive`, and reproduced at the M2 closure on a ZIP of commit `50bcf70` made the same way, with the top folder that GitHub's ZIP has: every value is the same. It was run once with Python 3.14.11 alone, and once with openpyxl 3.1.5 and defusedxml 0.7.1 installed. The commit's CI repeats the tests behind these values:
 
 | Output | Expected |
 |---|---|

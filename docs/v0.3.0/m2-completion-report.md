@@ -2,6 +2,8 @@
 
 This report is for the product owner. It answers the 23 points that the M2 approval of 2026-12-15 asked for, in the same order. Each point gives the result and links to the record that holds the evidence. Status words are those of the [overview](README.md#status-words). **M2 is implemented and tested on the branch and stops at the M2 approval gate. Nothing of v0.3.0 is merged, tagged or released, and M3 is not started.**
 
+**Closure note.** This report is kept as it was written, except for the CI result of point 11. The M2 closure, authorized on 2026-12-15, changed four of its results: the test counts of point 9, the mutation results of point 10, the performance finding of point 12 and the K-40 status of point 14. The [M2 closure report](m2-closure-report.md#3-completion-report-status) says what changed and why.
+
 ## 1. M1 baseline confirmation
 
 | Condition | Evidence on 2026-12-15 |

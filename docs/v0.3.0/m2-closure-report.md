@@ -1,0 +1,346 @@
+# Closure report: milestone M2 of v0.3.0
+
+This report is for the product owner. It answers the 14 points of the M2 closure authorization of 2026-12-15 in the same order, and links to the records that hold the evidence. Status words are those of the [overview](README.md#status-words). The [M2 completion report](m2-completion-report.md) is kept as it was written, except for the CI result of its point 11; where the closure changed a result, this report says so. **The closure changed the engine twice, as authorized: workbooks with data connections or embedded objects are now refused (D-90), and an accuracy defect of the gamma function far below its centre is corrected (D-96). Nothing of v0.3.0 is merged, tagged or released, the draft pull request stays a draft, and M3 is not started. CI run 27 did not pass: its mutation job was stopped by its limit of 240 minutes, so the Release Quality Gate failed, and the cause is not yet established ([point 1](#1-ci-run-27)).**
+
+## 1. CI run 27
+
+Run 27 of "Python tests" ([49632361914](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49632361914)) ran on commit `207c4c1`, the commit that added the M2 completion report, from 19:51 UTC on 2026-12-15. Its jobs were read on GitHub, including the full logs of both "Coverage and cross-checks (Python 3.14)" jobs, of "Mutation score" and of "Release Quality Gate".
+
+| Job | Result |
+|---|---|
+| Unit tests, Python 3.10 to 3.14, on Linux and Windows (10 jobs) | All succeeded |
+| Coverage and cross-checks, Python 3.12 and 3.14, on Linux and Windows (4 jobs) | All succeeded |
+| Documents and evaluation results | Succeeded |
+| Release packages, Linux and Windows (2 jobs) | Both succeeded |
+| Same packages on Linux and Windows | Succeeded |
+| Mutation score | **Cancelled** when it reached its limit of 240 minutes, at 23:51 UTC; no result |
+| Release Quality Gate | **Failed**, because the mutation job was cancelled |
+
+**Local and CI results are consistent.** The table compares the development machine's run on the code of `207c4c1` with the two Python 3.14 jobs of run 27:
+
+| Check | Development machine (Windows 11, Python 3.14.11) | CI, Windows Server 2025, Python 3.14.10 | CI, Linux, Python 3.14.10 |
+|---|---|---|---|
+| Unit tests | 732, all pass | 732, all pass | 732, all pass |
+| Branch coverage of the engine | 99%: 2,588 statements and 834 branches, 6 and 6 not covered | The same | The same |
+| Hand-picked faults | 137 of 137 noticed | 137 of 137 | 137 of 137 |
+| Statistics validation: comparisons, failures | 47,303, none | 47,303, none | 47,303, none |
+| Cases decided by a third reference | 32 | 32 | 32 |
+| Largest difference in each of the 35 rows | As given in the [validation record](../validation/m2-statistics-validation.md#results) | The same as on the development machine in all 35 rows | 16 of the 35 differ from Windows, all within their tolerances |
+
+The development machine's full list of 35 rows for `207c4c1` was not kept. The rows were compared with its run of the closure code ([point 2](#2-m2-baseline-commit)), whose 32 added points changed no row, and with the rows printed in the validation record.
+
+On Linux the engine's own values differ slightly from those on Windows. The 50-digit references are the same on every system, yet the largest difference of the chi-square upper tail from them is 2.19e-13 on Windows (10,000 degrees of freedom) and 1.07e-13 on Linux (100,000 degrees of freedom), for example. The engine computes with Python's `math` module, which uses each system's C library for elementary functions such as `exp` and `log`, and these can round differently in the last bit. Every difference is within the tolerance of 1e-12 against exact references and 1e-9 against SciPy, and the cases decided by a third reference are the same 32 on all three. This is why accuracy is stated as a tolerance, not as identical digits on every system.
+
+**Mutation results: none.** The job "Mutation score" was cancelled by GitHub when it reached its limit of 240 minutes (D-88), so run 27 gave no mutation result. The Release Quality Gate requires every mandatory job to succeed (D-26) and failed for that reason alone: it listed the other five jobs it checks as successful. **So not every required job passed, and the gate did not pass.** No acceptance criterion was changed. The mutation scores of M2 and of the closure in [point 4](#4-mutation-results) rest on the development machine's runs; CI has not measured them.
+
+**Root cause: not established.** The evidence gathered:
+
+| Evidence | What it shows |
+|---|---|
+| The job's log | The step `run_mutation_tests.py --workers 4` started at 19:51:55 UTC and printed nothing until GitHub cancelled it at 23:51:55. The runner wrote its result only at the end, so the log cannot show how many mutants were done |
+| The end of the log | GitHub ended three Python processes that were still running. If they were all that remained, three of the four shares had finished and one was still running. The log does not say which processes they were, so this is not established |
+| Earlier runs | M1's 3,894 mutants took 38.3 minutes in CI run 26 and 27 minutes on the development machine, both on 4 workers: CI took 1.42 times as long. M2's 9,626 mutants took 39 minutes on 16 workers of the development machine, three times |
+| Time of the suite | Each mutant runs the whole suite until its first failure. With the workbook packages, the suite took 2.89 s in run 26 (557 tests) and 6.12 s in run 27 (732 tests), on Python 3.14 on Linux |
+| Estimates | D-88 expected 110 to 160 minutes by scaling the development machine's 39 minutes on 16 workers to 4 workers; that was not a measurement. Scaling M1's 38.3 minutes in CI by the number of mutants (2.47 times) and by the time of the suite (2.1 times) gives about 200 minutes. Run 27 took longer than either estimate, or stopped making progress |
+| The runner | 4 processors and 16 GB of memory for the standard Linux runner of a public repository, by GitHub's documentation; the development machine has 24 cores and 31.5 GiB |
+| Memory of the 81 mutants killed by timeout | Measured on the development machine on the files of `207c4c1` with [`measure_timeout_memory.py`](../validation/measure_timeout_memory.py) ([result](../validation/mutation-results/timeout-mutants-memory-207c4c1.json)). Within 30 s, 6 reached 4.6 to 6.7 GiB in one process: `**` mutants of `descriptive.py` and `exact_numbers.py` that compute ever larger integers. The other 75 stayed at most at 864 MiB in one process, against 807 MiB for the unmutated suite. Four such mutants at once would need more than the runner's 16 GB, but a slower processor computes less in 30 s. Whether the runner ran short of memory is not known |
+
+Three explanations remain, and run 27's log cannot tell them apart: the run needs more than 240 minutes on the runner; one share stopped making progress, for example on one mutant; or mutants that build huge integers slowed every worker by memory pressure. **What was done:** `run_mutation_tests.py` now reports, every 10 minutes, how many mutants each share has finished, the memory available, the free swap and the load, with the lowest memory sampled every 5 seconds, and when each share finishes (D-101, commit `748bdb8`). The CI run on the commits that add these records shows which explanation holds. Workers, the limit per mutant, the job's limit, the score and its threshold are unchanged: raising a limit or changing what is measured, so that the gate passes before its failure is understood, would change a criterion after a failure. The remedy is the product owner's decision ([decision 8](#14-decisions-requiring-approval)).
+
+The run's result is also recorded in point 11 of the [completion report](m2-completion-report.md#11-cross-platform-ci), in a commit that changes only that point. Draft pull request 5 remains a draft. `main` is still `7fdebb3` and the tag `v0.2.0` is still the annotated object `00ac97a` on commit `a66fd90`, checked on GitHub at 00:03 UTC on 2026-12-16; the pull request's head was still `207c4c1`, and `v0.2.0` is still the only release.
+
+## 2. M2 baseline commit
+
+**Proposed M2 baseline: commit [`50bcf70`](https://github.com/hbezverkov/stat-evidence-ai/commit/50bcf705ab7d200e3ea2107a51c929a11e4f9809)**, the code of M2 after the closure. It contains the engine, tests and validation scripts of M2 and the two changes of the closure: the K-40 refusal (D-90) and the gamma correction (D-96). The commits after it on the branch change only documents and the progress report of the mutation runner (D-101), which changes no result. The commit before it, `20ef543`, holds the same code, engine and tests, but is not proposed: two of its tests compare the [data quality report](data-quality-report.md) with the engine's codes, and they fail there because the report's update was committed after it. The package build, which runs the tests on the committed files, found this; `50bcf70` adds only that report. It is recorded without a tag, as D-68 recorded the M1 baseline `aaafd48`; the product owner confirms it with the M2 gate (decision 7 in [point 14](#14-decisions-requiring-approval)).
+
+`207c4c1`, the commit of the completion report and of CI run 27, is not proposed as the baseline, because its engine still reported data connections and embedded objects instead of refusing them, and had the gamma defect of [point 5](#5-disposition-of-the-distribution-mutants).
+
+What the baseline was checked with, on the development machine (Windows 11, Python 3.14.11) on 2026-12-15:
+
+| Check | Result |
+|---|---|
+| Unit tests with openpyxl 3.1.5 and defusedxml 0.7.1, Python 3.14 | 744, all pass |
+| Unit tests without them, Python 3.14 and Python 3.12 | 744 each, all pass, 51 workbook tests skipped |
+| Branch coverage of the engine | 99%, against 2,596 statements and 832 branches; not covered: 4 statements and 4 branches, against 6 and 6 at `207c4c1`. The CI threshold is 95% |
+| Hand-picked faults (`check_test_strength.py`) | 141 of 141 noticed, with openpyxl installed. The closure added 4 faults for the refusal (connections reported instead of refused, an embedded object under another name read, an OLE compound file not recognised, usual names in capitals read), rewrote 4 whose code the refusal changed, and replaced 1 whose behaviour no longer exists: a part found twice was reported twice, and is now refused |
+| Statistics validation (`validate_statistics.py`) | 47,454 comparisons, no failure, 51.7 s; 32 cases decided by a third reference. The largest difference of each row is that of `207c4c1`, except the chi-square lower tail against the 50-digit references: 8.29e-14 at one of the 48 points of D-96, against 6.80e-14 |
+| Special functions (`check_special_functions.py`, new) | Gamma: 252 points, largest relative difference 2.95e-14; 51 more far below the centre, 1.77e-13. Beta: 891 points, 1.92e-13. Threshold 1e-12 |
+| Range of the gamma defect (`assess_gamma_defect.py`, new) | Largest relative difference 1.77e-13 for a from 10 to 500 down to the smallest doubles; no chi-square quantile refused. On the engine of `207c4c1`, see [point 5](#5-disposition-of-the-distribution-mutants) |
+| Cross-checks of v0.2.0 (`validate_engine.py`) | Exit 0 |
+| Mutation analysis of the whole engine | See [point 4](#4-mutation-results) |
+| Release packages (`tools/build_packages.py`) | Built from the commit and verified, with its tests run on the committed files: `stat-evidence-ai-v0.2.0.zip`, SHA-256 `ae2af30b0d79680ad57058310344e2c7c0b7c6536f88af9b76d25d5615756be8`, and `statistical-evidence-skill-v0.2.0.zip`, SHA-256 `831f0dc53805324d78256c1543ddf3c04457a8e2b6e7b0db6ab650415d9c4f4c`. They keep the name v0.2.0 because the engine's version is raised only for a release. Built from `20ef543`, the build stopped on the two failing tests |
+
+CI repeats these checks on the push of the closure commits. Its result was not known when this report was written, and is given in the completion message of the closure.
+
+## 3. Completion report status
+
+The completion report had one unresolved point: point 11 said "CI result: to be added after the push". It is filled with the result of run 27, which did not pass ([point 1](#1-ci-run-27)), in a commit that changes only that point, as the report promised. No other placeholder exists in it (checked by searching for "to be added", "TODO", "TBD", "placeholder" and "pending"; the one match of "pending" is a value of the synthetic data).
+
+The completion report is otherwise unchanged. A note at its top points here, because the closure changed four of its results:
+
+| Point of the completion report | What it says | What is true after the closure |
+|---|---|---|
+| 9. Test results | 732 tests; 137 hand-picked faults | 744 tests; 141 hand-picked faults, all noticed |
+| 10. Mutation results | 73 unexplained survivors, raw 97.05%, adjusted 99.22% | Disposed of by risk in [point 5](#5-disposition-of-the-distribution-mutants); new counts in [point 4](#4-mutation-results) |
+| 12. Performance | The workbook refusal of about 11 s is the time of the engine's scan of the worksheet | The scan is about 4.7 s of it; openpyxl's search for the worksheet's size takes the rest ([point 7](#7-performance-criteria-and-results)) |
+| 14. K-40 status | Data connections and embedded objects reported with a finding | Refused ([point 6](#6-k-40-status)) |
+
+## 4. Mutation results
+
+Raw scores count every surviving mutant against the engine. Adjusted scores leave out the survivors that `equivalent_mutants.json` documents, each with an argument that the developer wrote and nobody else has reviewed ([D-94](#14-decisions-requiring-approval)). The adjusted score is not evidence of perfect software quality. Every report is kept unchanged in [`docs/validation/mutation-results/`](../validation/mutation-results/), and the [mutation records](../validation/mutation-records.md) keep the six kinds of result apart.
+
+| Run | Code | Mutants | Killed (by timeout) | Survived | Documented | Unexplained | Raw | Adjusted |
+|---|---|---|---|---|---|---|---|---|
+| Final M2 run, development machine, 16 workers | `207c4c1` | 9,624 | 9,340 (81) | 284 | 211 | 73 | 97.05% | 99.22% |
+| The three modules changed for K-40 | Closure, before the gamma fix | 702 | 672 | 30 | 29 | 1 | 95.73% | 99.85% |
+| CI run 27, 4 workers | `207c4c1` | No result: stopped by the job's limit of 240 minutes ([point 1](#1-ci-run-27)) | – | – | – | – | – | – |
+| Full run at the closure, development machine, 16 workers | `50bcf70` | 9,626 | 9,348 (81) | 278 | 211 | 67 | 97.11% | 99.29% |
+
+The closure run has 2 more mutants than the final M2 run, from the code changed for K-40 and D-96: 11 more in `distributions.py` and 7 more in `workbook_check.py`, 15 fewer in `workbook_archive.py` and 1 fewer in `data_quality.py`. Its adjusted score is above the threshold of 85%, and no entry of `equivalent_mutants.json` is stale. Its engine is that of the proposed baseline. Its tests are those of the baseline except two tests of `test_distributions.py` for D-96, extended and added after the run started. The 67 survivors were applied again and run against those tests, and none is killed ([raw results](../validation/mutation-records.md#raw-results)), so the counts are those of the baseline. The run is kept as [`closure-full-run.json`](../validation/mutation-results/closure-full-run.json).
+
+The documented survivors of the closure run, by category: 186 equivalent, 7 platform-dependent and 18 nonfunctional, 211 survivors matched by the 203 entries. The categories are new at the closure: each entry of `equivalent_mutants.json` now says whether it is `equivalent`, `platform_dependent` or `nonfunctional`, and `run_mutation_tests.py` refuses an entry without one.
+
+**The six records** that the product owner asked for:
+
+| Record | At the closure |
+|---|---|
+| Equivalent mutants | 178 entries, unchanged in number; nothing added for the distributions |
+| Tolerance-level numerical differences | 32 of the 73 survivors of the distributions: 27 by at most 4.5e-13 on 11,410 calls, 5 by at most 3.2e-14 exactly at their thresholds. All 32 survive the closure run |
+| Timeout-based kills | 81 in the final M2 run; 81 in the closure run, two of them different (see nonfunctional differences). Of the 81 of the final run, 6 use 4.6 to 6.7 GiB of memory within 30 s ([point 1](#1-ci-run-27)) |
+| Unexplained survivors | 73 in the final M2 run; 67 in the closure run: 66 in `distributions.py` and `shift += shift ** 2` in `exact_numbers.py` |
+| Nonfunctional differences | 18 documented (read sizes), and 2 that change only the time, near the limit of 30 s: mutant 46 of `distributions.py` (14 to 17 s instead of 0.01 s) and `shift += shift ** 2` of `exact_numbers.py` (the test suite in 26.9 s instead of 6.4 s, the same square roots). Each survived one full run and was killed by timeout in the other |
+| Platform-dependent equivalence arguments | 7 entries, which rely on CPython; 9 more `is` arguments hold in any Python |
+
+## 5. Disposition of the distribution mutants
+
+The final M2 run left 73 survivors without an explanation, all in `distributions.py`. None was accepted or dismissed automatically, and no equivalence argument was added. Each was run in its own copy of the engine on 11,410 calls: every point of the validated grid, and points on both sides of every switch of method that a mutant moves. The [mutation records](../validation/mutation-records.md#unexplained-survivors-of-distributionspy) list all 73 with what each changed (D-96).
+
+**What was found:**
+
+- **No mutant changed a test decision** at 0.1, 0.05, 0.01 or 0.001.
+- **A defect in the engine itself, larger than first measured.** Three mutants of the switch to Stirling's series changed results by up to 8.2e-10. The cause was in the unchanged engine: for a shape parameter a of 10 or more, the gamma function's factor was formed from 1 + (x − a) / a, which loses digits far below a. Only the chi-square distribution uses that function, outside the validated grid. I first measured the defect as up to 2e-9 where the lower tail is below about 1e-30. That was only the largest difference on the points I had measured. A mutant that survived the full run at the closure ([point 4](#4-mutation-results)) showed more, and a new scan, `assess_gamma_defect.py`, measured the engine of `207c4c1`:
+  - The lower tail's relative difference exceeded 1e-12 from χ² / ν = 1e-4 and reached 2.9e3.
+  - From χ² / ν = 1e-17, for 20 to 30 degrees of freedom, the engine raised `ValueError`, which the interface returned as an `invalid_option` refusal with a meaningless message.
+  - The search for a quantile passes through such arguments, so every chi-square quantile of a probability of 1e-9 or less was refused with 20 degrees of freedom, and of 1e-72 or less with 100.
+  - No affected tail is above about 1e-26, so no test decision was affected. No distribution is in any release.
+
+  **Corrected and now checked over that range:** the scan finds no difference above 1.77e-13 and no refused quantile; 48 grid points fail or stop the validation on the old code and pass on the new; the reference check in CI adds 51 gamma points far below the centre to its 252 gamma and 891 beta points; two tests check 36 tails and 12 quantiles there ([validation record](../validation/m2-statistics-validation.md#far-below-the-centre-of-the-gamma-function-d-96), K-45).
+- **Seven mutants make the engine refuse, not err.** They break the stopping test of the beta continued fraction, which then raises `ConvergenceError` for t quantiles with half a degree of freedom. A new test kills all seven.
+
+**By the eight classes the product owner named:**
+
+| Class | Mutants | High risk | Disposition |
+|---|---|---|---|
+| Potentially incorrect probability, p-value or confidence interval | None beyond 1e-12 after the correction | 3, which exposed the defect | The engine is corrected; the 3 mutants still survive because both sides of the switch now agree within 1.7e-13 |
+| Incorrect hypothesis-test decision | None observed | None | – |
+| Numerical instability | 15: the guards of the continued fractions against a denominator near zero | None | No call reached a value below 1e-300, where the guards act. Rationale, residual risk and review requirement recorded |
+| Extreme-tail behaviour | 8: the 3 above and 5 far-tail switches of D-89 | 3, corrected | The 5 differ by at most 3.2e-14, exactly at their thresholds |
+| Convergence failure | 18: iteration limits, digits and stopping tests | 14 | 7 killed by the new test; 7 made no difference on any call; on reaching a limit the engine refuses with `ConvergenceError` and never returns an unconverged value, now tested for both functions |
+| Incorrect boundary behaviour | 25: which method runs on each side of a switch, and the tie rule of the binomial quantile | None | Both methods are valid near a switch and agree within 1.9e-13; accuracy is claimed only on the tested grid (D-89), and both sides of the switches are now checked in CI |
+| Performance-only impact | 1: mutant 46 | None | Same quantiles, 14 to 17 s instead of 0.01 to 0.02 s; killed by timeout in the closure run. A host needs a time limit (K-36) |
+| Negligible difference within a justified tolerance | 6: when a series stops | None | 2 within 4.5e-13, 4 no difference |
+
+**One survivor is new at the closure.** The full run at the closure has 66 unexplained survivors in `distributions.py`: 65 of the 73, and a mutant that starts the search for a chi-square or F quantile at −1 instead of 0. It gives the same quantiles, because every argument up to 0 has the same tails, but its search passes through arguments near 1e-154. The final M2 run had killed it only because the old engine raised `ValueError` there: that is how the larger size of the defect came to light. It is classed as incorrect boundary behaviour, lower risk, and is not documented as equivalent.
+
+The lower-risk mutants each have a rationale, a residual risk and a review requirement in the records. All of them, and the correction, are part of the independent review of D-94. The effort was bounded: a mutant that made no observed difference was not chased further.
+
+### D-89 tests
+
+D-89 is confirmed within its verification conditions (D-97). Its claim stays limited to the 29 points far in the tails and the tested grid. The tests below cover the nine points the product owner listed, all in `tests/test_distributions.py`:
+
+| Point | Tests |
+|---|---|
+| Nonzero probabilities at extreme inputs | `FarTails.test_t_far_out`, `test_chi_square_near_zero`, `test_f_far_out_and_near_zero`: closed forms beyond the switches, down to the smallest doubles |
+| Intermediate overflow and underflow | `FarTails.test_the_far_tails_continue_the_computed_ones`: just before each switch the usual formula still works, and beyond it the series term takes over where t² or x / 2 would leave the doubles |
+| Extreme degrees of freedom | `ClosedForms.test_f_with_two_degrees_of_freedom_against_a_million`, `test_chi_square_with_twenty_thousand_degrees_of_freedom`, `test_chi_square_far_below_its_centre`; `ShapeOfTheTails` with 0.5 to 1,000,000 degrees of freedom |
+| Quantiles near floating-point limits | `Quantiles.test_quantiles_fall_on_the_grid_of_the_smallest_doubles`, `test_quantiles_near_the_largest_double_are_symmetric`, `test_a_quantile_within_the_last_step_of_the_doubles_is_returned`; `FarTails.test_quantiles_far_out`; `ClosedForms.test_chi_square_quantiles_far_below_its_centre` (probabilities down to 1e-250) |
+| Unrepresentable results | `Quantiles.test_a_quantile_beyond_the_largest_double_is_refused`; `Requests.test_extreme_values_have_their_limits_and_infinite_ones_are_refused` |
+| Zero, underflow and undefined kept apart | `Requests.test_outside_the_support_the_tails_are_zero_and_one`; `FarTails.test_the_far_tails_continue_the_computed_ones` and `ClosedForms.test_chi_square_far_below_its_centre`, where a value below the smallest double is 0; `Requests.test_parameters_are_checked`, where an undefined request is refused rather than given a number |
+| Monotonicity | `ShapeOfTheTails.test_points_a_billionth_apart_never_step_back` (no step back at all), `test_neighbouring_doubles_step_back_by_less_than_the_accuracy` (largest measured 9.6e-14, limit 1e-12), `test_binomial_tails_move_one_way_and_sum_to_one` |
+| Probability bounds | Every point of `ShapeOfTheTails` is checked to lie in [0, 1]; the binomial probabilities too |
+| Convergence behaviour | `Requests.test_a_continued_fraction_that_does_not_converge_is_refused`, `test_the_series_and_continued_fraction_of_the_gamma_function_are_refused_when_they_do_not_converge`; `Quantiles.test_quantiles_with_half_a_degree_of_freedom_are_found` |
+
+Strict monotonicity between neighbouring doubles does not hold at the switches: a scan of 1,634 points found 30 steps back, all between adjacent doubles and at most 9.58e-14 in relative terms. The tests state what does hold.
+
+## 6. K-40 status
+
+**Refused, as authorized (D-90).** A workbook that declares a data connection (connections, query tables) or an embedded object (OLE objects, embedded packages, ActiveX controls) is refused before its worksheet is read, with `workbook_with_data_connections` or `workbook_with_embedded_objects`, as macros and external links already were. Nothing is opened.
+
+Detection does not rely on file names. Four checks run, and any one refuses:
+
+1. **Declarations:** the content types and every list of relationships, whatever its name, compared without regard to letter case, in the Transitional, Strict and Microsoft forms of the types. A list that is not well formed is refused, since it could hide a declaration.
+2. **Usual part names** in any letter case, such as `xl/embeddings/` or `XL/CONNECTIONS.XML`.
+3. **Archive structure:** the first bytes of every part. An OLE compound file or a ZIP package is an embedded object under any name, declared or not.
+4. **Unreadable parts:** a part that cannot be read to check its first bytes is refused.
+
+**Adversarial fixtures**, built by hand in `tests/test_workbook_reading.py: ConnectionsAndObjects` and `tests/test_data_quality.py: RefusedFiles`: connections, OLE objects, packages and ActiveX controls declared for parts with names Excel would not use; declarations in Strict form, in capitals, by file extension, and in lists of relationships in any folder or under any name; usual part names in capitals; OLE and ZIP content under neutral names and declared nowhere; a part that cannot be read; and the check that the worksheet is never read. The [security record](security-verification.md#not-verified) names each test.
+
+**Limitations that remain:**
+
+- A kind of declaration that the engine's list does not name, such as one Microsoft adds later, is found only by a usual name or by its first bytes.
+- An embedded object in a binary form that is neither OLE nor ZIP is not found. It is never opened.
+- Hyperlinks, linked pictures and paths recorded in parts are not refused or reported; nothing follows them.
+- A part that nothing declares and that does not start as a container is not found; Excel reaches parts only through their relationships.
+- No fixture was saved by Excel with a real connection or object; the checks rest on the published types.
+
+**The engine is not ready for unrestricted public file uploads.** These checks make it refuse more workbooks. They are not a review of every attack on a file parser: no penetration test or fuzzing campaign has been done, and a hosted service needs the controls in [point 7](#7-performance-criteria-and-results).
+
+## 7. Performance criteria and results
+
+The four criteria below are proposals in [performance](performance.md#recommended-acceptance-criteria), not criteria in force. Their wording is quoted exactly, unchanged, and no new criterion is proposed (D-99).
+
+**Environment of every measurement:** Intel Core Ultra 7 270K Plus (24 cores), 31.5 GiB of memory, Windows 11 Pro, Python 3.14.11, openpyxl 3.1.5 and defusedxml 0.7.1; synthetic files with a fixed seed, written by `docs/validation/measure_profile.py`; each file profiled in a fresh process. Peak memory includes the interpreter's 22 MiB. Other work ran on the machine during some runs, so times are an upper range, not a benchmark.
+
+**Supported input dimensions:** files up to `max_bytes` 25 MiB, with at most 1,000 columns, 500,000 records and 2,000,000 cells. Workbooks also within 10,000 archive entries, 500 MiB decompressed, a compression ratio of 200, 64 MiB for a part read whole and 500,000 elements in such parts. The measured kinds reach these limits: tables of about 2,000,000 cells as 499,999 × 4, 290,000 × 4, 1,999 × 1,000 and 249,999 × 8, and the eight kinds of the M2 analysis.
+
+### Criterion 1
+
+> **Memory regression.** For every kind in the measuring script, the peak memory of a change must not exceed that of the last release by more than the run-to-run spread measured on the same machine (here at most 2 MiB), unless the change explains the increase. Memory is stable enough for this; time is not.
+
+| | |
+|---|---|
+| Rationale | A host sizes its processes by the peak memory. A change that raises it silently could make a host refuse or end analyses it handled before |
+| Measurement | Run the measuring script for every kind with the release's engine and with the change's, in one session on one machine; compare peaks |
+| Existing results | No release has the profile or the analysis: v0.2.0 is the last release. M1 and M2 engines, same session: every peak within the run-to-run spread. For one file, a styles part of 499,900 elements, the spread was 3 MiB (344 to 348 MiB), wider than the 2 MiB that the criterion gives as the example |
+| Status | **Not yet applicable**: no release baseline exists. No regression found between M1 and M2 |
+| Limitations | One machine. The spread is per file and per machine; the 2 MiB in the wording is an observation, not a constant |
+| For a hosted service | A host would size memory from these peaks plus its own overhead, up to 514 MiB measured here, and enforce a limit outside the engine |
+
+### Criterion 2
+
+> **Refusals stay cheap.** Each file beyond a limit is refused in under a second with a peak near the interpreter's own memory. All refusals measured here met this.
+
+The last sentence was true of the refusals measured in M1, where it was written, and is false since M2. The record keeps the wording and adds a correction beneath it.
+
+| | |
+|---|---|
+| Rationale | A refusal protects the host. If refusing a file costs as much as reading it, a file built to be refused can still exhaust the host |
+| Measurement | Profile files just beyond each limit with the measuring script; record time and peak |
+| Existing results | M1's refusals: under a second, about 50 MiB, for example 0.3 s and 48 MiB for a styles part over the element limit, 0.9 s and 49 MiB for one string too many. M2: a CSV file just over the cell limit, 0.27 to 0.32 s but 190 to 192 MiB; a workbook just over it, 8.9 to 11.5 s at 79 MiB |
+| Status | **Not met** by these two refusals |
+| Root cause of the slow workbook refusal | The cell limit is applied after openpyxl has loaded the workbook. Loading reads the 100 MB worksheet twice: the engine's scan counts the cells (4.7 s), and openpyxl searches for the worksheet's size (4.1 to 6.5 s). An experiment that applied the limit as soon as the scan ends refused the file in 4.44 to 4.47 s, still not under a second; it was not kept, because it would refuse a workbook whose other worksheet is large ([investigation](performance.md#why-the-workbook-refusal-takes-about-11-seconds)) |
+| Root cause of the CSV refusal's memory | The records parsed before the limit is passed stay in memory until the refusal |
+| Limitations | One file of each kind, at its limit; a file far over the limit is refused sooner |
+| For a hosted service | Refuse uploads above `max_bytes` before they reach the engine, run each analysis in its own process with a memory and a time limit, and expect a refused workbook to take seconds |
+
+### Criterion 3
+
+> **Time is compared, not targeted.** Times are compared with the last release as the median of several runs made one after the other, and a slowdown is reported only when it exceeds the spread of those runs. A fixed time target needs the file sizes and waiting times of real users, and no such data exists yet.
+
+| | |
+|---|---|
+| Rationale | Users wait for results, but without real users' file sizes and tolerance for waiting, any fixed target would be invented |
+| Measurement | Several runs of the measuring script one after the other, release and change on the same machine; compare medians |
+| Existing results | Profiles at the cell limit: CSV 7 to 10 s, workbooks 15 to 28 s, the slowest 45 s. Analyses: 0.01 s for 100 records, under 0.7 s for 10,000, 13.6 to 48.8 s at the cell limit. One distribution value: at most 9.3 ms. Times of the same file varied by up to 55% |
+| Status | **Not yet applicable**: no release baseline exists |
+| Limitations | The spread is large, so only large slowdowns can be detected; times on other hardware are not known |
+| For a hosted service | Time limits must be set from measurements on the host's own hardware; one analysis uses one processor core |
+
+### Criterion 4
+
+> **The script is the reference.** Measurements for a release are made with `docs/validation/measure_profile.py` and recorded with the machine they ran on.
+
+| | |
+|---|---|
+| Rationale | Results that cannot be repeated cannot be compared |
+| Measurement | The script itself; each record names the machine, Python and packages |
+| Existing results | Every recorded measurement of M1 and M2 was made this way. The experiment of the closure ran on a temporary change of the engine that was not kept, and is labelled as an experiment |
+| Status | **Met** |
+| Limitations | The script measures one process on one machine; it does not measure concurrency or a host's overhead |
+| For a hosted service | The host should run the same script on its hardware before setting limits |
+
+## 8. XML and JSON feasibility
+
+Approved as planned product extensions with the product owner's minimum scope (D-92). [The assessment](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone) maps every point of that scope to a design. **Every point is feasible with Python's standard library; no new package is needed.** Not implemented.
+
+- **XML:** expat with every document type declaration refused; a record element named by namespace and local name; fields from child elements or attributes; identifiers, units and timestamps kept as written; mixed content and ambiguous structures refused with a reason.
+- **JSON:** arrays of records at a declared key path; nested values only through explicit key paths; JSON Lines; an absent key, `null` and an empty string kept apart; duplicate keys detected; numbers kept as written, and `NaN`, `Infinity` and numbers beyond a double refused or reported.
+- **Both:** the mapped table passes through the existing data quality profile and the same internal representation; limits on size, depth, elements, keys and text, checked while parsing; nothing flattened silently; no external resource followed; data quality contract 1.1.0.
+
+**Proposed milestone M3X**, after M3 and before the v0.3.0 release, subject to the effort review: 10 to 17 engineering days for both formats, or 4 to 7 for JSON and JSON Lines first with XML later. The main risks are a wider attack surface just before a release and a mapping that is wrong without any sign in the data.
+
+## 9. ADR-17 proposal
+
+ADR-17 is approved in principle (D-95). [Three reporting modes](architecture.md#reporting-modes-proposed) are proposed; none is implemented.
+
+| | Privacy-preserving (proposed default) | Standard analytical | Detailed local analysis |
+|---|---|---|---|
+| Category labels | Withheld; categories shown by rank and count | Shown only for the columns the caller authorizes | As standard |
+| Groups smaller than k = 10 | Withheld, with a second group withheld when one alone could be found by subtraction | Shown, flagged `small_group` | Shown, flagged |
+| Values of single records (minimum, maximum, modes, outliers, percentiles from fewer than k values) | Withheld | Shown | Shown, with record numbers |
+| Identifier values | Never | Never | Only for a named, authorized column |
+| `local_only` | false | false | true |
+
+**Contract:** a `disclosure` object in the exploration report with the mode, the authorized columns, k, `local_only`, and every withheld item with its reason (`label_not_authorized`, `small_group`, `complementary`, `individual_value`, `identifier`). A withheld value is `null`. Shown values keep their exact values in every mode: nothing is rounded, perturbed or recomputed.
+
+**Defaults:** privacy-preserving at every entry point; declaring a column's role does not authorize its labels; in the skill, Claude asks before authorizing. k = 10 is a policy choice, not a statistical or regulatory threshold.
+
+**Limitations:** withholding small groups is not anonymization; the engine cannot tell whether a label is personal data; `local_only` is a label, not a control, and the engine itself sends nothing anywhere; short planted instructions in labels are not caught. Every dataset is treated as untrusted in every mode. **Effort:** 1.5 to 3 days, proposed as E11 of M3.
+
+## 10. claude.ai test
+
+Approved with the existing subscription, no paid API (D-100). The two prompts are in [claude-ai-check.md](claude-ai-check.md#what-only-claudeai-can-show) and are repeated in the completion message of the closure, so that they can be used without opening this repository.
+
+| | |
+|---|---|
+| Archive commit | [`50bcf70`](https://github.com/hbezverkov/stat-evidence-ai/commit/50bcf705ab7d200e3ea2107a51c929a11e4f9809), the proposed M2 baseline |
+| Archive location | `https://github.com/hbezverkov/stat-evidence-ai/archive/50bcf705ab7d200e3ea2107a51c929a11e4f9809.zip`, downloaded from GitHub. The script prints the commit recorded in the ZIP, which must be this one |
+| Expected results | The [expected values](claude-ai-check.md#expected-values), reproduced on a `git archive` of this commit with the top folder that GitHub's ZIP has: the script printed the commit `50bcf705ab7d200e3ea2107a51c929a11e4f9809` and every expected value, once with Python 3.14.11 alone and once with openpyxl 3.1.5 and defusedxml 0.7.1 |
+| Acceptance checklist | The six checks of the answer to step 4, in [claude-ai-check.md](claude-ai-check.md#expected-values) |
+| Unexpected results | Record them as they are, with the date and the model that claude.ai shows; do not send a message again to get a better answer (D-85). Send the output to the developer, who records it under Result and investigates the cause before anything is changed |
+
+## 11. Remaining risks
+
+The full list is the [risk register](risk-register.md). These matter most at the M2 gate:
+
+| Risk | What remains |
+|---|---|
+| The mutation job in CI (K-46, D-101) | Run 27's job was stopped by its limit of 240 minutes, and the cause is not established. Until a run finishes, the Release Quality Gate cannot pass and CI has not measured the mutation score of M2 |
+| Unreviewed arguments and dispositions (D-94) | 203 equivalence arguments, the disposition of the 73 survivors and of the 2 survivors new at the closure, and the correction of D-96 were made by the developer; no independent review has been made |
+| Accuracy outside the tested points (K-45, D-89) | The validation is a finite sample. The closure found a defect outside the earlier grid, first understated its size, and found the full size only through a mutant; more defects may exist elsewhere outside the grid |
+| Labels in exploration reports (K-43) | Until the ADR-17 modes are built, a declared category or outcome column shows its labels |
+| Hosting (K-20, K-36) | No time limit inside the engine; refusals that take seconds or 190 MiB; not ready for unrestricted public uploads |
+| Active content in workbooks (K-40) | The limits listed in point 6 |
+| Prompt injection and personal data in the AI layer (K-22, K-23) | Short planted instructions are not flagged; in claude.ai the user has already shared the file with Claude |
+| The claude.ai sandbox (K-25) | Whether it has openpyxl and defusedxml is unknown until part 1 of the check is run |
+| A successful profile read as correct data (K-28) | The AI layer must pass the limits on; not yet tested with users |
+| Platform differences (K-42) | Seven test arguments rely on CPython; results differ between systems in the last bits, within tolerance (point 1) |
+| Sources (K-33) | Each method's cited section must be read by a person before the method ships |
+
+## 12. Proposed M3 scope
+
+Not implemented. The [M3 scope proposal](m3-scope-proposal.md) gives the methods, references, dependencies, verification, effort and risks. In summary:
+
+**Essential:** a t interval for one mean (E1); the one-sample t test (E2); Welch's test and interval for two independent means (E3); the paired t test and interval (E4); the exact binomial and score tests for one proportion, with the existing Wilson interval (E5); effect sizes on the scale of the data with intervals (E6); a list of assumptions with what the engine checked and what only the user can confirm (E7); reason codes for insufficient data (E8); an `inference` contract 1.0.0 with traceability to the method, the data quality findings and the user's decisions (E9); a count of the tests in a request with an optional Bonferroni adjustment (E10); and the ADR-17 modes, if approved (E11).
+
+**Stretch:** the pooled t test, standardized effect sizes, Holm's adjustment, the exact Clopper–Pearson interval, intervals for ratios of proportions, bootstrap and randomization methods, and Poisson (S1 to S7).
+
+The references are NIST/SEMATECH e-Handbook sections 1.3.5.2, 1.3.5.3, 7.2.2, 7.2.4, 7.2.4.1, 7.3.1, 7.4.7 and 7.4.7.3, and chapters 16, 19, 20 and 21 of Introduction to Modern Statistics, checked by opening them on 2026-12-15. No source has been checked yet for S2, S3 and S5. The engine stays on the standard library: Welch's test needs t quantiles at fractional degrees of freedom, which the validation grid must gain first (D-91).
+
+## 13. Remaining effort
+
+Engineering days, Claude-assisted, with about ±50% uncertainty; judgements, not measurements. M2 was not timed against its estimate.
+
+| Work | Days |
+|---|---|
+| M3, essential scope with E11 | 7.5 to 12.5 (6 to 9.5 without E11) |
+| M3 stretch, if chosen | 3 to 5 more |
+| M3X, both formats | 10 to 17 (4 to 7 for JSON and JSON Lines first) |
+| M4, M5 and M6, from the [milestone estimates](product-requirements.md#estimated-development-costs) | 3 to 5 each, 9 to 15 together |
+| A remedy for the mutation job in CI (decision 8), once its cause is known | 0.5 to 2 |
+| **Total to the v0.3.0 release, without stretch** | **27 to 46.5** with both formats and E11; 19.5 to 33.5 with JSON first and without E11 |
+
+The independent review of D-94 is not included: its effort and cost depend on who carries it out. The product owner's time: 3 to 5 hours for M3, about 30 minutes for the claude.ai check, and the later reviews and the acceptance test of the milestone estimates. No expense is needed for any of this; a paid review or a paid benchmark would need approval first.
+
+## 14. Decisions requiring approval
+
+The product owner decides; each recommendation is engineering's. They are also the [open decisions](../decision-log.md#open-decisions) of the decision log.
+
+1. **M3X:** after the effort review, build JSON and XML, or JSON first. *Recommended:* JSON and JSON Lines first, XML in a later milestone, to keep the release closer.
+2. **ADR-17 modes:** approve the three modes, the privacy-preserving default and k = 10, or change them. *Recommended:* approve, as E11 of M3.
+3. **Independent review (D-94):** who reviews the equivalence arguments, the survivors and the high-risk implementations, and whether it may cost anything. *Recommended:* a person with expertise in statistical computing before the release; an AI review only as additional, labelled evidence.
+4. **Performance criteria:** adopt, change or reject the four proposals, and choose a remedy, or none, for the two refusals that do not meet criterion 2. *Recommended:* adopt them as worded; decide the remedy before any hosted service.
+5. **Smaller benchmark:** whether to run the [lower-cost design](../benchmark-proposal.md#lower-cost-design), and who writes its cases. Not needed for M3.
+6. **OpenStax permission:** whether to ask (D-02). Not needed for M3.
+7. **M2 gate:** accept M2 with the closure, confirm the baseline of point 2, and approve M3 with the essential scope, with or without E10 and E11. *Recommended:* accept M2 once a CI run on the baseline's engine and tests has completed the mutation job and passed the Release Quality Gate (decision 8), and approve the essential scope with both. Run 27 did not pass the gate.
+8. **Mutation job in CI:** once the progress report of the next run shows why run 27 did not finish (D-101), choose a remedy: raise the job's limit to 360 minutes, GitHub's maximum for a job on a hosted runner, which helps only if the run is slow but steady; split the job into four jobs, one per share, each with its own limit, which changes the gate's list of jobs but no branch rule, since only the gate is required (D-26); stop a test run above a memory limit, which counts such a mutant as killed, as a timeout does, and so changes the measurement; or run only the tests of the mutated module, which would no longer run the whole suite against each mutant. *Recommended:* decide after reading that report. If the run is slow but steady, split the job, which keeps the measurement unchanged; if one share stalls, find the mutant first; if memory runs short, a memory limit per test run, approved as a change to the measurement.

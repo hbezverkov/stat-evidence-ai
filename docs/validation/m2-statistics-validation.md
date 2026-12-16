@@ -1,6 +1,6 @@
 # Validation record: descriptive statistics and distributions (v0.3.0 M2)
 
-Run on 2026-12-15 on the branch `feature/v0.3.0-statistical-engine`, after the M1 baseline `aaafd48`, before the M2 commit. CI repeats the same checks on every push to the branch. This record covers the statistics added in M2: the numeric summary, percentiles, the categorical summary and five probability distributions. It is not a release record; nothing of v0.3.0 is released.
+Run on 2026-12-15 on the branch `feature/v0.3.0-statistical-engine`, after the M1 baseline `aaafd48`, before the M2 commit. CI repeats the same checks on every push to the branch. Updated at the M2 closure for the correction of D-96, which [follows](#far-below-the-centre-of-the-gamma-function-d-96). This record covers the statistics added in M2: the numeric summary, percentiles, the categorical summary and five probability distributions. It is not a release record; nothing of v0.3.0 is released.
 
 **What this record shows.** On the tested data and arguments, the engine agrees with references that share no code with it, within the tolerances set before M2 in the [verification strategy](../v0.3.0/verification-strategy.md). **What it does not show.** Accuracy outside the tested grid, the right choice of method for a question, or a correct interpretation of a result. Neither descriptive statistics nor distributions are tried by users yet.
 
@@ -14,6 +14,7 @@ Every reference below is independent of the engine's code. The engine uses only 
 | Exact rational arithmetic, written from the definitions of the NIST/SEMATECH e-Handbook | Every statistic of 400 random datasets; percentiles by both methods | `docs/validation/validate_statistics.py` |
 | Closed forms in decimal arithmetic of 50 or more digits | Normal (series of DLMF 7.6.2), chi-square with even or one degree of freedom, t with even or one degree of freedom, F with 2 degrees of freedom on either side, binomial | `docs/validation/validate_statistics.py`; `tests/test_distributions.py` |
 | SciPy 1.17.0 and NumPy 2.5.5 | The same statistics and distribution values over a wider grid | `docs/validation/validate_statistics.py`, in CI only |
+| The incomplete gamma function as a series in 70-digit decimal arithmetic (DLMF 8.7.1, with ln Γ from DLMF 5.11.1), and the incomplete beta function for whole parameters as an exact binomial sum in fractions (DLMF 8.17.5) | 252 gamma and 891 beta points on both sides of the switches between methods, and 51 gamma points far below the centre, outside the grid (D-96) | `docs/validation/check_special_functions.py`, in CI; `assess_gamma_defect.py` measures the range of the defect on any engine |
 | Tables of the NIST e-Handbook, sections 1.3.6.7.1 to 1.3.6.7.4 | Standard normal, t, F and chi-square critical values, to the digits printed | `tests/test_distributions.py` |
 | Analytical results | Two-point distributions, whole numbers 1 to n, constant values, symmetric distributions | `tests/test_numeric_summary.py`, `tests/test_distributions.py` |
 
@@ -63,6 +64,27 @@ Largest relative difference from the 50-digit references, over all tested argume
 
 **Far in the tails (D-89).** Since M2, the engine computes a tail as the first term of its series where the usual formula would leave the range of the doubles: t beyond |t| = 1e150, chi-square below 1e-300, and F where d1 F / d2 is above 1e300 or below 1e-300. The grid has 29 points on both sides of these switches, wherever a closed form exists: t with 1 degree of freedom from 1e10 to 1e299 in both tails, t with 2 degrees of freedom up to 1e149, chi-square with 1 degree of freedom from 1e-100 to 5e-324, F(2, 0.5) and F(2, 1) from 1e299 to 1e308, and F(0.5, 2) and F(1, 2) from 1e-299 to the smallest doubles. Their 58 values agree with the 50-digit references to within 2.97e-14 (chi-square with 1 degree of freedom, at 1e-299). Before the change, t² overflowed beyond 1.34e154 and P(T > 1e200) with 1 degree of freedom came out as 0 instead of 3.18e-201. Points closer to the largest or the smallest double than these, and other degrees of freedom far in the tails, are tested in `tests/test_distributions.py` against the first term of the series and are not part of the validated grid.
 
+### Far below the centre of the gamma function (D-96)
+
+Found at the M2 closure while measuring the surviving mutants of the switch to Stirling's series ([mutation records](mutation-records.md#what-was-found)), outside the grid validated until then. For a shape parameter a of 10 or more, the engine formed the factor x^a e^-x / Γ(a) from 1 + (x − a) / a, which loses digits when x is far below a. The engine now uses x / a itself in that range (`log_gamma_factor`). Only the chi-square distribution uses the incomplete gamma function, with a = ν / 2 and x / a = χ² / ν; the t, F and binomial distributions use the beta function, whose factor already used the ratio itself.
+
+**Size of the defect.** This record first said that the lower tail was wrong by up to 2e-9 where it is below about 1e-30. That was the largest difference on the points measured then. A mutant that survived the full run at the closure ([mutation records](mutation-records.md#a-survivor-new-at-the-closure)) showed that the defect was larger. `assess_gamma_defect.py` measured it on the engine of `207c4c1`, for a from 10 to 500 and x / a = 1e-1, 1e-2, ... wherever the lower tail is a normal double:
+
+- The relative difference of the lower tail exceeds 1e-12 from x / a = 1e-4 (a = 10 to 30) or 1e-3 (a = 50 and 100). Its largest value, at the smallest x / a measured with each a, is 1.4e-9 with a = 50, 2.5e-6 with a = 30 and 2.9e3 with a = 10. With 20 degrees of freedom, x / a = 1e-4 is χ² = 0.002, where the lower tail is 2.8e-37; at x / a = 1e-3, where the difference was still within 1e-12, it is 2.7e-27.
+- From x / a = 1e-17, with a from 10 to 15, 1 + (x − a) / a is −1 and the engine raised `ValueError` for both tails. The interface returns that as an `invalid_option` refusal with the meaningless message "expected argument value > -1". With a of 20 or more the tail leaves the doubles before that point.
+- The search for a quantile evaluates the tails at its arguments, and it passes far below the centre whenever the quantile is below about 1.5. Every chi-square quantile of a probability of 1e-9 or less (of the probabilities 1e-1 to 1e-300) was refused that way with 20 and 21 degrees of freedom; of 1e-12 or less with 25; 1e-15 with 30; 1e-22 with 40; and 1e-72 with 100. None was refused with 19 or 1,000.
+
+No affected value reaches the levels of a test decision: the affected lower tails are below about 1e-26, and the affected quantiles are those of probabilities of 1e-9 or less. No distribution is in any release. They are still what the engine returns, so the range is now checked.
+
+**Checks of the corrected engine:**
+
+- `assess_gamma_defect.py`: over the same range, the largest relative difference is 1.77e-13 and no quantile is refused. On the engine of `207c4c1` it exits with status 1.
+- `validate_statistics.py` has 48 more points: chi-square with 19, 20, 21, 28, 30, 31, 40 and 100 degrees of freedom at 1e-20, 1e-12, 2e-5, 2e-3, 0.2 and ν / 1000, against the 50-digit reference where the degrees of freedom are even and against SciPy elsewhere. The first 32 were added with the correction, the 16 at 1e-20 and 1e-12 when its size was measured. On the old code the 32 fail 12 comparisons, by up to 2.3e-9, and the 16 stop the validation with `ValueError`; on the corrected code none fails.
+- `check_special_functions.py` compares 252 points of the incomplete gamma function, with a from 5 to 15 and x from 1e-5 to 5a, with a 70-digit series. It also compares 51 points far below the centre, with a from 10 to 100 and x / a from 1e-4 to 1e-22, wherever the lower tail is above 1e-300. It compares 891 points of the incomplete beta function with exact fractions. On the corrected code the largest relative differences are 2.95e-14, 1.77e-13 and 1.92e-13. On the old code 9 of the 252 gamma points exceed 1e-12, the worst by 8.41e-10 (a = 14, x = 1e-5), and all 51 points far below the centre fail, many with `ValueError`.
+- `tests/test_distributions.py: ClosedForms.test_chi_square_far_below_its_centre` checks 36 points, with x down to 1e-20, against a 60-digit sum; on the old code 18 fail and 6 raise `ValueError`. `ClosedForms.test_chi_square_quantiles_far_below_its_centre` checks 12 quantiles of probabilities from 1e-9 to 1e-250: the reference tail at each quantile reaches p, and at the double before it does not. On the old code 8 of them are refused.
+
+Inside the previously validated grid, no result changed by more than its tolerance and no table above changed. The largest difference of the chi-square lower tail from the 50-digit reference, with the added points, is 8.29e-14, at 28 degrees of freedom and 1e-20.
+
 ### Distributions against SciPy
 
 The grid: degrees of freedom 0.5, 1, 1.5, 2, 3, 5, 10, 30, 100, 1,000, 10,000, 100,000 and 1,000,000 for t and chi-square, and every pair of them for F. Arguments from far in the lower tail to far in the upper tail. Binomial with n from 1 to 1,000,000 and p from 1e-6 to 0.999. Quantiles at 15 probabilities from 1e-10 to 0.999, in both tails. The tolerance is 1e-9 relative, or 1e-12 absolute near zero; probabilities are compared relatively down to 1e-300.
@@ -80,7 +102,7 @@ The grid: degrees of freedom 0.5, 1, 1.5, 2, 3, 5, 10, 30, 100, 1,000, 10,000, 1
 
 The largest difference that passed, 8.12e-10, is the upper critical value of F(1,000, 1,000) at p = 1e-10. No high-precision reference exists for that case, so it is not decided which of the two is closer.
 
-In total, 47,303 comparisons in 52.2 seconds, with no failure. Environment: Python 3.14.11 on Windows 11 (10.0.26300), NumPy 2.5.5, SciPy 1.17.0.
+In total, 47,303 comparisons in 52.2 seconds, with no failure. Environment: Python 3.14.11 on Windows 11 (10.0.26300), NumPy 2.5.5, SciPy 1.17.0. With the 48 points of D-96, 47,454 comparisons in 51.7 seconds at the M2 closure, with no failure. Every row above has the same largest difference, except the chi-square lower tail against the 50-digit references: 8.29e-14 at one of the added points, against 6.80e-14.
 
 ### Cases decided by a third reference
 
@@ -167,8 +189,10 @@ From the repository root, with the locked validation tools installed (`python -m
 
 ```
 python docs/validation/validate_statistics.py
+python docs/validation/check_special_functions.py
+python docs/validation/assess_gamma_defect.py
 python -m unittest discover -s tests -p "test_numeric_summary.py"
 python -m unittest discover -s tests -p "test_distributions.py"
 ```
 
-The first command prints a JSON report with every largest difference, every case decided by a third reference, and the environment; it exits with status 1 on any failure. The two test files need no package.
+The first command prints a JSON report with every largest difference, every case decided by a third reference, and the environment; it exits with status 1 on any failure. `assess_gamma_defect.py` takes the folder of another engine as its argument, such as that of commit `207c4c1` extracted with `git archive`, to measure the defect there. The two test files need no package.
