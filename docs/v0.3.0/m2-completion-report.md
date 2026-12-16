@@ -206,7 +206,7 @@ The other 17 are in existing files: the K-40 tests, the methods index entries, t
 
 M2 is in three commits on `feature/v0.3.0-statistical-engine`: `b7628b2` (engine, skill and tests), `4892324` (validation and CI) and the commit that adds this report, which changes only documents. `b7628b2` passes all 732 tests on its own, checked on an export of its files. The measurements of this report were made on the files of `4892324`.
 
-CI result: to be added after the push, in a commit that changes only this point.
+CI result: [run 27](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49632361914) on `207c4c1`, the commit that added this report. 18 of its 20 jobs succeeded: the unit tests on Python 3.10 to 3.14 on Linux and Windows, coverage and cross-checks, documents and evaluation results, and the release packages and their comparison. **The job "Mutation score" was cancelled when it reached its limit of 240 minutes, without a result, and the Release Quality Gate failed because of it.** No criterion was changed. The cause is investigated in the [M2 closure report](m2-closure-report.md#1-ci-run-27) (D-101).
 
 ## 12. Performance benchmarks
 
