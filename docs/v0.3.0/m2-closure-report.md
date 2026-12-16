@@ -645,3 +645,79 @@ On 2026-12-16 the product owner adopted the sharded design and set the condition
 | Availability and billing | GitHub's status page showed Actions operational. The billing page showed $0 billable for Actions in December 2026 |
 
 **The first CI run of the design** measures the time of each shard, the elapsed time, the runner minutes and the counts. Its result goes to the product owner in the M2 closure report that the approval asks for, and is recorded in the next commit of the branch.
+
+### 15.14 CI run 30 and the acceptance conditions
+
+[CI run 30](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49750672185), the first run of the sharded design, ran on `a31c535`, the head of PR #5, from 08:10:55 to 09:19:48 UTC on 2026-12-16. It ran as a pull request run, so it checked out GitHub's merge commit `343f3b6`. `main`, at `7fdebb3`, is an ancestor of `a31c535`, so that merge commit has `a31c535`'s files. **All 25 jobs succeeded, and the Release Quality Gate passed.** No job was run again.
+
+**Mutation result.** The score job read the inventory and the four shard files, found nothing to refuse, and counted:
+
+| | Run 30, four shards on four runners | Run 28, one job (15.1) | Four shards on the development machine (15.3) |
+|---|---|---|---|
+| Mutants in the inventory | 9,626 | 9,626 | 9,626 |
+| Results, one for each mutant | 2,407 + 2,407 + 2,406 + 2,406 = 9,626 | 9,626 | 9,626 |
+| Killed, of them by timeout | 9,349, 82 | 9,349, 82 | 9,349, 82 |
+| Surviving | 277 | 277 | 277 |
+| Documented equivalent: equivalent, platform-dependent, nonfunctional | 211: 186, 7, 18 | 211 | 211 |
+| Unexplained survivors | 66, all in `distributions.py` | 66 | 66 |
+| Raw score | 97.12% | 97.12% | 97.12% |
+| Adjusted score, threshold 85% | 99.30% | 99.30% | 99.30% |
+| Stale equivalence records | 0 | 0 | 0 |
+
+The 66 unexplained survivors and the 82 kills by timeout are the same mutants as in the development machine's sharded run, compared identifier by identifier. The inventory's digest, `847cc43d…`, is that of the development machine's run. The digest of the measured files, `811ed049…`, equals the digest of `a31c535`'s committed files computed on the development machine, so CI measured exactly that commit. The working tree's own digest differs only because Windows checks the files out with other line endings (15.3).
+
+**Measurements.** Each shard's time is the tool's own measure of its mutants; the job time adds set-up. Worker-seconds per mutant are the shard's time multiplied by its 4 workers and divided by its mutants. Memory is measured on Linux by the tool, as in 15.3.
+
+| Shard | Runner's region | Mutants | Shard time | Job time | Worker-seconds per mutant | Largest process | Lowest memory available | Lowest swap free |
+|---|---|---|---|---|---|---|---|---|
+| 0 | eastus | 2,407 | 36.9 min | 37.3 min | 3.68 | 1.51 GiB | 12.83 of 15.61 GiB | 3.0 of 3.0 GiB |
+| 1 | westus3 | 2,407 | 67.3 min | 67.9 min | 6.71 | 0.20 GiB | 14.13 GiB | 3.0 GiB |
+| 2 | westcentralus | 2,406 | 63.3 min | 63.9 min | 6.31 | 2.11 GiB | 13.09 GiB | 3.0 GiB |
+| 3 | centralus | 2,406 | 36.0 min | 36.4 min | 3.59 | 2.13 GiB | 12.34 GiB | 3.0 GiB |
+
+| Measure | Run 30 |
+|---|---|
+| Elapsed time of the run | 68.9 minutes, against 140.3 minutes for run 28's mutation job alone |
+| Mutation analysis, from the inventory's start to the score's end | 68.7 minutes; the inventory took 0.5 minutes and the score 0.2 |
+| Longest shard | 67.9 minutes of its limit of 120 |
+| Runner minutes of the whole run | 257.4: 225.0 on Linux and 32.4 on Windows, or 270 with each job rounded up to a whole minute. Run 28 took 187.0 and run 29, stopped, 292.0 |
+| Runner minutes of the mutation jobs | 206.1, against 140.3 for run 28's single job |
+| Peak memory | 2.13 GiB in one process; at least 12.34 GiB available on every runner; no swap used |
+| Billing | GitHub's timing record of the run shows 0 billable milliseconds for each of its 25 jobs. The billing page, checked after the run, showed $0 billable for Actions in December 2026, $14.26 of usage and $15.07 of discounts. The included compute used was $2.90 of $12.00, against $2.67 after run 29; the page does not show which usage added the $0.23 |
+
+**Two runner speeds.** Shards 1 and 2 needed 6.3 to 6.7 worker-seconds per mutant; shards 0 and 3 needed 3.6 to 3.7. All four had the same image, `ubuntu-26.04` version 20261129.15.1, the same provisioner and the same Python 3.14.10. Each shard takes every fourth mutant of the same list, and on the development machine the four shards took 38.9 to 39.1 minutes each, so the shards hold the same work. Measured: within one run, two runners were about 1.8 times slower than the other two. This is the same ratio as between run 29 and run 28 (6.15 and 3.49), so it supports D-111's inference that run 29 ran on a slower runner. The region does not explain it alone: run 28 and run 29 both ran in centralus, and shard 3 ran there at the fast pace. What makes a runner slower is not established, since the log does not record the processor.
+
+**Against the estimate of 15.3.** The shards were estimated at 35 to 40 minutes each and the mutation runner minutes at about those of run 28, roughly 140. Two shards were as estimated, but the other two took 63 to 68 minutes, so the mutation jobs took 206.1 runner minutes, about 66 more than estimated. At no cost on standard runners of a public repository. If all four runners had been slow, the longest shard would still have taken about 68 minutes, within its limit of 120. The six mutants that used 4.6 to 6.7 GiB on the development machine (15.1) stayed below 2.2 GiB here, as a slower processor computes less in 30 seconds.
+
+**Commits after the baseline.** The baseline stays `50bcf70` (D-103). Every later commit changes documents, verification records, verification tools or the workflow, and `git diff 50bcf70` still shows no change under `.claude/`, where the engine and the skill are:
+
+| Commit | Kind | What it changes |
+|---|---|---|
+| `748bdb8`, `1a07955`, `e5674ed`, `ee7bfd2` | As in 15.2 | |
+| `d1cbf52` | Verification tools, tests and workflow | The sharded mutation design and its 34 tests (15.3) |
+| `969f88f` | Documents and verification records | Run 28 and the closure verification (D-102 to D-110) |
+| `a78c7b0` | Document | Run 29 (D-111) |
+| `c43d587` | Merge | `d1cbf52` into the feature branch (D-112) |
+| `a31c535` | Documents | The adoption and the decisions of 2026-12-16 (D-112 to D-116) |
+| The commit that adds this section | Documents | Run 30 and the acceptance conditions (D-117) |
+
+**The ten conditions of D-113,** each checked against run 30 or the records:
+
+| # | Condition | Evidence | Holds? |
+|---|---|---|---|
+| 1 | Every required CI job passes on the development head | 25 of 25 jobs succeeded on `a31c535`: 10 unit test jobs on Python 3.10 to 3.14, Linux and Windows; 4 coverage and cross-check jobs; documents; 3 package jobs; the inventory, 4 shards and the score; and the gate | Yes |
+| 2 | The Release Quality Gate passes | Succeeded, 09:19:41 to 09:19:47 UTC, with all its required jobs successful | Yes |
+| 3 | The whole mutation inventory is accounted for | 9,626 listed, 9,626 results, each mutant exactly once, from the right shard, of the same commit and files; the score job refuses anything else (15.3) | Yes |
+| 4 | The engine's function is unchanged | No change under `.claude/` since `50bcf70`. Outside `docs/`, only the workflow and `tests/test_mutation_shards.py` changed | Yes |
+| 5 | Every applicable numerical cross-check passes | All four coverage and cross-check jobs succeeded. In the Linux Python 3.14 job's log: 778 tests pass; branch coverage of the engine 99%, with 4 of 2,596 statements and 4 of 832 branches not covered, as at the baseline; `validate_engine.py` 0 mismatches against exact fractions, a second reader, the original numbers and a second rule; `check_special_functions.py` 1,194 points, none above a relative difference of 1e-12; 141 of 141 hand-made faults noticed | Yes |
+| 6 | The 47,454 comparisons still pass, or any change is explained | `validate_statistics.py`: 47,454 comparisons, `failure_count` 0, in the same job's log | Yes, unchanged |
+| 7 | Compatibility with v0.2.0 is verified | Of the 251 test methods of v0.2.0, 250 are unchanged at `a31c535`, compared by syntax tree, and none is missing. The other, `test_engine_reproduces_every_worked_example`, was extended in M2 to read the arguments of the new worked examples from `inputs`; the four released entries keep `counts` and are checked as before (D-84). All 251 pass in run 30. The `audit` and `ab` commands of the tag `v0.2.0` and of `a31c535`, run on the same 18 inputs (the three acceptance files and the example, each with three option sets, and six `ab` cases, including invalid counts and a missing assertion of independence), give byte-identical output and exit status. The contract tests check that requests of interface 1.0.0 give the same result under 1.1.0 | Yes |
+| 8 | The remaining distribution mutants are documented with their residual risks | The 66 unexplained survivors are those of the [records](../validation/mutation-records.md#unexplained-survivors-of-distributionspy), each with its measured effect and disposition (D-96), and they count against both scores | Yes |
+| 9 | The security and performance limitations stay documented | [Security verification](security-verification.md) lists what was not verified; [performance](performance.md) and the [risk register](risk-register.md) record the two refusals that do not meet criterion 2, which is not reported as passing (D-114) | Yes |
+| 10 | No new material numerical or security defect is unresolved | Run 30 found none, and none is open in the risk register. The runner speed above is a property of CI, not of the engine | Yes |
+
+**One correction to an earlier record.** Point 19 of the [M2 completion report](m2-completion-report.md#19-backward-compatibility) says that the v0.2.0 tests pass unchanged. Precisely, 250 of the 251 are unchanged and one was extended as described in condition 7. That report is kept as written; this section corrects it.
+
+**Result.** All ten conditions hold on `a31c535`, and run 30 raised no new material issue. Under D-113, M2 is accepted with `50bcf70` as its functional baseline, and M3 starts with the essential scope E1 to E11 (D-117). This acceptance is not commercial readiness, independent statistical validation or approval of public file uploads.
+
+**Not done.** This record is committed on the development machine and not pushed, since a push would start another full run; the approval of 2026-12-16 allowed one push. No job of run 30 was run again, and no limit, threshold or criterion was changed.
