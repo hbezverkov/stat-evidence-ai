@@ -52,4 +52,4 @@ Open this repository as a project. Claude Code finds the skill in `.claude/skill
 
 ## What the skill can access
 
-The calculator needs only Python 3.10 or newer. It has no dependencies, uses no network and stores nothing. The files you attach are processed by Claude under the terms of your plan, so do not attach data that you may not share with it.
+The calculator needs only Python 3.10 or later; it is tested on Python 3.10 to 3.14, and later versions have not been tested. It has no dependencies, uses no network and stores nothing. The files you attach are processed by Claude under the terms of your plan, so do not attach data that you may not share with it.

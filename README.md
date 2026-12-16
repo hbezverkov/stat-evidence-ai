@@ -8,7 +8,7 @@ StatEvidence AI is an Agent Skill that makes Claude's statistical answers checka
 
 [![Latest release](https://img.shields.io/github/v/release/hbezverkov/stat-evidence-ai?label=release&labelColor=0A1E46&color=1565D8)](https://github.com/hbezverkov/stat-evidence-ai/releases/latest)
 [![Python tests on main](https://github.com/hbezverkov/stat-evidence-ai/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/hbezverkov/stat-evidence-ai/actions/workflows/tests.yml?query=branch%3Amain)
-[![Python 3.10 or newer](https://img.shields.io/badge/python-3.10%2B-1565D8?labelColor=0A1E46)](docs/installation.md)
+[![Python 3.10–3.14 tested](https://img.shields.io/badge/python-3.10%E2%80%933.14%20tested-1565D8?labelColor=0A1E46)](docs/installation.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-1565D8?labelColor=0A1E46)](LICENSE)
 [![Status: portfolio prototype](https://img.shields.io/badge/status-portfolio%20prototype-1565D8?labelColor=0A1E46)](#product-roadmap)<br>
 [![v0.2.0: 251 automated tests passing](https://img.shields.io/badge/v0.2.0%20tests-251%20passing-0E7C72?labelColor=0A1E46)](#software-verification-results)
@@ -106,7 +106,7 @@ In Claude Code, open this repository as a project. Claude Code finds the skill i
 
 ### Run the calculator and the tests
 
-You need Python 3.10 or newer. To run the tests and audit the synthetic campaign, run the following commands:
+You need Python 3.10 or later. The unit tests run in CI on Python 3.10 to 3.14, on Linux and Windows; later versions have not been tested. To run the tests and audit the synthetic campaign, run the following commands:
 
 ```bash
 git clone https://github.com/hbezverkov/stat-evidence-ai.git

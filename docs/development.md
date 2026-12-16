@@ -1,6 +1,6 @@
 # Development guide
 
-The skill and its unit tests need only Python 3.10 or newer. The checks below use extra tools, which are never shipped with the skill.
+The skill and its unit tests need only Python 3.10 or later. CI runs the unit tests on Python 3.10 to 3.14 and the cross-checks on 3.12 and 3.14; later versions have not been tested. The checks below use extra tools, which are never shipped with the skill.
 
 ## Run the checks
 
