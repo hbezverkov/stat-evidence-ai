@@ -238,9 +238,9 @@ No external textbook content, private company data, or real customer records are
 | v1.0 | Usability and distribution | Demonstrated installation, usability testing, security and license review |
 | Later | Standalone application and provider-independent agent | Design after v0.4; the engine already runs without any AI provider |
 
-## Product owner
+## Product Owner
 
-**[Huyen Bezverkov](https://github.com/hbezverkov)**, AI Product Owner and AI-assisted developer. [LinkedIn](https://www.linkedin.com/in/hbezverkov/)
+**[Huyen Bezverkov](https://github.com/hbezverkov)**, Product Owner and AI-assisted developer. [LinkedIn](https://www.linkedin.com/in/hbezverkov/)
 
 Huyen defined the product, set its scope and quality bar, and made each release decision. The code and documents were written with AI assistance (Claude Code) under that direction. The [decision log](docs/decision-log.md) records who decided what.
 
