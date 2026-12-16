@@ -14,15 +14,25 @@ time can differ (K-41). The report counts the documented survivors by category.
 
 Works on a temporary copy, so the working tree is never mutated.
 
+While it runs, it writes to stderr every 10 minutes how many mutants each share has
+finished, with the memory available, the free swap and the load where the system
+reports them, the lowest memory available and free swap sampled every 5 seconds since
+the previous report, and the time each share finishes (D-101). The result goes to stdout.
+
 Usage, from the repository root, with requirements/mutation.txt installed:
     python docs/validation/run_mutation_tests.py [--workers 4] [--report FILE]
 """
 import argparse
+import contextlib
 import json
+import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +43,9 @@ EQUIVALENT_MUTANTS = Path(__file__).with_name('equivalent_mutants.json')
 MINIMUM_SCORE = 85.0
 CATEGORIES = ('equivalent', 'platform_dependent', 'nonfunctional')
 TIMEOUT_SECONDS = 30
+PROGRESS_SECONDS = 600
+SAMPLE_SECONDS = 5
+STARTED = time.monotonic()
 COSMIC_RAY = (sys.executable, '-m', 'cosmic_ray.cli')
 # -B: a cached .pyc could hide a mutant written within the same second.
 CONFIG = '''[cosmic-ray]
@@ -82,7 +95,58 @@ def run_share(workspace, worker, workers):
         cosmic_ray(folder, 'baseline', 'mutation.toml')
     cosmic_ray(folder, 'exec', 'mutation.toml', 'session.sqlite')
     lines = cosmic_ray(folder, 'dump', 'session.sqlite').splitlines()
+    log(f'share {worker} finished: {count_rows(folder / "session.sqlite", "work_results")} mutants')
     return [describe(*json.loads(line)) for line in lines if line.strip()]
+
+
+def log(message):
+    print(f'[{(time.monotonic() - STARTED) / 60:.1f} min] {message}', file=sys.stderr, flush=True)
+
+
+def count_rows(session, table):
+    """Count rows read-only, so the progress report never blocks Cosmic Ray for long."""
+    try:
+        with contextlib.closing(sqlite3.connect(f'{session.as_uri()}?mode=ro', uri=True, timeout=1)) as database:
+            return database.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+    except (sqlite3.Error, ValueError):
+        return '?'
+
+
+def system_load():
+    """Memory available, free swap and load, where the system reports them (Linux does)."""
+    parts = []
+    with contextlib.suppress(OSError, ValueError, IndexError):
+        fields = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
+        parts += [f'{name} {int(fields[name].split()[0]) / 2**20:.1f} GiB'
+                  for name in ('MemAvailable', 'SwapTotal', 'SwapFree') if name in fields]
+    with contextlib.suppress(OSError, AttributeError):
+        parts.append('load {:.1f} {:.1f} {:.1f}'.format(*os.getloadavg()))
+    return '; '.join(parts)
+
+
+def free_memory():
+    """MemAvailable and SwapFree in bytes, where the system reports them (Linux does)."""
+    with contextlib.suppress(OSError, ValueError, IndexError):
+        fields = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
+        return {name: int(fields[name].split()[0]) * 1024 for name in ('MemAvailable', 'SwapFree') if name in fields}
+    return {}
+
+
+def report_progress(workspace, workers, stop):
+    """Sample memory every SAMPLE_SECONDS, so that a peak of one mutant is not missed between reports."""
+    next_report, lowest = time.monotonic() + PROGRESS_SECONDS, {}
+    while not stop.wait(SAMPLE_SECONDS):
+        for name, value in free_memory().items():
+            lowest[name] = min(value, lowest.get(name, value))
+        if time.monotonic() < next_report:
+            continue
+        shares = [f'{count_rows(folder, "work_results")}/{count_rows(folder, "work_items")}'
+                  for folder in (Path(workspace) / f'copy{worker}' / 'session.sqlite' for worker in range(workers))]
+        low = ', '.join(f'{name} {value / 2**30:.1f} GiB' for name, value in lowest.items())
+        now = system_load()
+        log(f'mutants finished per share: {", ".join(shares)}' + (f'; now {now}' if now else '')
+            + (f'; lowest since the last report: {low}' if low else ''))
+        next_report, lowest = next_report + PROGRESS_SECONDS, {}
 
 
 def describe(item, result):
@@ -133,10 +197,15 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--report', type=Path, help='also write the full result to this JSON file')
     options = parser.parse_args()
+    stop = threading.Event()
     with tempfile.TemporaryDirectory() as workspace, ThreadPoolExecutor(options.workers) as pool:
-        shares = pool.map(lambda worker: run_share(workspace, worker, options.workers),
-                          range(options.workers))
-        mutants = [mutant for share in shares for mutant in share]
+        threading.Thread(target=report_progress, args=(workspace, options.workers, stop), daemon=True).start()
+        try:
+            shares = pool.map(lambda worker: run_share(workspace, worker, options.workers),
+                              range(options.workers))
+            mutants = [mutant for share in shares for mutant in share]
+        finally:
+            stop.set()
     explained = json.loads(EQUIVALENT_MUTANTS.read_text(encoding='utf-8'))
     summary = summarize(mutants, explained)
     if options.report:
