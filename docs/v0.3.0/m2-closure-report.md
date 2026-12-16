@@ -482,6 +482,8 @@ CI also reproduced the baseline's measured results. Both Python 3.14 coverage jo
 
 This section is pushed together with `ee7bfd2`. The push starts the next CI run, on a commit that changes only documents. Its result goes to the product owner with this closure verification and is not recorded here, since recording it would need another commit and another full run.
 
+That run, run 29, did not pass the gate. It is recorded afterwards in [15.12](#1512-ci-run-29), in a commit kept on the development machine so that recording it starts no run.
+
 ### 15.5 Performance
 
 The four proposed criteria are quoted in their exact wording in [point 7](#7-performance-criteria-and-results); nothing in them changed (D-107). The two refusals that do not meet criterion 2 were investigated with [experiments](performance.md#experiments-on-the-two-refusals) on the engine patched in memory, three runs each, on the development machine described in point 7:
@@ -517,6 +519,8 @@ Eleven use cases, U-01 to U-11, are in the [capability matrix](capability-matrix
 
 ### 15.11 Effort, blockers and recommendation
 
+Updated after run 29 (15.12). The version written after run 28 is in commit `969f88f`.
+
 **Remaining effort.** Engineering days, Claude-assisted, with about ±50% uncertainty; judgements, not measurements. [Point 13](#13-remaining-effort) updated with the decisions of the closure verification:
 
 | Work | Days |
@@ -526,24 +530,98 @@ Eleven use cases, U-01 to U-11, are in the [capability matrix](capability-matrix
 | JSON and JSON Lines first (D-104) | 4 to 7 |
 | XML, after JSON | 6 to 10 more |
 | M4, M5 and M6 | 9 to 15 |
-| The mutation job in CI | None needed after run 28; about 0.5 to adopt the sharded design, if chosen |
+| The mutation job in CI, needed after run 29 (15.12) | About 0.5 to adopt the sharded design; less to raise the single job's limit instead |
 | A remedy for the refusals of criterion 2, if chosen | About 0.5 to 1 for the CSV file's early rejection, 1 to 2 for a workbook counting pass |
-| **Total to the v0.3.0 release, without stretch, XML, optional additions or remedies** | **20.5 to 34.5** |
+| **Total to the v0.3.0 release, without stretch, XML, optional additions or remedies for criterion 2** | **21 to 35** |
 
 The independent review by a person is not engineering time: about 5 to 8 reviewer-days and 2 to 4 more for security, from the [review package](../validation/independent-review-package.md), by someone other than the developer, at a cost not yet approved. The product owner's time is as in point 13, including about 30 minutes for the claude.ai check, which is not done yet.
 
-**Blockers.** For accepting M2, CI blocks nothing any more: run 28 passed the gate on the baseline's files. What remains is the product owner's review of the outstanding conditions:
+**Blockers.** For accepting M2, CI is a blocker again. Run 28 passed the gate on the baseline's files. Run 29, on the head of the pull request with the same code, was stopped by the mutation job's limit, so the gate fails on the head of the pull request (15.12). Whether the single job passes depends on the runner it gets. The product owner's review of the outstanding conditions also remains:
 
 - The two refusals that do not meet the proposed criterion 2 (15.5). The four criteria are proposals; none is adopted yet.
 - The 66 unexplained survivors, all in `distributions.py`, which count against the score and have their disposition in the [mutation records](../validation/mutation-records.md) (D-96).
 - The independent review of D-94, required before v0.3.0, not before M2; and the wider review of D-105 before any commercial release.
 - The claude.ai check of [point 10](#10-claudeai-test), not done yet.
-- The cause of run 27's failure, not established (K-46): the single mutation job's margin of 100 minutes rests on one run.
+- The single mutation job's run time (K-46). For the same code it took 140 minutes in run 28 and more than 240 in run 29. Run 27, on older code, also took more than 240.
 
 For the release of v0.3.0, M3 to M6 are neither authorized nor started, and the reviews above are not done. The OpenStax inquiry blocks nothing: the books are only linked, and Claude does not open them (D-02, D-109).
 
 **Recommendation.** Engineering's; the product owner decides.
 
-1. **Accept M2 with the baseline `50bcf70`**, since run 28 meets the condition of decision 7, with the conditions listed under blockers recorded as accepted or as work for later milestones.
-2. **Adopt the sharded mutation design (D-102).** The condition of the earlier approval was not met, so this is a new recommendation, not an action. Reason: run 27's failure is unexplained, so the single job's margin rests on one run, and a gate stopped by time holds a release for four hours each time. In its one verification run the design gave the same results as run 28; it costs nothing on a public repository and would end about 100 minutes sooner. Keeping the single job and revisiting it only if a run comes near the limit is a reasonable alternative.
+1. **Adopt the sharded mutation design (D-102, D-111) on the pull request**, then push once, so that one CI run measures the head of the pull request with it.
+   - The earlier approval named run 28, which passed, so adoption needs the product owner's decision.
+   - Reason: for the same code, the single job's time depends on the runner. At run 29's pace each shard would take about 62 minutes against its limit of 120, and at run 28's pace about 35. These are estimates from the two runs.
+   - In its one verification run the design gave the same results as run 28, and standard runners cost nothing on a public repository.
+   - The alternative is to raise the single job's limit to 360 minutes. That would have let run 29 finish, in about 246 minutes, with a margin of about 1.5 times, and it changes no result. The gate would still take four hours or more.
+2. **Accept M2 with the baseline `50bcf70`** once that run passes the gate, with the conditions listed under blockers recorded as accepted or as work for later milestones. Run 28 passed the gate on the same code, so the product owner may instead treat run 28 as the applicable gate. If so, record that the head of the pull request has not passed.
 3. **Then authorize M3** with the essential scope and E11, when the product owner chooses; nothing of M3 has started.
+
+### 15.12 CI run 29
+
+Run 29 of "Python tests" ([49712987486](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49712987486)) ran on commit `969f88f`, the head of the draft pull request, from 03:48:01 UTC on 2026-12-16. That commit adds sections 15.1 to 15.11 and changes nothing outside `docs/`: its engine, skill, tests, requirements and workflow are the baseline's, as in run 28. The full logs of "Mutation score" and of the gate were read on GitHub. The run was not cancelled or rerun.
+
+| Job | Result | Minutes |
+|---|---|---|
+| The 18 other jobs: unit tests, coverage and cross-checks, documents, packages | All succeeded | 0.0 to 13.9 each |
+| Mutation score | **Cancelled** by GitHub at its limit of 240 minutes, from 03:48:05 to 07:48:20 UTC | 240.2 |
+| Release Quality Gate | **Failed**, with the message "mutation: cancelled" | 0.2 |
+
+The 20 jobs took 292.0 runner minutes, 262.5 on Linux and 29.5 on Windows. The billing page, checked after the run, showed $0 billable for Actions in December 2026; the included compute used was unchanged at $2.67 of $12.00, since usage in a public repository is discounted.
+
+**Progress.** Copied from the log, with run 28's totals beside it ([15.1](#151-ci-run-28)). Memory in GiB; swap was 3.0 GiB, all free, in every report and every lowest sample:
+
+| Minutes | Mutants finished, shares 0 to 3 | All | In these 10 minutes | Run 28, all | Memory available; lowest | Load over 1, 5 and 15 minutes |
+|---|---|---|---|---|---|---|
+| 10 | 71, 93, 90, 84 | 338 | 338 | 622 | 14.2; 14.2 | 5.8, 4.8, 2.6 |
+| 20 | 171, 197, 191, 193 | 752 | 414 | 1,290 | 14.2; 14.2 | 5.2, 5.2, 3.9 |
+| 30 | 265, 297, 283, 284 | 1,129 | 377 | 1,939 | 14.2; 14.2 | 5.2, 5.3, 4.6 |
+| 40 | 366, 384, 370, 390 | 1,510 | 381 | 2,612 | 14.2; 14.1 | 6.0, 5.6, 5.0 |
+| 50 | 458, 484, 468, 489 | 1,899 | 389 | 3,345 | 14.2; 14.2 | 5.3, 5.2, 5.1 |
+| 60 | 550, 575, 563, 580 | 2,268 | 369 | 4,051 | 14.2; 13.5 | 5.6, 5.3, 5.2 |
+| 70 | 641, 675, 659, 672 | 2,647 | 379 | 4,754 | 14.2; 14.1 | 6.0, 5.6, 5.3 |
+| 80 | 752, 759, 763, 760 | 3,034 | 387 | 5,464 | 14.2; 13.9 | 5.3, 5.2, 5.2 |
+| 90 | 856, 844, 857, 870 | 3,427 | 393 | 6,160 | 14.2; 12.4 | 5.0, 5.4, 5.3 |
+| 100 | 952, 937, 963, 967 | 3,819 | 392 | 6,874 | 14.2; 13.3 | 5.4, 5.7, 5.6 |
+| 110 | 1,049, 1,029, 1,052, 1,070 | 4,200 | 381 | 7,636 | 14.2; 14.1 | 5.7, 5.6, 5.5 |
+| 120 | 1,133, 1,130, 1,165, 1,170 | 4,598 | 398 | 8,342 | 14.2; 14.1 | 4.9, 5.1, 5.3 |
+| 130 | 1,246, 1,242, 1,251, 1,266 | 5,005 | 407 | 9,024 | 14.2; 14.1 | 4.7, 5.3, 5.3 |
+| 140 | 1,345, 1,328, 1,348, 1,368 | 5,389 | 384 | 9,626, all finished | 14.1; 14.1 | 5.9, 5.6, 5.5 |
+| 150 | 1,437, 1,431, 1,450, 1,467 | 5,785 | 396 | | 14.2; 13.2 | 5.5, 5.5, 5.5 |
+| 160 | 1,543, 1,529, 1,571, 1,560 | 6,203 | 418 | | 14.1; 14.1 | 5.3, 5.5, 5.5 |
+| 170 | 1,648, 1,631, 1,667, 1,655 | 6,601 | 398 | | 14.1; 14.1 | 5.5, 5.4, 5.4 |
+| 180 | 1,733, 1,726, 1,764, 1,769 | 6,992 | 391 | | 14.1; 14.1 | 5.2, 5.2, 5.3 |
+| 190 | 1,840, 1,833, 1,854, 1,865 | 7,392 | 400 | | 14.1; 13.4 | 4.7, 5.1, 5.2 |
+| 200 | 1,961, 1,930, 1,958, 1,961 | 7,810 | 418 | | 14.1; 14.1 | 5.4, 5.2, 5.2 |
+| 210 | 2,053, 2,018, 2,065, 2,058 | 8,194 | 384 | | 14.1; 14.1 | 5.5, 5.4, 5.4 |
+| 220 | 2,153, 2,108, 2,156, 2,141 | 8,558 | 364 | | 14.1; 14.1 | 5.4, 5.3, 5.3 |
+| 230 | 2,245, 2,225, 2,270, 2,234 | 8,974 | 416 | | 14.1; 12.7 | 6.0, 5.5, 5.4 |
+| 240 | GitHub cancelled the job at its limit; no report after 230 minutes | | | | | |
+
+**The eight questions, for run 29.** As in 15.1, *measured* is read from the log, *inferred* is reasoned from those measurements, and *not established* has no measurement behind it.
+
+| Question | Measured in run 29 | Conclusion |
+|---|---|---|
+| Overall execution time | Stopped at 240 minutes. At the last report, at 230 minutes, 8,974 of 9,626 mutants (93.2%) were finished and 652 were left. Every 10 minutes 338 to 418 mutants finished, against 622 to 762 in run 28. At 130 minutes run 29 had 55.5% of run 28's count. 6.15 worker-seconds per mutant, against 3.49 | The same work went about 1.8 times slower than in run 28. Projected from its own pace, not measured: the step would have needed about 246 minutes |
+| Stalled workers | Every share finished 71 to 121 mutants in every 10-minute interval | None |
+| Uneven workload | The widest gap between shares was 48 mutants, at 220 minutes | None that matters |
+| Memory pressure | 14.1 to 14.2 GiB available at every report; the lowest sample was 12.4 GiB, between 80 and 90 minutes | None |
+| Swap exhaustion | All 3.0 GiB of swap free in every report and every lowest sample | Swap was not used |
+| CPU contention | Load over 1 minute 4.7 to 6.0, against 5.0 to 5.9 in run 28; 4 processors | The same load gave about 56% of run 28's throughput. Inferred: each process ran slower; more processes did not compete. Not measured: the processor's model and speed, and the time other virtual machines on the same host took from it, which the log does not record |
+| Mutants with excessive resource use | No sample shows a memory effect. The mutants are the same code as in run 28 | Not a cause: the slowdown is spread evenly over every interval and every share, which a few mutants cannot produce |
+| Other infrastructure failures | Run 28's runner setup again: provisioner version 20261111.635, region centralus on Azure, image ubuntu-26.04 version 20261129.15.1, Python 3.14.10, and the same command. No error, retry or warning until GitHub cancelled the job. The cleanup then stopped 8 Python processes | None other than the limit |
+
+**The documents were measured too.** Tests in the suite read some documents, and `969f88f` added documents. On the development machine, the whole suite took a median of 5.47 seconds at `e5674ed` and 5.45 at `969f88f`. Each was run 10 times, in alternation, as each mutant runs it (`python -B -m unittest discover -s tests -f`), and every run took 5.43 to 5.58 seconds. The documents do not make the tests slower.
+
+**Root cause.**
+
+- *Measured:* run 29 ran the same code, command, runner image, region and Python as run 28. The same work went about 1.8 times slower, evenly in every share and interval, with ample memory, no swap and the same load.
+- *Inferred:* the runner that `ubuntu-latest` gave run 29 was slower or more contended than run 28's.
+- *Not established:* which of the two. The log records neither the processor nor the time taken by other machines.
+
+Two of the last three runs of the single job, 27 and 29, exceeded 240 minutes. Run 27's cause stays not established, since it measured other code and printed no progress. A slower runner, one of its three open explanations, is now the only one consistent with run 29's measurements.
+
+**Consequence.** For the same code, the single job's run time depends on the runner it gets: 140 minutes in run 28 and about 246 in run 29. Its limit of 240 minutes cannot be relied on.
+
+The sharded design ([15.3](#153-sharded-mutation-run)) splits the same work into four jobs of 2,406 or 2,407 mutants. At run 29's pace each would take about 62 minutes against its limit of 120; at run 28's pace, about 35. These are estimates from the two runs, not measurements. Only a runner more than about 1.9 times slower than run 29's would stop a shard. A shard's limit could also be raised without changing any result.
+
+**What was not done.** Run 29 was not rerun. Rerunning the single job until a fast runner is assigned would pass the gate by chance rather than by a change, so it was not tried. No limit, criterion, threshold or test was changed (D-111).
