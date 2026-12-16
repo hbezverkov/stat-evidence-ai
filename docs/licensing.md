@@ -17,7 +17,7 @@ Checked on 2026-12-14. This is a reading of published terms, not legal advice.
 
 | Material | Terms | How it is used |
 |---|---|---|
-| OpenStax books | CC BY-NC-SA 4.0, and no use with generative AI without permission | Link for human readers. Claude is told not to open them |
+| OpenStax books | CC BY-NC-SA 4.0, and no use with generative AI without permission | Link for human readers. Claude is told not to open them. A [permission inquiry](openstax-permission-inquiry.md) is drafted and not sent (D-109) |
 | OpenIntro books | CC BY-SA 3.0 | Link and section title. No text copied |
 | NIST/SEMATECH handbook | No statement for the handbook found | Link and section title. No text copied |
 | Newcombe (1998) | Publisher's copyright | Citation only |

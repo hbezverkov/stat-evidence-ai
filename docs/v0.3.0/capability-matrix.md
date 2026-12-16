@@ -1,6 +1,6 @@
 # Capability matrix: v0.3.0
 
-Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 and approved at the M2 closure as planned extensions (D-92). Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 and approved at the M2 closure as planned extensions (D-92). At the closure verification, eleven commercial use cases were added as a [backlog](#commercial-use-cases-backlog) (D-110); they are not capabilities of any milestone yet. Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
 
 Each capability has the same 14 attributes. Priorities follow the [backlog of 2026-12-14](../backlog-v0.3.0.md#priorities): P0 makes v0.3.0, P1 belongs in v0.3.0 but may move, P2 comes later. Complexity is an estimate: S is under half a day, M about a day, L several days, XL more than a week. **Commercial relevance is a hypothesis.** No customers were interviewed, and there is no market, adoption or willingness-to-pay data.
 
@@ -84,6 +84,160 @@ v0.2.0 reads one file layout (campaign files) and computes two kinds of result: 
 | References | Index of 4 methods | An entry for every method | C-28 |
 | Reporting | Two JSON outputs without a version number | Versioned contracts for every output | [ADR-02](architecture.md#adr-02-versioned-output-contracts) |
 | Integration | Command line inside the skill | An interface for an API, a website or another AI provider | [ADR-15](architecture.md#adr-15-a-provider-independent-application-interface) (M1, done); API and website not started |
+
+## Commercial use cases (backlog)
+
+Added at the closure verification on 2026-12-15 at the product owner's request (D-110). **This is a backlog, not a plan: none of these use cases is added to M3**, which keeps its proposed essential scope (E1 to E11, [M3 scope](m3-scope-proposal.md)). Where a use case overlaps M3, it is only through items already proposed there. Commercial relevance is a hypothesis: no customer was interviewed. Effort is not estimated here; each use case needs its own proposal before a milestone takes it.
+
+**Sources.** No source was checked for these use cases. Before any is built, its methods need sources checked as for the other capabilities, read by a person (V3-R-20). OpenStax books are not used ([D-02](../decision-log.md)).
+
+**Development tests and comparative evaluation stay separate.** The data that verify a method are development data: synthetic, written by the project with a fixed seed, and published. A dataset for a comparative evaluation, such as Claude with and without the skill, must come from authors who did not build the method, with a hidden answer key, as the [benchmark proposal](../benchmark-proposal.md) requires, and is never used to develop or tune the engine or the skill. Published cases are development cases only (D-13).
+
+| ID | Use case | Related capabilities | Proposed milestone | In M3? |
+|---|---|---|---|---|
+| U-01 | Independent group mean comparisons | C-13, C-17, C-18 | M3 for two groups (E3, E6); more than two groups after v0.3.0 | Two groups, as already proposed |
+| U-02 | Process capability, Cp and Cpk | C-07, C-08 | A quality analytics milestone after v0.3.0, after U-03 | No |
+| U-03 | Process stability | C-06, C-07 | The same quality analytics milestone | No |
+| U-04 | Multiple hypothesis testing and false discovery control | C-12 to C-15 | Count and Bonferroni in M3 (E10); Holm as stretch S3; false discovery rate after v0.3.0 | Count and Bonferroni, as already proposed |
+| U-05 | A/B conversion analysis | C-11, C-13, C-15, C-22, C-23 | Core released in v0.2.0; sample size and power in M4 | No new work |
+| U-06 | Stratified process comparisons | C-13, C-15, C-16, C-21 | After v0.3.0, with C-16 and C-21 | No |
+| U-07 | Simpson's paradox detection | C-06, U-06 | After v0.3.0, with U-06 | No |
+| U-08 | Regression diagnostics | C-20, C-21 | With C-20 and C-21, after v0.3.0 | No |
+| U-09 | Extrapolation warnings | C-20, C-21 | Part of every regression result, with U-08 | No |
+| U-10 | Instrument precision and variability | C-08, C-17, C-29 | The quality analytics milestone, after ANOVA (C-17) | No |
+| U-11 | Manufacturing quality analytics | U-02, U-03, U-06, U-10 | A later product milestone that combines them | No |
+
+### U-01 Independent group mean comparisons
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Did average order value, cycle time or yield differ between two independent groups, such as stores, lines or suppliers?" |
+| Required methods | Welch's t test and interval for the difference (E3), the difference on the data's scale (E6); the pooled t test only when the user states equal variances (S1); for more than two groups, one-way ANOVA (C-17); a rank-based test when the data are small and skewed (C-18) |
+| Assumptions | Independent units within and between groups; groups defined before the data were seen; an approximately normal mean in each group, which needs care with small or skewed groups |
+| Potentially misleading conclusions | A small p-value read as a large or important difference; a large p-value read as no difference; groups that differ in mix, such as product types; outliers that drive a mean; the same customer in both groups |
+| Verification requirements | Worked examples of a checked source; a second implementation on random cases; t quantiles at fractional degrees of freedom added to the validation grid first (D-91); hand-made faults and mutation analysis |
+| Commercial relevance | High (hypothesis): the most common comparison in business data |
+| Proposed milestone | M3 for two groups, as already proposed; more than two groups after v0.3.0 |
+
+### U-02 Process capability, Cp and Cpk
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Can this process meet its specification limits, and how often will it make parts outside them?" |
+| Required methods | Cp and Cpk from the within-subgroup standard deviation; Pp and Ppk from the overall standard deviation, kept apart; intervals for Cpk; the expected fraction outside the limits under a stated distribution; one-sided limits |
+| Assumptions | The process is stable (U-03 first); the specification limits come from the user, never from the data; rational subgroups; a distribution, usually normal, for the expected fraction outside; a measurement system good enough (U-10) |
+| Potentially misleading conclusions | Capability computed on an unstable process; Cpk confused with Ppk; a point estimate from few values reported without its interval; a fraction outside the limits from a normal model on skewed data; specification limits confused with control limits |
+| Verification requirements | Worked examples of a checked source; a second implementation; simulated normal data with known Cp and Cpk to check the intervals' coverage |
+| Commercial relevance | High in manufacturing (hypothesis) |
+| Proposed milestone | A quality analytics milestone after v0.3.0, after U-03 |
+
+### U-03 Process stability
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Is the process stable over time, or did something change, and when?" |
+| Required methods | Shewhart control charts: individuals and moving range, means with ranges or standard deviations of subgroups, and charts for proportions and counts of defects; limits from the within-subgroup variation; optional run rules |
+| Assumptions | A declared time order, which needs a new column role; rational subgroups; independence over time, since autocorrelation raises false signals; limits computed from a stable base period |
+| Potentially misleading conclusions | Limits from the overall standard deviation, which are too wide; specification limits used as control limits; many run rules giving false alarms; "in control" read as "capable" or "good" |
+| Verification requirements | Control-chart constants checked against an independent source and computed values; worked examples; simulated stable data to check the false alarm rate |
+| Commercial relevance | High in manufacturing and operations (hypothesis) |
+| Proposed milestone | The quality analytics milestone after v0.3.0 |
+
+### U-04 Multiple hypothesis testing and false discovery control
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "We compared twenty segments or metrics. Which differences can we trust?" |
+| Required methods | A count of the tests in a request (E10); Bonferroni (E10) and Holm (S3) for the family-wise error rate; Benjamini–Hochberg for the false discovery rate; adjusted p-values with the family named |
+| Assumptions | The family of tests is defined before the results are seen; every test made is reported, not only the selected ones; Benjamini–Hochberg needs independence or positive dependence between tests |
+| Potentially misleading conclusions | Adjusting only the tests shown; a family chosen after the results; a false discovery rate read as the error of each test; "not significant after adjustment" read as no effect; analyses tried and dropped, which no count can see |
+| Verification requirements | Small cases computed by hand; worked examples of a checked source; a second implementation; simulated families to check the error rates |
+| Commercial relevance | Medium to high in marketing and product analytics (hypothesis) |
+| Proposed milestone | Count and Bonferroni in M3 as proposed; Holm as stretch S3; the false discovery rate after v0.3.0 |
+
+### U-05 A/B conversion analysis
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Did version B convert better than A, by how much, and is that enough to act on?" |
+| Required methods | Released in v0.2.0: the difference of two independent proportions with its interval, Fisher's exact and the pooled z test, Wilson intervals, the relative effect without an interval. Later: the interval of a ratio (S5), sample size and power (M4), a check that the split between versions is as intended (C-16) |
+| Assumptions | Random assignment; one unit per user; a fixed definition and window of conversion; a stopping rule fixed in advance |
+| Potentially misleading conclusions | Stopping when the result looks significant; many metrics or segments (U-04); a novelty effect; a split different from the one intended; sessions counted instead of users; percentage points confused with relative change |
+| Verification requirements | The verification of v0.2.0 for the released methods; simulation for power (M4); a second implementation for the check of the split |
+| Commercial relevance | High (hypothesis); its core is the released product |
+| Proposed milestone | Core released in v0.2.0; sample size and power in M4; the check of the split with C-16 |
+
+### U-06 Stratified process comparisons
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Is line B better than line A once product type, shift or site is taken into account?" |
+| Required methods | Differences within each stratum; a combined estimate across strata, such as Mantel–Haenszel for proportions or weighted means; a test of whether the strata differ in effect; regression with stratum terms (C-21) |
+| Assumptions | Strata declared before the analysis; enough records in each stratum; one common effect, if one combined estimate is reported; the stratum not caused by the comparison itself |
+| Potentially misleading conclusions | One combined estimate over strata whose effects differ; strata chosen after looking; sparse strata; adjusting for a variable that the comparison changes |
+| Verification requirements | Worked examples of a checked source; a second implementation; synthetic data with a known answer |
+| Commercial relevance | Medium to high in manufacturing and operations (hypothesis) |
+| Proposed milestone | After v0.3.0, with C-16 and C-21 |
+
+### U-07 Simpson's paradox detection
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Does the overall comparison reverse, or vanish, inside subgroups?" |
+| Required methods | The overall difference beside the difference within each level of a declared column; a flag when the sign reverses; the mix of each group across the levels (U-06) |
+| Assumptions | The stratifying column is declared by the user and is not an effect of the comparison; strata large enough that a reversal is not noise; the flag describes, it does not explain causes |
+| Potentially misleading conclusions | A reversal within noisy strata called a paradox; reversals found by searching many columns; a choice between the overall and the stratified answer, which needs knowledge of causes that the engine does not have |
+| Verification requirements | Synthetic datasets written by the project with and without a reversal; a check that no flag appears when the strata agree |
+| Commercial relevance | Medium (hypothesis); a guardrail that fits the product's focus on evidence |
+| Proposed milestone | After v0.3.0, with U-06 |
+
+### U-08 Regression diagnostics
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Can I trust this regression line, and which points drive it?" |
+| Required methods | Residuals against fitted values; residual normality; leverage and Cook's distance; variance inflation factors for several predictors; residual autocorrelation for ordered data; a check of constant variance |
+| Assumptions | Linearity, independence, constant variance, and normal residuals for small-sample inference |
+| Potentially misleading conclusions | A high R² read as cause or as good prediction; diagnostics that pass read as a correct model; influential points; omitted variables; predictions beyond the data (U-09) |
+| Verification requirements | Certified reference datasets with published values, once a source is checked; a second implementation; constructed cases with a known influential point |
+| Commercial relevance | Medium to high (hypothesis) |
+| Proposed milestone | With C-20 and C-21, after v0.3.0 |
+
+### U-09 Extrapolation warnings
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Is this prediction outside the data the model was fitted on?" |
+| Required methods | Each predictor's value compared with its fitted range; for several predictors, the leverage of the new point compared with that of the data, to find points inside each range but outside their joint region; prediction intervals |
+| Assumptions | None can be checked from the data: whether the relationship holds beyond the data is unknown, so the warning reports the absence of evidence |
+| Potentially misleading conclusions | No warning read as "safe"; trends extended into the future; ranges checked one predictor at a time, which miss joint extrapolation |
+| Verification requirements | Constructed points inside and outside the ranges and the joint region |
+| Commercial relevance | Medium (hypothesis); a guardrail that costs little once regression exists |
+| Proposed milestone | Part of every regression result, with U-08 |
+
+### U-10 Instrument precision and variability
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Is my instrument precise enough to tell good parts from bad, and how much of the variation is the measurement?" |
+| Required methods | The precision of repeated measurements with chi-square intervals (C-08); repeatability and reproducibility from a crossed design by analysis of variance; variance components; bias and linearity studies; the instrument's resolution |
+| Assumptions | A designed study: parts that span the process, several operators, repeats in random order; crossed or nested design declared; normality for the intervals of variances; units of measurement kept as recorded (D-104) |
+| Potentially misleading conclusions | Rule-of-thumb thresholds treated as universal; parts that do not span the process, which distort the ratios; a nested study analysed as crossed; a negative variance component set to zero silently, which the engine must report instead |
+| Verification requirements | Worked examples of a checked source; a second implementation of the variance components; simulated designs with known components |
+| Commercial relevance | High in manufacturing and laboratories (hypothesis); it connects to instrument data in XML |
+| Proposed milestone | The quality analytics milestone, after ANOVA (C-17); data from instruments after the XML extension |
+
+### U-11 Manufacturing quality analytics
+
+| Attribute | Entry |
+|---|---|
+| Customer problem | "Give me a quality report for this production data: stability, capability and defects, by line and shift." |
+| Required methods | U-02, U-03, U-06 and U-10 together; a frequency table of defect categories, which M2's exploration already gives; defect rates per unit with intervals, which need the Poisson distribution (S7, deferred) |
+| Assumptions | Those of each part; time order, subgroups, specification limits and units declared by the user |
+| Potentially misleading conclusions | Many charts and tests read without regard to multiplicity (U-04); capability before stability; specification limits taken as control limits; lines combined in a way that hides differences (U-07) |
+| Verification requirements | Each part verified alone; end-to-end synthetic datasets with known answers; the independent human review (D-105) before any commercial use |
+| Commercial relevance | High (hypothesis): what a manufacturing buyer would evaluate. No such buyer was interviewed |
+| Proposed milestone | A later product milestone that combines the parts once each exists; not a milestone of its own |
 
 ## C-01 CSV ingestion
 

@@ -344,3 +344,206 @@ The product owner decides; each recommendation is engineering's. They are also t
 6. **OpenStax permission:** whether to ask (D-02). Not needed for M3.
 7. **M2 gate:** accept M2 with the closure, confirm the baseline of point 2, and approve M3 with the essential scope, with or without E10 and E11. *Recommended:* accept M2 once a CI run on the baseline's engine and tests has completed the mutation job and passed the Release Quality Gate (decision 8), and approve the essential scope with both. Run 27 did not pass the gate.
 8. **Mutation job in CI:** once the progress report of the next run shows why run 27 did not finish (D-101), choose a remedy: raise the job's limit to 360 minutes, GitHub's maximum for a job on a hosted runner, which helps only if the run is slow but steady; split the job into four jobs, one per share, each with its own limit, which changes the gate's list of jobs but no branch rule, since only the gate is required (D-26); stop a test run above a memory limit, which counts such a mutant as killed, as a timeout does, and so changes the measurement; or run only the tests of the mutated module, which would no longer run the whole suite against each mutant. *Recommended:* decide after reading that report. If the run is slow but steady, split the job, which keeps the measurement unchanged; if one share stalls, find the mutant first; if memory runs short, a memory limit per test run, approved as a change to the measurement.
+
+## 15. Closure verification
+
+After reading this report, the product owner authorized closure and verification infrastructure activities on 2026-12-15, in eleven points; M3 development stays unauthorized. This section answers them. Sections 1 to 14 are kept as written; where a later result changes one of them, it is said here.
+
+### 15.1 CI run 28
+
+Run 28 of "Python tests" ([49690522276](https://github.com/hbezverkov/stat-evidence-ai/actions/runs/49690522276)) ran on commit `e5674ed` from 01:11:54 UTC on 2026-12-16. Outside `docs/`, that commit is identical to the baseline `50bcf70`: the engine, the skill, the tests, the requirements and the workflow are the baseline's (15.2). Its jobs and the full log of "Mutation score" were read on GitHub.
+
+| Job | Result | Minutes |
+|---|---|---|
+| Unit tests, Python 3.10 to 3.14, on Linux and Windows (10 jobs) | All succeeded | 0.3 to 1.3 each |
+| Coverage and cross-checks, Python 3.12 and 3.14, on Linux and Windows (4 jobs) | All succeeded | 8.3 to 12.1 each |
+| Documents and evaluation results | Succeeded | 0.1 |
+| Release packages, Linux and Windows (2 jobs) | Both succeeded | 0.2 and 0.6 |
+| Same packages on Linux and Windows | Succeeded | 0.1 |
+| Mutation score | **Succeeded**, from 01:11:57 to 03:32:14 UTC | 140.3 |
+| Release Quality Gate | **Succeeded** | 0.1 |
+
+The 20 jobs took 187.0 runner minutes, 161.7 on Linux and 25.3 on Windows, or 199 with each job rounded up to a whole minute; run 27 took 290.2. Standard runners are free for a public repository: the billing page showed $0 billable for Actions in December 2026, checked before the push of this section.
+
+**Mutation results.** Run 28 is the first CI run to measure the mutation score of M2:
+
+| | CI run 28, 4 workers | Closure run, development machine, 16 workers ([point 4](#4-mutation-results)) |
+|---|---|---|
+| Mutants | 9,626 | 9,626 |
+| Killed | 9,349 | 9,348 |
+| Of them, by timeout | 82 | 81 |
+| Surviving | 277 | 278 |
+| Documented in the equivalence records | 211: 186 equivalent, 18 nonfunctional, 7 platform-dependent | 211 |
+| Unexplained survivors | 66, all in `distributions.py` | 67 |
+| Stale equivalence records | 0 | 0 |
+| Raw score | 97.12% | 97.11% |
+| Adjusted score; threshold 85% | 99.30% | 99.29% |
+
+One mutant differs: `shift += shift ** 2` in `exact_numbers.py`, killed by timeout here and a survivor in the closure run. It is one of the two mutants recorded as changing only the time the tests take, close to the limit ([mutation records](../validation/mutation-records.md)). Every other unexplained survivor and kill by timeout is the same mutant in both. The kills by timeout: `distributions.py` 58, `descriptive.py` 14, `proportions.py` 3, `comparison.py` 2, `exact_numbers.py` 2, `workbook_reader.py` 2, `workbook_sheet.py` 1.
+
+**Progress.** The report that D-101 added, copied from the log. Memory and swap in GiB; "lowest" is the lowest of the samples taken every 5 seconds since the previous report:
+
+| Minutes | Mutants finished, shares 0 to 3 | All | In these 10 minutes | Memory available; lowest | Swap free, of 3.0 | Load over 1, 5 and 15 minutes |
+|---|---|---|---|---|---|---|
+| 10 | 179, 161, 138, 144 | 622 | 622 | 14.2; 12.1 | 3.0 | 5.3, 4.8, 2.6 |
+| 20 | 337, 345, 311, 297 | 1,290 | 668 | 14.2; 14.1 | 3.0 | 5.9, 5.4, 4.0 |
+| 30 | 484, 527, 463, 465 | 1,939 | 649 | 14.2; 12.1 | 3.0 | 5.2, 5.4, 4.7 |
+| 40 | 653, 703, 629, 627 | 2,612 | 673 | 14.2; 14.1 | 3.0 | 5.7, 5.3, 4.9 |
+| 50 | 842, 881, 819, 803 | 3,345 | 733 | 14.2; 14.1 | 3.0 | 5.3, 5.3, 5.1 |
+| 60 | 1,027, 1,048, 1,012, 964 | 4,051 | 706 | 14.2; 12.5 | 3.0 | 5.0, 5.2, 5.2 |
+| 70 | 1,189, 1,224, 1,180, 1,161 | 4,754 | 703 | 14.2; 14.1 | 3.0 | 5.5, 5.3, 5.2 |
+| 80 | 1,367, 1,394, 1,360, 1,343 | 5,464 | 710 | 14.1; 14.1 | 3.0 | 5.3, 5.4, 5.3 |
+| 90 | 1,542, 1,555, 1,541, 1,522 | 6,160 | 696 | 14.1; 14.1 | 3.0 | 5.8, 5.7, 5.5 |
+| 100 | 1,732, 1,732, 1,710, 1,700 | 6,874 | 714 | 14.1; 14.1 | 3.0 | 5.6, 5.3, 5.4 |
+| 110 | 1,914, 1,921, 1,911, 1,890 | 7,636 | 762 | 14.1; 14.1 | 3.0 | 5.1, 5.4, 5.4 |
+| 120 | 2,095, 2,090, 2,096, 2,061 | 8,342 | 706 | 14.1; 14.1 | 3.0 | 5.4, 5.4, 5.4 |
+| 130 | 2,273, 2,254, 2,256, 2,241 | 9,024 | 682 | 14.1; 11.7 | 3.0 | 5.4, 5.3, 5.3 |
+| 137.5 to 140.0 | Shares 0, 2, 1 and 3 finished at 137.5, 138.0, 138.8 and 140.0 minutes, with 2,407, 2,406, 2,407 and 2,406 | 9,626 | | | | |
+
+**The eight questions.** *Measured* is read from the log; *inferred* is reasoned from those measurements; *not established* has no measurement behind it.
+
+| Question | Measured in run 28 | Conclusion |
+|---|---|---|
+| Overall execution time | 140.0 minutes for the step and 140.3 for the job, of a limit of 240; 622 to 762 mutants in every 10 minutes; 3.49 worker-seconds per mutant on average | The job fits with 100 minutes to spare, inside D-88's estimate of 110 to 160 minutes. It takes 140 of the run's 187 runner minutes. The margin is one measurement |
+| Stalled workers | Every share finished 138 to 201 mutants in every 10-minute interval | None |
+| Uneven workload | Shares of 2,407, 2,407, 2,406 and 2,406 mutants; the widest gap between shares was 84 mutants, at 60 minutes; the shares finished within 2.5 minutes of one another | None that matters |
+| Memory pressure | 14.1 to 14.2 GiB available at every report; the lowest sample 11.7 GiB, between 120 and 130 minutes | None: at least 11.7 GiB of the runner's 16 GB stayed available in every sample |
+| Swap exhaustion | 3.0 GiB of swap, all of it free in every report and every lowest sample | Swap was not used |
+| CPU contention | Load over 1 minute 5.0 to 5.9; over 15 minutes rising from 2.6 to 5.5; 4 processors | The processors were fully used, as 4 workers intend. Inferred: the load above 4 comes from the tests' own subprocesses and from Cosmic Ray; the throughput stayed steady, so the contention did not grow. Not measured process by process |
+| Mutants with excessive resource use | 82 killed by timeout, among them the 6 that reached 4.6 to 6.7 GiB within 30 s on the development machine | Their cost is bounded by the 30-second limit: at most 41 worker-minutes, about 10 minutes of the job. No memory effect was seen in the samples. The peak memory of a single process was not recorded |
+| Other infrastructure failures | No error, warning, retry or orphan process in the log; GitHub's status page reported Actions operational when checked during the run | None |
+
+**Run 27 against run 28.** Measured: both ran `run_mutation_tests.py --workers 4` on the same runner image, Ubuntu 26.04.1 with image version 20261129.15.1, on Python 3.14.10 with the same locked tools, and both split the mutants into four interleaved shares. Their code differs: between `207c4c1` and the baseline, five engine modules and the data quality report's schema changed (`distributions.py` in 5 lines, `workbook_archive.py`, `workbook_check.py`, `data_quality.py` and `quality_findings.py`), and 12 tests were added. `descriptive.py` and `exact_numbers.py`, which hold the six mutants that use the most memory, did not change.
+
+Inferred: memory pressure from those six mutants is unlikely to have stopped run 27, because the same mutants ran in run 28 while at least 11.7 GiB stayed available and no swap was used.
+
+Not established: why run 27 took more than 240 minutes. Its log has no progress, and run 28 measured other code. Three explanations remain open: a slower machine behind the same runner label, since neither log records the processor; mutants of the older engine that ran longer before failing; or a share held up on one mutant. GitHub's cleanup at the end of run 27 stopped three Python processes, which does not show how many shares were still running.
+
+**Root cause, in short.** Run 28 passed because its job made steady progress on even shares, with ample memory and no swap; it needed 140 minutes. The cause of run 27's failure remains not established. Run 28 makes memory pressure from the known mutants an unlikely cause, and cannot separate the other three.
+
+### 15.2 Baseline and later commits
+
+The proposed M2 functional baseline stays [`50bcf70`](https://github.com/hbezverkov/stat-evidence-ai/commit/50bcf705ab7d200e3ea2107a51c929a11e4f9809) (D-103), with its measured results: 744 automated tests, 99% branch coverage of the engine, 141 of 141 hand-made faults noticed, 47,454 numerical comparisons, the corrected gamma function (D-96) and the refusals of K-40 (D-90). They are measurements of that commit, not guarantees for later ones. **M2 is not accepted** until the applicable Release Quality Gate passes and the outstanding acceptance conditions are reviewed.
+
+Every commit after the baseline changes only documents, verification records or verification tools. Checked with `git diff 50bcf70 HEAD`: nothing outside `docs/` changed, so the engine, the skill, the tests, the requirements and the workflow are the baseline's.
+
+| Commit | Kind | What it changes |
+|---|---|---|
+| `748bdb8` | Verification tool | `run_mutation_tests.py` reports its progress (D-101) |
+| `1a07955` | Documents and verification records | This report, the records of the closure, the results of the closure's mutation runs, and the script that measured the memory of the timeout mutants |
+| `e5674ed` | Document | The result of CI run 27 in point 11 of the completion report |
+| `ee7bfd2` | Document | D-101 placed after D-100 in the decision log |
+| `d1cbf52`, on the local branch `proposal/sharded-mutation-ci`, not pushed | Verification tools and workflow | The sharded mutation design of 15.3, held for the product owner's decision |
+
+The commit that adds this section and D-102 to D-110 changes only documents. After it, `git diff 50bcf70 HEAD` still changes nothing outside `docs/`.
+
+The feature branch still has the baseline's 744 tests. The proposal branch adds 34 tests of the sharded design's tools, 778 in all; branch coverage is measured on the engine alone, so they do not change it.
+
+### 15.3 Sharded mutation run
+
+The product owner approved evaluating and implementing a sharded mutation CI if run 28 failed or showed significant resource constraints. It was built and verified while run 28 ran, so that it would be ready either way. Run 28 passed and showed none of the constraints (15.1), so **the condition was not met and the design is not adopted** (D-102). It is kept as commit `d1cbf52` on the local branch `proposal/sharded-mutation-ci`, which is not pushed, for the product owner's decision.
+
+The design runs the mutation analysis as four jobs on four runners, and one job counts the results:
+
+1. **Mutation inventory** lists every mutant once with Cosmic Ray, in a canonical order, and records the commit, a digest of the measured files (the engine, the tests, the two scripts and the locked requirements), a digest of the list, the 30-second limit and the test command.
+2. **Mutation shard 0 to 3 of 4** each take every fourth mutant of the list. Before running, each shard checks that its files have the inventory's digest and that Cosmic Ray lists exactly the inventory's mutants on its own runner. Each runs its quarter with 4 workers, the runner's 4 processors, so the load on each processor would be that of run 28's single job, and records each result, its run time and, on Linux, its peak memory.
+3. **Mutation score** counts only after every shard has finished (`fail-fast: false`). It refuses to count, listing every problem, if a shard is missing or present twice; a mutant has no result, more than one, or a result in the wrong shard; a mutant is not in the inventory; a shard is incomplete; a result is malformed; a shard has another commit, digest or number of shards than the inventory; the inventory is of other files or another commit than its own checkout; or an equivalence record is missing or invalid. Then it counts exactly as `run_mutation_tests.py` does, with the same 85% threshold and the same check for stale equivalence records.
+
+**What did not change.** Every mutant still runs the whole test suite until its first failure, with the 30-second limit counted as a kill and reported apart. The operators, the equivalence records and their identity, the categories and the threshold are unchanged. No mutant is excluded, and no memory limit was added. Each shard has a limit of 120 minutes as a job, which does not change any result: a shard that reaches it gives no result, and then the score is not counted. The Release Quality Gate requires all three jobs, and the score job requires every shard. `run_mutation_tests.py` on one machine uses the same inventory and checks, as one shard of one.
+
+**Tests.** 34 tests in `tests/test_mutation_shards.py`, on the proposal branch: the shards are disjoint, complete, balanced and the same every time; every refusal above is triggered; the counts equal those of the single run; and the workflow's matrix, commands and dependencies agree with each other.
+
+**Verification on the development machine.** The inventory and the four shards ran at once, four workers each, as CI would run them, on a copy of the working tree whose measured files differ from those of `d1cbf52` only in line endings, checked file by file. Each shard took 38.9 to 39.1 minutes, from 01:52 UTC on 2026-12-16; the score job accepted every result. The report is `docs/validation/mutation-results/closure-verification-sharded-local.json` on the proposal branch. Memory is not measured on Windows, so the peak memory of the shards is not known.
+
+| | CI run 28, one job, 4 workers | Four shards at once, 4 workers each, development machine |
+|---|---|---|
+| Mutants | 9,626 | 9,626 |
+| Killed, of them by timeout | 9,349, 82 | 9,349, 82 |
+| Surviving | 277 | 277 |
+| Documented equivalent | 211 | 211 |
+| Unexplained survivors | 66 | 66 |
+| Raw score | 97.12% | 97.12% |
+| Adjusted score | 99.30% | 99.30% |
+| Time per share | 137.5 to 140.0 minutes, four shares on one runner | 38.9 to 39.1 minutes, each shard with its own 4 workers |
+
+The 66 unexplained survivors and the 82 kills by timeout are the same mutants in both. Against the closure run, both differ in the one time-sensitive mutant described in 15.1.
+
+**Tamper checks.** On the results of a smaller run, the score job refused, with exit status 1, a missing shard, a shard with one result removed, and a shard with another commit, naming each problem.
+
+**Limits of the design.** The digest is taken over the bytes of the files, so a checkout with other line endings gives another digest: all CI jobs check out the same commit on Linux, so they agree, but a digest from Windows cannot be compared with one from CI. Each shard lists the mutants again with Cosmic Ray to check that it sees the inventory's; listing all 9,626 took 0.2 minutes on the development machine.
+
+**If adopted.** Estimated from run 28, not measured: each shard about 35 to 40 minutes on its own runner, the inventory and the score a few minutes each, so the mutation analysis would end about 100 minutes sooner. The runner minutes would stay about the same, roughly 140 plus the set-up of five more jobs, at no cost on standard runners of a public repository. A run would have 25 jobs instead of 20; since the shards start only after the inventory, when most short jobs have finished, it should stay within the 20 jobs that the Free plan runs at once, and any job above that waits in the queue rather than costing anything. The first CI run of the design would measure all of this.
+
+### 15.4 Release Quality Gate
+
+Run 28's Release Quality Gate **succeeded** on `e5674ed`, with every job it waits for successful (15.1). Outside `docs/` that commit is the baseline, so this is the first CI run in which the baseline's engine and tests complete the mutation job and pass the gate: the condition that [decision 7](#14-decisions-requiring-approval) set for accepting M2. No acceptance criterion, limit or threshold was changed to obtain it.
+
+CI also reproduced the baseline's measured results. Both Python 3.14 coverage jobs, on Linux and on Windows, ran 744 tests, all passing; measured 99% branch coverage of the engine, with 4 of 2,596 statements and 4 of 832 branches not covered, as in [point 2](#2-m2-baseline-commit); made 47,454 numerical comparisons without a failure; and noticed 141 of 141 hand-made faults. These are measurements of this commit, not guarantees for later ones.
+
+This section is pushed together with `ee7bfd2`. The push starts the next CI run, on a commit that changes only documents. Its result goes to the product owner with this closure verification and is not recorded here, since recording it would need another commit and another full run.
+
+### 15.5 Performance
+
+The four proposed criteria are quoted in their exact wording in [point 7](#7-performance-criteria-and-results); nothing in them changed (D-107). The two refusals that do not meet criterion 2 were investigated with [experiments](performance.md#experiments-on-the-two-refusals) on the engine patched in memory, three runs each, on the development machine described in point 7:
+
+| Refusal | As it is | Best sound approach measured or estimated | Meets criterion 2? |
+|---|---|---|---|
+| CSV just over the cell limit | 0.30 to 0.31 s, 188 to 189 MiB | Early rejection gated by an upper bound on the cells: 0.20 to 0.21 s, 68 MiB, with no measurable cost on an accepted file of the same size. Measured step by step in a separate process, the copy of the text that `io.StringIO` makes added 36 MiB | Time yes; memory no: 68 MiB is not near the interpreter's own 21 MiB |
+| Workbook just over the cell limit | 11.48 to 11.52 s, 78 to 79 MiB | A counting pass before the engine's scan and before openpyxl: about 2.4 s, estimated from the pass alone. Counting cell tags in the bytes takes 0.12 s but is not sound alone | No |
+
+Reduced allocation, records as tuples, saved only about 10 MiB. Streaming from disk conflicts with checking the whole file's encoding before parsing. **The engine was not changed, criterion 2 stays not met, and no remedy is chosen** (open decision 3 of the [decision log](../decision-log.md#open-decisions)).
+
+**Smaller benchmark** (D-108). Approved as supplementary evidence, provided its dataset sizes, hardware, methodology and limitations are documented, and never as a replacement for the full design. In the records, the smaller benchmark is the [lower-cost design](../benchmark-proposal.md#lower-cost-design) of the AI evaluation: 60 cases, Claude with and without the skill, two repeats, 240 runs within the existing plan. It is not a performance benchmark, although the approval was given under performance. It has not started, because it needs case authors who did not work on the skill.
+
+### 15.6 Independent review
+
+An independent review by a human expert is required before any commercial release (D-105), in addition to the review before v0.3.0 (D-94). The [review package](../validation/independent-review-package.md) lists the ten items, where the evidence is, how to reproduce it, the questions for the reviewer and how to record the result. An AI-assisted review may be added and is labelled as such. No review has been made, and no reviewer is engaged.
+
+### 15.7 OpenStax
+
+An [inquiry](../openstax-permission-inquiry.md) is drafted and **not sent** (D-109). It names both books as recorded here, *Introductory Statistics 2e* and *Introductory Business Statistics 2e*, their license, CC BY-NC-SA 4.0, and the restriction on generative AI recorded from their preface. It classifies each possible use: citations and links appear to need no permission; retrieval by Claude, quotations in the skill's files, adaptation and any commercial redistribution appear to need it. No OpenStax page was opened; the editions, dates and exact wording must be checked by a person before sending.
+
+### 15.8 JSON and XML
+
+JSON first is approved (D-104). The [plan](xml-json-ingestion-assessment.md#json-first-approved) maps each point of the JSON minimum scope to a design; XML stays a high-priority planned extension with its future scope. Neither is implemented or started, and the milestone is not authorized. Estimate: 4 to 7 days for JSON and JSON Lines, 6 to 10 more for generic XML.
+
+### 15.9 ADR-17
+
+The reporting modes are approved as E11 of M3, to be built when M3 is authorized (D-106). The [assessment of k = 10](architecture.md#assessment-of-the-threshold-k--10) covers direct identifiers, quasi-identifiers, small groups, sensitive labels, repeated queries, differencing and aggregated statistics. Its conclusion: k = 10 is a reasonable policy default for business tables and no guarantee of anonymity; it does not stop attribute disclosure in a group whose members share an outcome, differencing across reports, or the disclosure of a dominant value. Not implemented.
+
+### 15.10 Commercial capability backlog
+
+Eleven use cases, U-01 to U-11, are in the [capability matrix](capability-matrix.md#commercial-use-cases-backlog) with the seven attributes requested (D-110). None is added to M3: two groups of U-01 and the Bonferroni part of U-04 are already in its proposed scope, U-05's core is released, and the rest are proposed for later milestones. Development tests and comparative evaluation datasets stay separate.
+
+### 15.11 Effort, blockers and recommendation
+
+**Remaining effort.** Engineering days, Claude-assisted, with about ±50% uncertainty; judgements, not measurements. [Point 13](#13-remaining-effort) updated with the decisions of the closure verification:
+
+| Work | Days |
+|---|---|
+| M3, essential scope with E11 (D-106) | 7.5 to 12.5 |
+| The three optional additions to E11 ([assessment of k = 10](architecture.md#assessment-of-the-threshold-k--10)), if chosen | 2.5 to 3.5 more |
+| JSON and JSON Lines first (D-104) | 4 to 7 |
+| XML, after JSON | 6 to 10 more |
+| M4, M5 and M6 | 9 to 15 |
+| The mutation job in CI | None needed after run 28; about 0.5 to adopt the sharded design, if chosen |
+| A remedy for the refusals of criterion 2, if chosen | About 0.5 to 1 for the CSV file's early rejection, 1 to 2 for a workbook counting pass |
+| **Total to the v0.3.0 release, without stretch, XML, optional additions or remedies** | **20.5 to 34.5** |
+
+The independent review by a person is not engineering time: about 5 to 8 reviewer-days and 2 to 4 more for security, from the [review package](../validation/independent-review-package.md), by someone other than the developer, at a cost not yet approved. The product owner's time is as in point 13, including about 30 minutes for the claude.ai check, which is not done yet.
+
+**Blockers.** For accepting M2, CI blocks nothing any more: run 28 passed the gate on the baseline's files. What remains is the product owner's review of the outstanding conditions:
+
+- The two refusals that do not meet the proposed criterion 2 (15.5). The four criteria are proposals; none is adopted yet.
+- The 66 unexplained survivors, all in `distributions.py`, which count against the score and have their disposition in the [mutation records](../validation/mutation-records.md) (D-96).
+- The independent review of D-94, required before v0.3.0, not before M2; and the wider review of D-105 before any commercial release.
+- The claude.ai check of [point 10](#10-claudeai-test), not done yet.
+- The cause of run 27's failure, not established (K-46): the single mutation job's margin of 100 minutes rests on one run.
+
+For the release of v0.3.0, M3 to M6 are neither authorized nor started, and the reviews above are not done. The OpenStax inquiry blocks nothing: the books are only linked, and Claude does not open them (D-02, D-109).
+
+**Recommendation.** Engineering's; the product owner decides.
+
+1. **Accept M2 with the baseline `50bcf70`**, since run 28 meets the condition of decision 7, with the conditions listed under blockers recorded as accepted or as work for later milestones.
+2. **Adopt the sharded mutation design (D-102).** The condition of the earlier approval was not met, so this is a new recommendation, not an action. Reason: run 27's failure is unexplained, so the single job's margin rests on one run, and a gate stopped by time holds a release for four hours each time. In its one verification run the design gave the same results as run 28; it costs nothing on a public repository and would end about 100 minutes sooner. Keeping the single job and revisiting it only if a run comes near the limit is a reasonable alternative.
+3. **Then authorize M3** with the essential scope and E11, when the product owner chooses; nothing of M3 has started.

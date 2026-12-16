@@ -47,6 +47,27 @@ The basis is the same as the [milestone estimates](product-requirements.md#estim
 
 **Risks.** A new parser widens the attack surface just before a release; every limit needs an adversarial fixture before the milestone closes. The mapping is a new kind of user decision that can be wrong without any sign in the data, so the report repeats it in full, as it repeats every other decision.
 
+## JSON first (approved)
+
+At the closure verification the product owner approved JSON-first sequencing for the ingestion milestone (D-104): JSON and JSON Lines first, XML as a high-priority extension after it. **Neither format is implemented, and neither is to be started during the M2 closure.** The milestone is not authorized yet; it follows M3, as proposed above. The objective of one common, validated internal representation for every format is kept: CSV, workbooks, JSON and later XML each map to the same columns, records of cell texts with record numbers, and kinds of value, and then pass through the same data quality profile.
+
+**JSON minimum scope, as approved, and its design:**
+
+| Minimum scope | Design |
+|---|---|
+| Arrays of records | A top-level array of objects, or one at a declared key path; JSON Lines, one object per line |
+| Explicit nested-field mappings | Each field is a key path declared by the user, such as `customer.id`. An object or array reached without a path is refused with a reason, never flattened |
+| Duplicate-key detection | `object_pairs_hook` sees every pair; a duplicate key is refused with its record and key, because a parser would otherwise keep only one value silently |
+| Missing keys and null kept apart | An absent key, `null` and an empty string are different kinds of missing value in the profile, each counted |
+| Identifiers and numeric precision preserved where supported | Every value is kept as the text in the file: `parse_int` and `parse_float` receive the original digits, so `0.10` stays `0.10` and a long integer stays exact. An identifier written as a number keeps its digits but has no leading zeros to keep; the report says which identifiers were numbers. Because numbers are not converted while reading, the limit on the length of a value also bounds them; a longer number is refused with a reason, never shortened. `NaN` and `Infinity` are refused |
+| Resource limits | The file's size before parsing; depth, keys per object, string length, records and cells while parsing; then the existing limits on records, columns and cells |
+| Malformed input rejected | Invalid JSON, a byte order mark or an encoding other than UTF-8, lone surrogates, trailing data and a record that is not an object are refused with a code and the position, never repaired |
+| Integration with the data quality controls | The mapped table goes through the existing profile unchanged: missing values, duplicates, identifiers, possible personal data, flagged text and formula-like cells |
+
+**Effort.** 4 to 7 engineering days for JSON and JSON Lines with the shared mapping work, as estimated above; about ±50% uncertainty, not measured.
+
+**XML, the next extension.** Its future scope, as the product owner set it: secure parsing, namespaces, attributes, repeated records, explicit mapping, units of measurement preserved, and data written by instruments. Instrument exports are a target of that scope through the generic, user-declared mapping; a named instrument format is supported only after its documentation, sample files licensed for testing and a user with the instrument have confirmed the mapping, as the [section on instrument XML](#instrument-xml-and-cdisc-odm-xml) says. The estimate stays 6 to 10 days for generic XML, plus the shared work if JSON has not done it.
+
 ## Summary
 
 | Question | XML (C-29) | JSON (C-30) |
@@ -226,5 +247,5 @@ That discovery would take an estimated 2 to 3 days. Clinical data are regulated;
 ## Decisions for the product owner
 
 - Decided at the M2 closure: XML and JSON reading are approved as planned extensions with the minimum scope above (D-92).
-- Open: after the effort review, whether M3X builds both formats or JSON first.
+- Decided at the closure verification: JSON and JSON Lines first, XML as a high-priority extension after them (D-104). Until then this was open: whether M3X builds both formats or JSON first.
 - Open: whether to plan the ODM discovery, which needs no code and no expense.

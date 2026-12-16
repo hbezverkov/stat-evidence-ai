@@ -170,7 +170,50 @@ The engine applies the cell and column limits (`check_work`) to the chosen works
 | Trust the `<dimension>` element | Instant | Rejected: it is written by whoever made the file and can be wrong |
 | A smaller limit on a worksheet part's decompressed size | Instant refusal of very large parts | A size in bytes is not a count of cells, so it would refuse some workbooks within the cell limit |
 
-**The CSV refusal** reaches 190 MiB because the records parsed before the limit is passed stay in memory until the refusal. A first pass that only counts records and cells would refuse with little memory, at the cost of parsing every accepted file twice. Not measured; not made.
+**The CSV refusal** reaches 190 MiB because the records parsed before the limit is passed stay in memory until the refusal. A first pass that only counts records and cells would refuse with little memory, at the cost of parsing every accepted file twice. Not measured; not made. (Measured later, in the [experiments of the closure verification](#experiments-on-the-two-refusals).)
+
+### Experiments on the two refusals
+
+Made on 2026-12-15 for point 7 of the closure verification (D-107), on the machine described in [how it was measured](#how-it-was-measured), with Python 3.14.11, openpyxl 3.1.5 and defusedxml 0.7.1. The files come from the measuring script's own generator with seed 1: the sales table of `explore_large` with 333,333 records, one too many, as CSV (8.9 MiB) and as a workbook (9.5 MiB); and with 333,332 records as CSV, for the cost on a file that is accepted. Each variant ran three times, each time in a fresh process. A scratch script patched the engine in memory. **The engine was not changed**: these are experiments, not results of the product.
+
+| File | Variant | Time, three runs | Peak, three runs |
+|---|---|---|---|
+| CSV just over the cell limit | The engine as it is | 0.30, 0.31, 0.30 s | 188, 189, 188 MiB |
+| | A counting pass first: the same reader and the same checks, counting only; then the engine's own pass | 0.19 s in all three | 68 MiB in all three |
+| | Records kept as tuples instead of lists | 0.27, 0.26, 0.27 s | 179, 177, 179 MiB |
+| | The counting pass only when an upper bound on the cells is over the limit | 0.20, 0.21, 0.21 s | 68 MiB in all three |
+| CSV within the limit, profiled | The engine as it is | 11.49, 11.57, 11.43 s | 246, 246, 245 MiB |
+| | A counting pass first | 11.68, 11.69, 11.65 s | 262, 261, 262 MiB |
+| | The counting pass only when the bound is over the limit | 11.49, 11.61, 11.60 s | 245 MiB in all three |
+| Workbook just over the cell limit | The engine as it is | 11.52, 11.48, 11.48 s | 78, 79, 78 MiB |
+
+**The upper bound** adds the delimiters and the line breaks of the text: every cell ends at one or the other, so a file cannot hold more cells than that. Computing it took 0.016 s. It was 2,000,005 for the refused file of 2,000,004 cells, and 1,999,999 for the accepted file of 1,999,998 cells, which therefore needed no counting pass. Delimiters and line breaks inside quotes, and blank lines, only raise the bound: a file with many of them pays the counting pass although it is within the limit.
+
+**Where the 68 MiB come from**, measured step by step in a separate process: the interpreter and the engine's modules, 21 MiB; the file's bytes, 9 MiB more; its decoded text, 8 MiB more; and the `io.StringIO` through which the reader reads the text, 36 MiB more, because it holds the text at four bytes per character.
+
+**One pass over the workbook's worksheet**, a part of 100.4 MB, decompression (0.06 s) included, three runs each:
+
+| Pass | Time | Count |
+|---|---|---|
+| The engine's scan (ADR-12), which collects every fact of the worksheet | 5.72 to 5.74 s | 2,000,004 positions |
+| A handler that only counts positions | 2.39 to 2.48 s | 2,000,004 positions |
+| expat with no handler | 0.63 to 0.66 s | – |
+| Counting `<c ` and `<c>` in the bytes, without parsing | 0.12 s | 2,000,004 cell elements |
+
+The engine's scan took 4.7 s alone at the M2 closure and 5.7 s here; the state of the machine was not controlled.
+
+**What the approaches would give:**
+
+| Approach | CSV refusal | Workbook refusal | Cost and risk |
+|---|---|---|---|
+| Early rejection: count before keeping records | 0.19 to 0.21 s and 68 MiB, measured. Under a second, but not "near the interpreter's own memory" | – | With the bound, no measurable cost on the accepted file. A file with many quoted delimiters pays the counting pass: 0.1 to 0.2 s and 16 MiB more at this size. Changes a verified path: refusals must keep their codes and record numbers |
+| Reduced allocation: tuples instead of lists | 0.26 to 0.27 s and 177 to 179 MiB, measured | – | Saves about 10 MiB. Not worth a change |
+| A reader that does not copy the text | Up to 36 MiB less, from the step measurement; not measured end to end | – | Would also lower the peak of every accepted CSV file. Changes how the text is read: line numbers must stay identical |
+| Streaming the file from disk | Would save the file's bytes and text, 17 MiB here | – | The engine checks the encoding of the whole file before parsing, because encodings are never guessed. Streaming would read the file twice or check the encoding while parsing. Not evaluated further |
+| A counting pass before the engine's scan and before openpyxl | – | About 2.4 s, estimated from the pass alone | Every accepted workbook would pay the pass too: about 2.4 s per 100 MB of worksheet XML. Its count must agree with the engine's scan, which was checked for this file only |
+| Counting cell elements in the bytes | – | About 0.1 s, estimated from the pass alone | Not sound alone. Comments, CDATA sections and elements of another namespace can hold the same bytes, which would refuse a file within the limit; a namespace prefix would hide cells. Usable only to refuse, behind checks for those cases. Not designed or reviewed |
+
+**Conclusion.** For CSV, early rejection gated by the upper bound meets the time of criterion 2, lowers the peak from 188 to 68 MiB, and costs the accepted file nothing measurable. With a reader that does not copy the text, the peak might come close to the refusals of M1, about 48 to 50 MiB; that is not measured. For workbooks, no sound approach measured here refuses this file in under a second with the standard library; the closest sound one is estimated at about 2.4 s. **Criterion 2 is unchanged, and both refusals still do not meet it.** None of these changes was made: the engine stays the M2 functional baseline, and a change belongs to an authorized milestone, with these measurements repeated on the changed engine.
 
 
 ### Concurrency
