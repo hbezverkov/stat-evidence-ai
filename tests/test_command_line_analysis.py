@@ -1,4 +1,4 @@
-"""V3-R-14 and V3-R-15 on the command line: analyze.py explore and analyze.py distribution.
+"""V3-R-14, V3-R-15 and M3 on the command line: analyze.py explore, analyze.py distribution and analyze.py infer.
 
 The command line passes the user's decisions to the engine unchanged and prints its report; it adds no
 calculation of its own.
@@ -11,6 +11,7 @@ import unittest
 from support import run_cli, run_cli_json
 from statevidence.distributions import distribution_report
 from statevidence.exploration import explore_file
+from statevidence.inference import infer_file, infer_without_file
 
 TABLE = 'id,amount,channel\nc1,10,email\nc2,NA,web\nc3,12.5,web\nc4,,store\n'
 
@@ -27,11 +28,14 @@ class Explore(unittest.TestCase):
                                '--role', 'channel=category', '--missing-code', 'amount=NA', '--missing-code-all', '-',
                                '--group-by', 'channel', '--percentiles', '2.5,50,90', '--percentile-method',
                                'hyndman_fan_7', '--rare-count', '2', '--max-categories', '3', '--max-groups', '4',
-                               '--key', 'id', '--number-format', 'decimal_point')
+                               '--key', 'id', '--number-format', 'decimal_point', '--disclosure-mode',
+                               'detailed_local', '--authorize-labels', 'channel', '--disclosure-threshold', '11')
         expected = explore_file(self.path, roles=dict(id='identifier', amount='measurement', channel='category'),
                                 missing_codes={'amount': ['NA']}, missing_codes_all_columns=['-'], group_by='channel',
                                 percentiles=[2.5, 50, 90], percentile_method='hyndman_fan_7', rare_count=2,
-                                max_categories=3, max_groups=4, key=['id'], number_format='decimal_point')
+                                max_categories=3, max_groups=4, key=['id'], number_format='decimal_point',
+                                disclosure_mode='detailed_local', authorized_label_columns=['channel'],
+                                disclosure_threshold=11)
         self.assertEqual(printed, json.loads(json.dumps(expected)))
         amount = printed['columns'][1]
         self.assertEqual((amount['summary']['n'], amount['missing']), (2, dict(empty=1, declared_missing_code=1)))
@@ -58,6 +62,52 @@ class Explore(unittest.TestCase):
                 status, stdout, stderr = run_cli('explore', self.path, *arguments)
                 self.assertEqual((status, stdout), (2, ''))
                 self.assertIn(words, stderr)
+
+
+class Infer(unittest.TestCase):
+    ANALYSIS = '{"method": "one_mean", "column": "amount", "null_value": 10, "independence_confirmed": true}'
+    COUNTS = ('{"method": "one_proportion", "successes": 26, "trials": 200, "null_value": 0.1, '
+              '"independence_confirmed": true}')
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = pathlib.Path(folder.name) / 'data.csv'
+        self.path.write_text(TABLE, encoding='utf-8')
+
+    def test_the_options_reach_the_engine_unchanged(self):
+        printed = run_cli_json('infer', self.path, '--role', 'amount=measurement', '--missing-code', 'amount=NA',
+                               '--analysis', self.ANALYSIS, '--analysis', self.COUNTS, '--significance-level', '0.1',
+                               '--adjustment', 'bonferroni', '--disclosure-mode', 'standard_analytical')
+        expected = infer_file(self.path, roles={'amount': 'measurement'}, missing_codes={'amount': ['NA']},
+                              analyses=[json.loads(self.ANALYSIS), json.loads(self.COUNTS)], significance_level=0.1,
+                              adjustment='bonferroni', disclosure_mode='standard_analytical')
+        self.assertEqual(printed, json.loads(json.dumps(expected)))
+        self.assertEqual(printed['multiple_comparisons']['per_analysis_significance_level'], 0.05)
+
+    def test_summaries_and_counts_need_no_file(self):
+        printed = run_cli_json('infer', '--analysis', self.COUNTS)
+        self.assertEqual(printed, json.loads(json.dumps(infer_without_file(analyses=[json.loads(self.COUNTS)]))))
+
+    def test_bad_requests_end_with_a_message(self):
+        cases = (((), 'at least one analysis'), (('--analysis', '{"method": '), 'JSON'),
+                 (('--analysis', '[1]'), 'object'), (('--analysis', self.ANALYSIS), 'need a file'),
+                 (('--analysis', self.COUNTS, '--significance-level', '0.9'), 'from 0.001 to 0.5'),
+                 (('--analysis', self.COUNTS, '--adjustment', 'holm'), 'invalid choice'),
+                 (('--analysis', '{"method": "one_mean", "method": "one_proportion"}'), 'more than once'),
+                 (('--analysis', self.COUNTS.replace('0.1', 'NaN')), 'not a JSON number'),
+                 (('--analysis', self.COUNTS, '--authorize-labels', 'channel'), 'standard_analytical'))
+        for arguments, words in cases:
+            with self.subTest(arguments=arguments):
+                status, stdout, stderr = run_cli('infer', *arguments)
+                self.assertEqual((status, stdout), (2, ''))
+                self.assertIn(words, stderr)
+
+    def test_a_message_names_the_analysis_by_its_number_from_1_and_the_first_name_repeated(self):
+        repeated = '{"null_value": 1, "method": "one_mean", "null_value": 2, "method": "one_mean"}'
+        status, stdout, stderr = run_cli('infer', '--analysis', self.COUNTS, '--analysis', repeated)
+        self.assertEqual((status, stdout), (2, ''))
+        self.assertIn("Analysis 2 names 'method' more than once", stderr)
 
 
 class Distribution(unittest.TestCase):

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:disclosure:1.0.0",
+  "title": "What a report withholds of the data it describes",
+  "description": "The reporting mode, the columns whose labels the caller authorized, the threshold, and every item withheld with its reason. Withholding is not anonymization; see limitations.",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": [
+        "privacy_preserving",
+        "standard_analytical",
+        "detailed_local"
+      ]
+    },
+    "authorized_label_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 10
+    },
+    "local_only": {
+      "type": "boolean"
+    },
+    "withheld": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ]
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "item": {
+            "enum": [
+              "labels",
+              "group_labels",
+              "summary",
+              "group_summaries",
+              "category_counts",
+              "category_totals",
+              "groups",
+              "extreme_values",
+              "modes",
+              "outlier_records",
+              "result"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "label_not_authorized",
+              "below_disclosure_threshold",
+              "complementary",
+              "individual_value"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "analysis",
+          "column",
+          "item",
+          "reason",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "const": [
+        "Withholding small groups is not anonymization and gives no formal privacy guarantee.",
+        "Reports of the same data grouped, filtered or thresholded differently can be combined or subtracted to recover withheld values; the engine keeps no record of earlier reports.",
+        "Combinations of shown values with outside data can single out a record; combinations of columns are not checked.",
+        "A group of at least the threshold in which every record has the same value discloses that value for each member.",
+        "A sum or mean in which one record dominates reveals that record approximately; no dominance rule is applied.",
+        "Percentiles and quartiles lie on or between values of single records; only those equal to the minimum or the maximum are withheld.",
+        "The engine cannot tell whether a label is personal or sensitive; authorizing a column is the user's decision.",
+        "local_only is a label, not a control: the engine sends nothing anywhere, and whoever handles the report must respect it."
+      ]
+    }
+  },
+  "required": [
+    "mode",
+    "authorized_label_columns",
+    "threshold",
+    "local_only",
+    "withheld",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

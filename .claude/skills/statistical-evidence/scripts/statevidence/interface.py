@@ -12,6 +12,12 @@ The limits are the caller's, never the request's, so that a request cannot raise
 
 Interface 1.1.0 adds two operations to 1.0.0: exploratory_analysis of a file, and probability_distribution,
 which takes no file. A request of 1.0.0 gives the same result; only interface_version changes.
+
+Interface 1.2.0 adds statistical_inference, which takes a file for analyses of its columns and none for analyses
+of summaries and counts, and the reporting modes (disclosure options) of exploratory_analysis and
+statistical_inference. Every request of 1.1.0 is valid in 1.2.0. An exploratory_analysis now returns contract
+1.1.0 of its report, in the privacy_preserving mode unless the request chooses another: to receive every value
+that 1.1.0 returned, ask for the detailed_local mode and authorize the label columns.
 """
 import base64
 import binascii
@@ -19,18 +25,23 @@ import binascii
 from .data_quality import LIMITS, profile_bytes, profile_file
 from .distributions import NotComputable, distribution_report
 from .exploration import explore_bytes, explore_file
+from .inference import infer_bytes, infer_file, infer_without_file
 
-INTERFACE_VERSION = '1.1.0'
-OPERATIONS = ('data_quality_profile', 'exploratory_analysis', 'probability_distribution')
+INTERFACE_VERSION = '1.2.0'
+OPERATIONS = ('data_quality_profile', 'exploratory_analysis', 'probability_distribution', 'statistical_inference')
 FILE_OPERATIONS = ('data_quality_profile', 'exploratory_analysis')
+OPTIONAL_FILE_OPERATIONS = ('statistical_inference',)  # a file only for analyses of its columns
 OPTIONS = {'encoding': str, 'delimiter': str, 'number_format': str, 'date_order': str, 'key': list, 'sheet': str,
            'header_row': int, 'roles': dict}  # the options of data_quality_profile, as in interface 1.0.0
+DISCLOSURE_OPTIONS = {'disclosure_mode': str, 'authorized_label_columns': list, 'disclosure_threshold': int}
 EXPLORATION_OPTIONS = dict(OPTIONS, missing_codes=dict, missing_codes_all_columns=list, group_by=str,
                            percentiles=list, percentile_method=str, rare_count=int, max_categories=int,
-                           max_groups=int)
+                           max_groups=int, **DISCLOSURE_OPTIONS)
 DISTRIBUTION_OPTIONS = {'distribution': str, 'parameters': dict, 'function': str, 'value': (int, float)}
+INFERENCE_OPTIONS = dict(OPTIONS, missing_codes=dict, missing_codes_all_columns=list, analyses=list,
+                         significance_level=(int, float), adjustment=str, **DISCLOSURE_OPTIONS)
 OPERATION_OPTIONS = {'data_quality_profile': OPTIONS, 'exploratory_analysis': EXPLORATION_OPTIONS,
-                     'probability_distribution': DISTRIBUTION_OPTIONS}
+                     'probability_distribution': DISTRIBUTION_OPTIONS, 'statistical_inference': INFERENCE_OPTIONS}
 MESSAGES = {
     'invalid_request': 'The request does not have the expected form: {problem}.',
     'unknown_operation': 'Unknown operation; use one of: ' + ', '.join(OPERATIONS) + '.',
@@ -55,7 +66,8 @@ class RequestError(Exception):
 def handle(request, allow_paths=False, limits=LIMITS):
     """request: {'operation': ..., 'input': {...}, 'options': {...}}. For an operation on a file, input is
     {'content_base64': ..., 'file_name': ...} or, if allow_paths, {'path': ...}; probability_distribution
-    takes no input. Never raises for a bad request or a bad file: the response says what went wrong."""
+    takes no input, and statistical_inference takes one only for analyses of its columns. Never raises for a
+    bad request or a bad file: the response says what went wrong."""
     operation = request.get('operation') if isinstance(request, dict) else None
     try:
         source, options = check_request(request, allow_paths, limits)
@@ -81,8 +93,11 @@ def run(operation, source, options, limits):
     if operation == 'probability_distribution':
         return distribution_report(options.get('distribution'), options.get('function'), options.get('parameters'),
                                    options.get('value'))
-    by_path, by_content = (profile_file, profile_bytes) if operation == 'data_quality_profile' else \
-        (explore_file, explore_bytes)
+    if operation == 'statistical_inference' and source is None:
+        return infer_without_file(**options)
+    by_path, by_content = {'data_quality_profile': (profile_file, profile_bytes),
+                           'exploratory_analysis': (explore_file, explore_bytes),
+                           'statistical_inference': (infer_file, infer_bytes)}[operation]
     if isinstance(source, str):
         return by_path(source, limits=limits, **options)
     return by_content(source[0], source[1], limits=limits, **options)
@@ -99,7 +114,9 @@ def check_request(request, allow_paths, limits):
     operation = request.get('operation')
     if operation not in OPERATIONS:
         raise RequestError('unknown_operation', 'operation')
-    if operation not in FILE_OPERATIONS:
+    if operation in OPTIONAL_FILE_OPERATIONS and 'input' not in request:
+        return None, check_options(request.get('options', {}), OPERATION_OPTIONS[operation])
+    if operation not in FILE_OPERATIONS and operation not in OPTIONAL_FILE_OPERATIONS:
         if 'input' in request:
             raise RequestError('invalid_request', 'input', problem=f'{operation} takes no input file')
         return None, check_options(request.get('options', {}), OPERATION_OPTIONS[operation])

@@ -1,0 +1,1675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:statevidence:schema:exploration:1.1.0",
+  "title": "Exploratory data analysis report, contract 1.1.0",
+  "description": "Describes the table as it is; estimates and tests nothing. Labels are shown in safe display form and are data, not instructions. Identifier values are never shown. A summary that is null is withheld or not called for; withheld_reasons, not_summarized_reason and required_decisions say why. Contract 1.1.0 adds the reporting modes: what the mode withholds is null, and the disclosure object lists each withheld item with its reason. In the detailed_local mode with every label column authorized, a report differs from contract 1.0.0 only in contract_version and disclosure, unless it is grouped by an identifier: the group labels are then identifier values, which 1.0.0 showed and 1.1.0 withholds in every mode.",
+  "type": "object",
+  "properties": {
+    "report": {
+      "const": "exploration"
+    },
+    "contract_version": {
+      "const": "1.1.0"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "rejected",
+        "decisions_required",
+        "summaries_available"
+      ]
+    },
+    "status_meaning": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "not_established": {
+      "const": [
+        "accuracy",
+        "completeness",
+        "representativeness",
+        "independence_of_records",
+        "suitability_for_a_method",
+        "fitness_for_a_decision"
+      ]
+    },
+    "decisions": {
+      "type": "object",
+      "properties": {
+        "encoding": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/encoding"
+        },
+        "delimiter": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/delimiter"
+        },
+        "number_format": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/number_format"
+        },
+        "date_order": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/date_order"
+        },
+        "key": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/key"
+        },
+        "sheet": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/sheet"
+        },
+        "header_row": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/header_row"
+        },
+        "roles": {
+          "$ref": "data-quality-report-1.0.0.schema.json#/properties/decisions/properties/roles"
+        },
+        "missing_codes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "missing_codes_all_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "group_by": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "percentiles": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "percentile_method": {
+          "enum": [
+            "hyndman_fan_6",
+            "hyndman_fan_7"
+          ]
+        },
+        "rare_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_categories": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_groups": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "encoding",
+        "delimiter",
+        "number_format",
+        "date_order",
+        "key",
+        "sheet",
+        "header_row",
+        "roles",
+        "missing_codes",
+        "missing_codes_all_columns",
+        "group_by",
+        "percentiles",
+        "percentile_method",
+        "rare_count",
+        "max_categories",
+        "max_groups"
+      ],
+      "additionalProperties": false
+    },
+    "table": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "profiled_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blank_lines": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "columns_with_role": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "records",
+            "profiled_records",
+            "columns",
+            "blank_lines",
+            "columns_with_role"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      }
+    },
+    "missing_data": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "complete_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records_with_missing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "distinct_patterns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "records": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "columns",
+                  "records"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rule": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "complete_records",
+            "records_with_missing",
+            "distinct_patterns",
+            "patterns",
+            "rule"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "constant_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "duplicates": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "identical_extra_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "identical_after_trimming_extra_records": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "identical_extra_records",
+            "identical_after_trimming_extra_records"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "grouped": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "group_by": {
+              "type": "string"
+            },
+            "groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records_without_group": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "small_group_rule": {
+              "type": "string"
+            },
+            "withheld_reasons": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "too_many_groups",
+                  "table_needs_decision"
+                ]
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/grouped_column"
+              }
+            }
+          },
+          "required": [
+            "group_by",
+            "groups",
+            "records_without_group",
+            "small_group_rule",
+            "withheld_reasons",
+            "columns"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "codes_of_all_columns_not_found": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "reason": {
+            "enum": [
+              "table_needs_decision",
+              "not_a_number",
+              "undeclared_missing_code",
+              "spreadsheet_error",
+              "non_finite_number",
+              "ambiguous_number_format",
+              "other_number_format",
+              "outside_supported_range",
+              "too_many_characters",
+              "mixed_numbers_and_percentages",
+              "mixed_currencies",
+              "mixed_number_formats",
+              "too_many_groups"
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "records": {
+            "$ref": "#/$defs/records"
+          },
+          "resolution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "reason",
+          "count",
+          "records",
+          "resolution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "numbers",
+        "labels"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions_not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data_quality": {
+      "$ref": "data-quality-report-1.0.0.schema.json"
+    },
+    "disclosure": {
+      "$ref": "disclosure-1.0.0.schema.json"
+    }
+  },
+  "required": [
+    "report",
+    "contract_version",
+    "engine_version",
+    "status",
+    "status_meaning",
+    "scope",
+    "not_established",
+    "decisions",
+    "table",
+    "columns",
+    "missing_data",
+    "constant_columns",
+    "duplicates",
+    "grouped",
+    "codes_of_all_columns_not_found",
+    "required_decisions",
+    "conventions",
+    "limitations",
+    "assumptions_not_checked",
+    "data_quality",
+    "disclosure"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "located": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "$ref": "#/$defs/records"
+        }
+      },
+      "required": [
+        "count",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    "missing": {
+      "type": "object",
+      "properties": {
+        "empty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "declared_missing_code": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "empty",
+        "declared_missing_code"
+      ],
+      "additionalProperties": false
+    },
+    "number_or_null": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "unavailable": {
+      "enum": [
+        "no_values",
+        "needs_two_values",
+        "needs_three_values",
+        "no_repeated_value",
+        "no_variation",
+        "negative_values",
+        "mean_is_zero",
+        "median_absolute_deviation_is_zero",
+        "too_large_to_represent",
+        "too_small_to_represent",
+        "withheld_for_disclosure"
+      ]
+    },
+    "numeric_summary": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "statistics": {
+          "type": "object",
+          "properties": {
+            "sum": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "mean": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "median": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "minimum": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "maximum": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "range": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "sample_variance": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "population_variance": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "sample_standard_deviation": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "population_standard_deviation": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "standard_error_of_mean": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "coefficient_of_variation": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "first_quartile": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "third_quartile": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "interquartile_range": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "median_absolute_deviation": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "skewness": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "adjusted_skewness": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "kurtosis": {
+              "$ref": "#/$defs/number_or_null"
+            },
+            "excess_kurtosis": {
+              "$ref": "#/$defs/number_or_null"
+            }
+          },
+          "required": [
+            "sum",
+            "mean",
+            "median",
+            "minimum",
+            "maximum",
+            "range",
+            "sample_variance",
+            "population_variance",
+            "sample_standard_deviation",
+            "population_standard_deviation",
+            "standard_error_of_mean",
+            "coefficient_of_variation",
+            "first_quartile",
+            "third_quartile",
+            "interquartile_range",
+            "median_absolute_deviation",
+            "skewness",
+            "adjusted_skewness",
+            "kurtosis",
+            "excess_kurtosis"
+          ],
+          "additionalProperties": false
+        },
+        "not_available": {
+          "type": "object",
+          "properties": {
+            "sum": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "mean": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "median": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "minimum": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "maximum": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "range": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "sample_variance": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "population_variance": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "sample_standard_deviation": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "population_standard_deviation": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "standard_error_of_mean": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "coefficient_of_variation": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "first_quartile": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "third_quartile": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "interquartile_range": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "median_absolute_deviation": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "skewness": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "adjusted_skewness": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "kurtosis": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "excess_kurtosis": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "percentiles": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "mode": {
+              "$ref": "#/$defs/unavailable"
+            },
+            "modified_z_score": {
+              "$ref": "#/$defs/unavailable"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "percentiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "percent": {
+                "type": "number"
+              },
+              "value": {
+                "$ref": "#/$defs/number_or_null"
+              },
+              "at_extreme_value": {
+                "type": "boolean"
+              },
+              "not_available": {
+                "$ref": "#/$defs/unavailable"
+              }
+            },
+            "required": [
+              "percent",
+              "value",
+              "at_extreme_value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "modes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "frequency": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "values",
+                "count",
+                "frequency"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "outliers": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "fences": {
+                  "type": "object",
+                  "properties": {
+                    "lower_inner": {
+                      "$ref": "#/$defs/number_or_null"
+                    },
+                    "upper_inner": {
+                      "$ref": "#/$defs/number_or_null"
+                    },
+                    "lower_outer": {
+                      "$ref": "#/$defs/number_or_null"
+                    },
+                    "upper_outer": {
+                      "$ref": "#/$defs/number_or_null"
+                    }
+                  },
+                  "required": [
+                    "lower_inner",
+                    "upper_inner",
+                    "lower_outer",
+                    "upper_outer"
+                  ],
+                  "additionalProperties": false
+                },
+                "mild": {
+                  "$ref": "#/$defs/located"
+                },
+                "extreme": {
+                  "$ref": "#/$defs/located"
+                },
+                "modified_z_score": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/located"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "fences",
+                "mild",
+                "extreme",
+                "modified_z_score"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "conventions": {
+          "type": "object",
+          "properties": {
+            "percentile_method": {
+              "enum": [
+                "hyndman_fan_6",
+                "hyndman_fan_7"
+              ]
+            }
+          },
+          "required": [
+            "percentile_method"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "n",
+        "statistics",
+        "not_available",
+        "percentiles",
+        "modes",
+        "outliers",
+        "conventions"
+      ],
+      "additionalProperties": false
+    },
+    "label": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "rare": {
+          "type": "boolean"
+        },
+        "flag": {
+          "enum": [
+            "line_break",
+            "long"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "count",
+        "share",
+        "rare"
+      ],
+      "additionalProperties": false
+    },
+    "label_summary": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "categories": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frequencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/label"
+          }
+        },
+        "unlisted": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          },
+          "required": [
+            "categories",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "most_frequent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "count": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "labels",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "not_available": {
+          "type": "object",
+          "properties": {
+            "most_frequent": {
+              "enum": [
+                "no_values"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "rare_categories": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string"
+            },
+            "categories": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          },
+          "required": [
+            "rule",
+            "categories",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "similar_labels": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "labels": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "differ_in": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "hidden_characters",
+                        "letter_case",
+                        "decimal_zeros",
+                        "leading_zeros"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "labels",
+                  "differ_in"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "groups",
+            "examples"
+          ],
+          "additionalProperties": false
+        },
+        "flagged_labels": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "n",
+        "categories",
+        "frequencies",
+        "unlisted",
+        "most_frequent",
+        "not_available",
+        "rare_categories",
+        "similar_labels",
+        "flagged_labels"
+      ],
+      "additionalProperties": false
+    },
+    "identifier_summary": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeated": {
+          "type": "object",
+          "properties": {
+            "identifiers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "extra_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "$ref": "#/$defs/records"
+            }
+          },
+          "required": [
+            "identifiers",
+            "extra_records",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "similar": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/records"
+              }
+            }
+          },
+          "required": [
+            "groups",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "distinct",
+        "repeated",
+        "similar",
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "withheld": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "not_a_number",
+          "undeclared_missing_code",
+          "spreadsheet_error",
+          "non_finite_number",
+          "ambiguous_number_format",
+          "other_number_format",
+          "outside_supported_range",
+          "too_many_characters",
+          "mixed_numbers_and_percentages",
+          "mixed_currencies",
+          "mixed_number_formats",
+          "table_needs_decision"
+        ]
+      }
+    },
+    "measurement_column": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "$ref": "#/$defs/missing"
+        },
+        "declared_codes_not_found": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "const": "measurement"
+        },
+        "not_summarized_reason": {
+          "enum": [
+            null,
+            "below_disclosure_threshold"
+          ]
+        },
+        "not_numbers": {
+          "type": "object",
+          "properties": {
+            "not_a_number": {
+              "$ref": "#/$defs/located"
+            },
+            "undeclared_missing_code": {
+              "$ref": "#/$defs/located"
+            },
+            "spreadsheet_error": {
+              "$ref": "#/$defs/located"
+            },
+            "non_finite_number": {
+              "$ref": "#/$defs/located"
+            },
+            "ambiguous_number_format": {
+              "$ref": "#/$defs/located"
+            },
+            "other_number_format": {
+              "$ref": "#/$defs/located"
+            },
+            "outside_supported_range": {
+              "$ref": "#/$defs/located"
+            },
+            "too_many_characters": {
+              "$ref": "#/$defs/located"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "unit": {
+          "type": "object",
+          "properties": {
+            "percent": {
+              "type": "boolean"
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "percent",
+            "currency"
+          ],
+          "additionalProperties": false
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/numeric_summary"
+            }
+          ]
+        },
+        "withheld_reasons": {
+          "$ref": "#/$defs/withheld"
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "values_without_currency_symbol": {
+              "$ref": "#/$defs/located"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "position",
+        "name",
+        "cells",
+        "missing",
+        "declared_codes_not_found",
+        "role",
+        "not_summarized_reason",
+        "not_numbers",
+        "unit",
+        "summary",
+        "withheld_reasons",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "label_column": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "$ref": "#/$defs/missing"
+        },
+        "declared_codes_not_found": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "enum": [
+            "category",
+            "outcome"
+          ]
+        },
+        "not_summarized_reason": {
+          "enum": [
+            null,
+            "below_disclosure_threshold"
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/label_summary"
+            }
+          ]
+        },
+        "withheld_reasons": {
+          "$ref": "#/$defs/withheld"
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "possible_missing_code_labels": {
+              "$ref": "#/$defs/located"
+            },
+            "spreadsheet_error_labels": {
+              "$ref": "#/$defs/located"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "position",
+        "name",
+        "cells",
+        "missing",
+        "declared_codes_not_found",
+        "role",
+        "not_summarized_reason",
+        "summary",
+        "withheld_reasons",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "identifier_column": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "$ref": "#/$defs/missing"
+        },
+        "declared_codes_not_found": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "const": "identifier"
+        },
+        "not_summarized_reason": {
+          "type": "null"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/identifier_summary"
+            }
+          ]
+        },
+        "withheld_reasons": {
+          "$ref": "#/$defs/withheld"
+        },
+        "notes": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "position",
+        "name",
+        "cells",
+        "missing",
+        "declared_codes_not_found",
+        "role",
+        "not_summarized_reason",
+        "summary",
+        "withheld_reasons",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "other_column": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "$ref": "#/$defs/missing"
+        },
+        "declared_codes_not_found": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "enum": [
+            null,
+            "time"
+          ]
+        },
+        "not_summarized_reason": {
+          "enum": [
+            "no_role_declared",
+            "time_summaries_not_implemented"
+          ]
+        },
+        "summary": {
+          "type": "null"
+        },
+        "withheld_reasons": {
+          "type": "array",
+          "items": {
+            "enum": []
+          }
+        },
+        "notes": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "position",
+        "name",
+        "cells",
+        "missing",
+        "declared_codes_not_found",
+        "role",
+        "not_summarized_reason",
+        "summary",
+        "withheld_reasons",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "column": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/measurement_column"
+        },
+        {
+          "$ref": "#/$defs/label_column"
+        },
+        {
+          "$ref": "#/$defs/identifier_column"
+        },
+        {
+          "$ref": "#/$defs/other_column"
+        }
+      ]
+    },
+    "number_group": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "flag": {
+          "enum": [
+            "line_break",
+            "long"
+          ]
+        },
+        "small_group": {
+          "type": "boolean"
+        },
+        "missing": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/missing"
+            }
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/numeric_summary"
+            }
+          ]
+        }
+      },
+      "required": [
+        "group",
+        "small_group",
+        "missing",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "label_group": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "flag": {
+          "enum": [
+            "line_break",
+            "long"
+          ]
+        },
+        "small_group": {
+          "type": "boolean"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/label_summary"
+            }
+          ]
+        }
+      },
+      "required": [
+        "group",
+        "small_group",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "grouped_column": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string"
+            },
+            "role": {
+              "const": "measurement"
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/number_group"
+              }
+            },
+            "withheld_reasons": {
+              "$ref": "#/$defs/withheld"
+            }
+          },
+          "required": [
+            "column",
+            "role",
+            "groups",
+            "withheld_reasons"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "category",
+                "outcome"
+              ]
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/label_group"
+              }
+            },
+            "withheld_reasons": {
+              "$ref": "#/$defs/withheld"
+            }
+          },
+          "required": [
+            "column",
+            "role",
+            "groups",
+            "withheld_reasons"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

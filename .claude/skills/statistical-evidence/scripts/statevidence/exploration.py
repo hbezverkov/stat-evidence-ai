@@ -19,13 +19,14 @@ from .amounts import DECIMAL_MARKS
 from .cell_values import classify
 from .customer_ids import group_similar_ids
 from .data_quality import LIMITS, decisions, profile
+from .disclosure import OPTIONS as DISCLOSURE_OPTIONS, Disclosure
 from .duplicate_records import key_position
 from .exact_numbers import MAX_LENGTH, in_supported_range, read_decimal
 from .input_file import checked, read_file
 from .outcomes import SMALL_GROUP_KNOWN_OUTCOMES
 from .untrusted_text import display, reason_to_flag
 
-CONTRACT_VERSION = '1.0.0'
+CONTRACT_VERSION = '1.1.0'
 PROFILE_OPTIONS = ('encoding', 'delimiter', 'number_format', 'date_order', 'key', 'sheet', 'header_row', 'roles')
 GROUPING_ROLES = ('category', 'outcome', 'identifier')
 LABEL_ROLES = ('category', 'outcome')
@@ -101,16 +102,19 @@ def explore_bytes(data, file_name, limits=LIMITS, **options):
 
 
 def explore(file_name, load, limits, options):
-    choices = Choices(**{name: value for name, value in options.items() if name not in PROFILE_OPTIONS})
+    shown = Disclosure(**{name: options[name] for name in DISCLOSURE_OPTIONS if name in options})
+    choices = Choices(**{name: value for name, value in options.items()
+                         if name not in PROFILE_OPTIONS and name not in DISCLOSURE_OPTIONS})
     decided = decisions(**{name: options.get(name) for name in PROFILE_OPTIONS if name != 'key'},
                         key=options.get('key', ()))
     analysis = {}
 
     def analyse(header, records, kinds):
-        analysis.update(Analysis(header, records, kinds, decided, choices).run())
+        table = Analysis(header, records, kinds, decided, choices)
+        analysis.update(table.run(shown.resolve(header, table.roles)))
 
     quality = profile(file_name, load, limits, decided, analyse)
-    return assemble(quality, analysis, choices)
+    return assemble(quality, analysis, choices, shown)
 
 
 class Choices:
@@ -185,7 +189,9 @@ class Analysis:
             return 'empty'
         return 'declared_missing_code' if text in self.codes_of(position) else None
 
-    def run(self):
+    def run(self, shown):
+        """The summaries, as the reporting mode shown may show them."""
+        self.shown = shown
         columns = [self.describe_column(position, name) for position, name in enumerate(self.header)]
         present = {row[1][position].strip() for row in self.rows for position in range(len(self.header))}
         return dict(columns=columns, missing_data=self.missing_data(), constant_columns=self.constant_columns(),
@@ -200,8 +206,11 @@ class Analysis:
             numbers = NumberColumn(self, position)
             column.update(numbers.describe())
             self.number_columns[position] = numbers
+            self.disclose(column, lambda summary: self.shown.numbers(summary, column['name']))
         elif role in LABEL_ROLES:
             column.update(self.describe_labels(position))
+            self.disclose(column, lambda summary: self.shown.labels(summary, column['name'],
+                                                                    self.shown.labels_shown(position)))
         elif role == 'identifier':
             column.update(self.describe_identifiers(position))
         else:
@@ -210,6 +219,13 @@ class Analysis:
                           'no_role_declared')
         column['declared_codes_not_found'] = self.unused_codes(position) if position in self.codes else []
         return column
+
+    @staticmethod
+    def disclose(column, shown):
+        if column['summary'] is not None:
+            column['summary'] = shown(column['summary'])
+            if column['summary'] is None:
+                column['not_summarized_reason'] = 'below_disclosure_threshold'
 
     def count_missing(self, position):
         counts = Counter(self.missing(row[1][position], position) for row in self.rows)
@@ -282,6 +298,7 @@ class Analysis:
             result['withheld_reasons'] = ['too_many_groups']
             return result
         order = sorted(sizes, key=lambda label: (-sizes[label], label))
+        groups = self.disclosed_groups(order, sizes)
         for column in columns:
             if column['position'] - 1 == position or column['role'] not in ('measurement', *LABEL_ROLES):
                 continue
@@ -289,12 +306,27 @@ class Analysis:
                 result['columns'].append(dict(column=column['name'], role=column['role'], groups=[],
                                               withheld_reasons=list(column['withheld_reasons'])))
             elif column['role'] == 'measurement':
-                result['columns'].append(self.grouped_numbers(column, labels, order))
+                result['columns'].append(self.grouped_numbers(column, labels, groups))
             elif column['role'] in LABEL_ROLES:
-                result['columns'].append(self.grouped_labels(column, labels, order))
+                result['columns'].append(self.grouped_labels(column, labels, groups))
         return result
 
-    def grouped_numbers(self, column, labels, order):
+    def disclosed_groups(self, order, sizes):
+        """[(label, its entry as shown, whether the group is withheld)] in order of size. Group labels are shown
+        only for an authorized column, never for an identifier."""
+        position, shown = self.group_position, self.shown
+        name = display(self.header[position])
+        labels_shown = self.roles[position] != 'identifier' and shown.labels_shown(position)
+        if order and not labels_shown:
+            shown.withhold('group_labels', 'individual_value' if self.roles[position] == 'identifier' else
+                           'label_not_authorized', name)
+        hidden = shown.suppressed([sizes[label] for label in order])
+        for index, reason in sorted(hidden.items()):
+            shown.withhold('groups', reason, name)
+        return [(label, group_label(label) if labels_shown else dict(group=None), index in hidden)
+                for index, label in enumerate(order)]
+
+    def grouped_numbers(self, column, labels, groups):
         numbers = self.number_columns[column['position'] - 1]
         readings, records, left_out = defaultdict(list), defaultdict(list), defaultdict(Counter)
         for record, reading in zip(numbers.records, numbers.readings):
@@ -304,29 +336,32 @@ class Analysis:
         for record, reason in numbers.left_out:
             if record in labels:
                 left_out[labels[record]][reason] += 1
-        groups = []
-        for label in order:
+        described = []
+        for label, item, hidden in groups:
             summary = descriptive.summarize_numbers(readings[label], records[label], self.choices.percentiles,
                                                     self.choices.percentile_method)
-            groups.append(dict(group_label(label), small_group=summary['n'] < SMALL_GROUP,
-                               missing=dict(empty=left_out[label]['empty'],
-                                            declared_missing_code=left_out[label]['declared_missing_code']),
-                               summary=summary))
-        return dict(column=column['name'], role='measurement', groups=groups, withheld_reasons=[])
+            missing = dict(empty=left_out[label]['empty'],
+                           declared_missing_code=left_out[label]['declared_missing_code'])
+            described.append(dict(item, small_group=summary['n'] < SMALL_GROUP, missing=None if hidden else missing,
+                                  summary=None if hidden else
+                                  self.shown.numbers(summary, column['name'], 'group_summaries')))
+        return dict(column=column['name'], role='measurement', groups=described, withheld_reasons=[])
 
-    def grouped_labels(self, column, labels, order):
+    def grouped_labels(self, column, labels, groups):
         position = column['position'] - 1
         by_group = defaultdict(list)
         for row in self.rows:
             raw = row[1][position]
             if row[0] in labels and not self.missing(raw, position):
                 by_group[labels[row[0]]].append(raw)
-        groups = []
-        for label in order:
+        described = []
+        for label, item, hidden in groups:
             summary = categorical.summarize_labels(by_group[label], self.choices.rare_count,
                                                    self.choices.max_categories)
-            groups.append(dict(group_label(label), small_group=summary['n'] < SMALL_GROUP, summary=summary))
-        return dict(column=column['name'], role=column['role'], groups=groups, withheld_reasons=[])
+            described.append(dict(item, small_group=summary['n'] < SMALL_GROUP, summary=None if hidden else
+                                  self.shown.labels(summary, column['name'], self.shown.labels_shown(position),
+                                                    'group_summaries')))
+        return dict(column=column['name'], role=column['role'], groups=described, withheld_reasons=[])
 
 
 def group_label(label):
@@ -407,7 +442,7 @@ class NumberColumn:
                     withheld_reasons=withheld, notes=notes)
 
 
-def assemble(quality, analysis, choices):
+def assemble(quality, analysis, choices, shown):
     report = dict(report='exploration', contract_version=CONTRACT_VERSION, engine_version=__version__,
                   status=None, status_meaning=None, scope=SCOPE, not_established=list(NOT_ESTABLISHED),
                   decisions=dict(quality['decisions'], **choices.describe()), table=None, columns=[],
@@ -415,13 +450,13 @@ def assemble(quality, analysis, choices):
                   codes_of_all_columns_not_found=[], required_decisions=[],
                   conventions=dict(numbers=descriptive.CONVENTIONS, labels=categorical.CONVENTIONS),
                   limitations=list(LIMITATIONS), assumptions_not_checked=list(ASSUMPTIONS_NOT_CHECKED),
-                  data_quality=quality)
+                  data_quality=quality, disclosure=None)
     if quality['status'] == 'rejected':
-        return finish(report, 'rejected')
+        return finish(report, 'rejected', shown)
     if not analysis:
         report['required_decisions'] = [dict(column=None, reason='table_needs_decision', count=None, records=[],
                                              resolution=RESOLUTIONS['table_needs_decision'])]
-        return finish(report, 'decisions_required')
+        return finish(report, 'decisions_required', shown)
     report.update(analysis, table=dict(quality['table'], columns_with_role=sum(column['role'] is not None
                                                                               for column in analysis['columns'])),
                   duplicates={name: quality['duplicates'][name] for name in ('identical_extra_records',
@@ -430,7 +465,7 @@ def assemble(quality, analysis, choices):
            for finding in quality['findings']):
         withhold_all(report)
     report['required_decisions'] = required_decisions(report)
-    return finish(report, 'decisions_required' if report['required_decisions'] else 'summaries_available')
+    return finish(report, 'decisions_required' if report['required_decisions'] else 'summaries_available', shown)
 
 
 def withhold_all(report):
@@ -459,7 +494,8 @@ def required_decisions(report):
     return needed
 
 
-def finish(report, status):
+def finish(report, status, shown):
+    report['disclosure'] = shown.describe()
     report['status'] = status
     report['status_meaning'] = STATUS_MEANINGS[status]
     return report

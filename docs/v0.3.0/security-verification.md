@@ -33,6 +33,33 @@ Open: short instructions are not flagged. Whether Claude follows the skill's ins
 
 Open: the detection of personal data is a set of patterns. It misses data in other forms, such as names, and it cannot tell real data from test data.
 
+### Disclosure through reports (added in M3)
+
+The product owner asked in M3 (E11) for the reporting modes of [ADR-17](architecture.md#adr-17-labels-and-statistics-in-exploration-reports). The controls apply to `explore` and `infer`.
+
+| Control | Evidence |
+|---|---|
+| The privacy-preserving mode is the default of the command line, the Python functions and the interface, and every report states its mode | `test_disclosure.py: Modes.test_privacy_preserving_is_the_default_and_the_report_says_so` |
+| Labels are shown only for columns the caller names, and never in the privacy-preserving mode | `Labels.test_labels_are_withheld_unless_the_column_is_authorized`, `Labels.test_categories_are_given_by_rank_and_count` |
+| Categories, groups, summaries and inference results of fewer than 10 records are withheld, with the next smallest category or group, so that subtraction does not recover them; the threshold can be raised, not lowered | `Labels.test_small_categories_are_withheld_with_the_next_smallest`, `Labels.test_a_raised_threshold_withholds_more`, `Numbers.test_a_summary_of_fewer_values_than_the_threshold_is_withheld`, `Groups.test_small_groups_are_withheld_with_the_next_smallest`; `test_inference.py: Designs.test_groups_below_the_threshold_are_withheld_in_the_privacy_preserving_mode` |
+| Values of single records (minimum, maximum, range, modes, percentiles equal to an extreme) are withheld; record numbers of potential outliers appear only in the detailed local mode | `Numbers.test_values_of_single_records_are_withheld`, `Numbers.test_record_numbers_of_outliers_only_in_the_detailed_local_mode` |
+| Values of identifier columns are never shown | `Groups.test_identifier_values_are_never_shown` |
+| Options are checked before the file is read | `Modes.test_options_are_checked_before_the_file_is_read` |
+
+Open: the modes are not anonymization (K-50). Reports of the same data can be combined or subtracted, outside knowledge can single out a record, a group whose records share one value discloses it, and the engine keeps no history of requests. Each report lists these limits in `disclosure.limitations`.
+
+### Analysis requests (added in M3)
+
+| Control | Evidence |
+|---|---|
+| An analysis given on the command line is strict JSON: a repeated name, `NaN` or `Infinity`, or text that is not JSON ends with a message, not a guess | `test_command_line_analysis.py: Infer.test_bad_requests_end_with_a_message` |
+| A request holds at most 20 analyses, and every analysis is checked before the file is read; an unknown field or method is refused | `test_inference.py: Requests.test_bad_requests_are_refused_before_the_file_is_read`, `Requests.test_bad_analyses_without_a_file_are_refused` |
+| The exact binomial test is limited to 10,000 trials (D-04); counts are limited to 100,000,000 trials and t to 1,000,000 degrees of freedom | `test_inference_methods.py: OneProportionExact.test_the_exact_test_takes_at_most_10000_trials_the_cap_of_d_04`, `OneProportionScore.test_only_the_exact_and_score_tests_and_up_to_100_million_trials`; `test_inference.py: Requests.test_more_degrees_of_freedom_than_the_t_distribution_takes_is_refused` |
+| A column is named by its header, and a group column must be declared a category or outcome | `test_inference.py: Requests.test_columns_are_named_and_a_group_column_is_a_category_or_outcome` |
+| The engine still imports no networking module; the new modules are covered by the same test | `test_engine_independence.py: EngineIndependence` |
+
+Open: no limit on total time. The slowest request measured, 20 exact tests of 10,000 trials, took 43 seconds (K-51).
+
 ### Spreadsheet formulas
 
 | Control | Evidence |

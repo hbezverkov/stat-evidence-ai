@@ -74,5 +74,45 @@ The interval and the test are different methods and can disagree near the 5% lev
 
 The methods require independent units and a defensible sampling or randomization design. They do not adjust for repeated peeking, clustered assignments, or multiple comparisons. A p-value is not the probability that the null hypothesis is true. A small p-value does not establish useful business impact. Do not automatically declare a winner; consider costs, guardrails and prespecified criteria.
 
-## General method selection (not implemented)
-Use a paired method for matched measurements, Welch's t-test for an appropriate independent two-mean comparison, and regression for explicitly specified relationships. Check independence, distributions, confounders and measurement quality. For predictive models, distinguish holdout performance from training performance. See sources for further study. Do not claim these methods have been tested by this project.
+## Statistical inference
+`python scripts/analyze.py infer` runs up to 20 analyses in one request, each given with `--analysis` as a JSON object. A file is needed only for an analysis of its columns, which takes the roles and reading options of `explore`.
+
+| `method` | From a file | Without a file | Result |
+|---|---|---|---|
+| `one_mean` | `column`: a measurement | `summary`: `n`, `mean`, `standard_deviation` | One-sample t interval, and the t test if `null_value` is given |
+| `two_means` | `column`, `group_column` (a category or outcome) and `groups`: two labels, the first minus the second | `summaries`: two, in that order | Welch's t interval and test for the difference |
+| `paired_means` | `columns`: two measurements, the first minus the second within each record | `summary` of the differences | Paired t interval and test for the mean difference |
+| `one_proportion` | – | `successes` and `trials` | Wilson interval, and the exact binomial test (`test`: `exact`, the default) or the score test (`score`) if `null_value` is given |
+
+Every analysis also takes `null_value` (leave it out for an interval only), `alternative` (`two_sided`, the default, `greater` or `less`), `independence_confirmed`, `outliers_reviewed` and `smallest_important_difference`. The request takes `--significance-level` (0.001 to 0.5, 0.05 if left out) and `--adjustment bonferroni`. Each result has a `status`: `reported`; `decision_required`, when the user must confirm or decide something first; `withheld`, by the reporting mode; or `not_computable`, with a reason code such as `needs_two_values`, `no_variation`, `empty_group` or `too_many_trials_for_exact_test`.
+
+How the numbers are computed:
+
+- Means, variances, the squares of t and z, and Welch's degrees of freedom are exact fractions of the decimals as written, rounded once. Welch's degrees of freedom are the Welch–Satterthwaite value, not the smaller sample size minus 1.
+- One-sided tests have one-sided intervals: `greater` gives a lower limit only, `less` an upper limit only. Interval and test use the same significance level, so they agree except within about 1e-9 of it.
+- The exact binomial test adds exact integer probabilities. Two-sided, it adds every count no more likely than the one observed, the rule of the Fisher test of the A/B comparison. It is limited to 10,000 trials. The score test needs at least 10 expected successes and 10 expected failures under the null value; otherwise it is refused and the exact test is suggested.
+- A p-value below the smallest positive double (about 1e-308) is reported as unavailable with its reason, never as 0, and counts as below the level.
+- The effect size is the estimate minus the null value, in the units of the data (a proportion for `one_proportion`), with its interval. No standardized effect size, such as Cohen's d, is calculated.
+
+The engine withholds a result rather than guess:
+
+- Independence is the user's to confirm for every method. Without `independence_confirmed`, the result waits as a decision.
+- From a file, the mean is checked for approximate normality as IMS 19.2.2 describes it, made precise here: below 30 values, no value beyond the quartile fences at 1.5 interquartile ranges; from 30 values, none beyond the fences at 3. A flagged value is never removed: the result waits until the user has looked at it (`outliers_reviewed`). Summary statistics cannot be checked, so the condition is listed for the user to confirm.
+- Two paired columns written in different units, percentages or currencies wait for a decision (`units_differ`).
+- The practical reading needs the user's `smallest_important_difference`. Without it, whether the effect matters is left to the user. With it, the result is `important` when the whole interval lies at or beyond that difference, `negligible` when it lies within it, and otherwise `inconclusive`.
+
+The interpretation never says that the null hypothesis is true, that a significant result is important, or that a difference between groups has a cause: only random assignment supports a causal reading. With several analyses in one request, `multiple_comparisons` counts them. Bonferroni, when the user chooses it, divides the significance level by the number of analyses, raises each interval's confidence level to match, and reports `adjusted_p_value` (the p-value times that number, at most 1). It is conservative, and it covers only the analyses of one request.
+
+## Reporting modes
+`explore` and `infer` take `--disclosure-mode`:
+
+| Mode | What the report shows |
+|---|---|
+| `privacy_preserving` (the default) | No labels. Counts, summaries and results that describe fewer than the threshold of records (10, which can be raised, not lowered) are withheld, together with one more category or group so that the hidden one cannot be found by subtraction. The minimum, maximum, range and modes are withheld, and so is any percentile equal to the minimum or maximum |
+| `standard_analytical` | No threshold. Labels only of the columns named with `--authorize-labels`. No record numbers of potential outliers |
+| `detailed_local` | As standard, with the record numbers of potential outliers, and `local_only: true` |
+
+Values of an identifier column are never shown in any mode. Every withheld item is listed in `disclosure.withheld` with its reason. The modes lower the risk of identifying someone; they do not make data anonymous. `disclosure.limitations` lists what they do not prevent, such as combining reports of the same data or a group in which every record has the same value.
+
+## Methods not implemented
+Regression, analysis of variance, nonparametric tests, standardized effect sizes such as Cohen's d, exact (Clopper–Pearson) intervals, and multiple-comparison methods other than Bonferroni, such as Holm or false discovery rate control, are not implemented. For them, check independence, distributions, confounders and measurement quality, and for predictive models distinguish holdout performance from training performance. See the sources for further study, and do not claim that this project has tested these methods.

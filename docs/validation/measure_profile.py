@@ -83,6 +83,19 @@ ANALYSIS_KINDS = {  # columns, records, cell, header or None for c0, c1, ...; th
     'explore_workbook': (6, 333_332, sales_cell(5), SALES_COLUMNS, dict(roles=SALES_ROLES)),
 }
 WORKBOOK_ANALYSIS = ('explore_workbook',)
+# Statistical inference (M3) on the large sales table: three analyses of columns, with the confirmations that let
+# each be reported, so that the whole computation is measured.
+INFERENCE_ANALYSES = [
+    dict(method='one_mean', column='spend', null_value=30, independence_confirmed=True, outliers_reviewed=True),
+    dict(method='two_means', column='spend', group_column='segment', groups=['A', 'B'], null_value=0,
+         independence_confirmed=True, outliers_reviewed=True),
+    dict(method='paired_means', columns=['spend', 'visits'], null_value=0, independence_confirmed=True,
+         outliers_reviewed=True)]
+INFERENCE_KINDS = {
+    'infer_large': (6, 333_332, sales_cell(5), SALES_COLUMNS,
+                    dict(roles=SALES_ROLES, number_format='decimal_point', analyses=INFERENCE_ANALYSES)),
+}
+ANALYSIS_KINDS.update(INFERENCE_KINDS)
 # The slowest values of the validation grid (docs/validation/validate_statistics.py), and common ones.
 DISTRIBUTION_CALLS = (
     ('normal', 'quantile', {}, 0.975),
@@ -173,13 +186,19 @@ def measure(path):
     sys.path.insert(0, str(ENGINE))
     from statevidence.data_quality import LIMITS, profile_file
     kind = Path(path).stem
-    if kind in ANALYSIS_KINDS:  # imported only here, so that a profile is measured as in M1
+    if kind in INFERENCE_KINDS:
+        from statevidence.inference import infer_file
+    elif kind in ANALYSIS_KINDS:  # imported only here, so that a profile is measured as in M1
         from statevidence.exploration import explore_file
     lifted = kind in RATIO_LIFTED
     limits = LIMITS._replace(max_compression_ratio=10 ** 9) if lifted else LIMITS
     before = peak_mib()
     start = time.perf_counter()
-    if kind in ANALYSIS_KINDS:
+    if kind in INFERENCE_KINDS:
+        result = infer_file(Path(path), limits=limits, **ANALYSIS_KINDS[kind][4])
+        report = result['data_quality']
+        status = f"{result['status']}: {', '.join(item['status'] for item in result['results'])}"
+    elif kind in ANALYSIS_KINDS:
         result = explore_file(Path(path), limits=limits, **ANALYSIS_KINDS[kind][4])
         report = result['data_quality']
         status = f"{result['status']} (profile: {report['status']})"

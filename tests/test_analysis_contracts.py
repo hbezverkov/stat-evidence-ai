@@ -1,9 +1,10 @@
 """V3-R-14, V3-R-15 and V3-R-23: the versioned schemas of the exploration report, the distribution report and
-interface 1.1.0.
+interface 1.2.0.
 
-Reports made from many tables, including random ones with random roles and missing codes, are checked against
-the schemas with a validator that does not come from the engine. The schemas' lists of codes are checked against
-the engine's, and requests of interface 1.0.0 are checked to give the same result under 1.1.0.
+Reports made from many tables, including random ones with random roles, missing codes and reporting modes, are
+checked against the schemas with a validator that does not come from the engine. The schemas' lists of codes are
+checked against the engine's; requests of interfaces 1.0.0 and 1.1.0 are checked to stay valid, and reports with
+nothing withheld to match the published exploration contract 1.0.0.
 """
 import base64
 import copy
@@ -15,17 +16,21 @@ import unittest
 from json_schema_subset import errors, load
 from support import ROOT
 from workbook_files import formula, number, row, sheet, table, text, workbook
-from statevidence import descriptive, distributions, exploration
+from statevidence import descriptive, disclosure, distributions, exploration
 from statevidence.customer_ids import CONFIRMABLE_DIFFERENCES
 from statevidence.distributions import DISTRIBUTIONS, FUNCTIONS, distribution_report
 from statevidence.exploration import explore_bytes
-from statevidence.interface import MESSAGES, OPERATION_OPTIONS, OPERATIONS, handle
+from statevidence.interface import INTERFACE_VERSION, MESSAGES, OPERATION_OPTIONS, OPERATIONS, handle
 
 SCHEMAS = ROOT / '.claude/skills/statistical-evidence/scripts/statevidence/schemas'
 READER = importlib.util.find_spec('openpyxl') is not None or bool(os.environ.get('STATEVIDENCE_REQUIRE_EXCEL'))
-EXPLORATION = load(SCHEMAS, 'exploration-1.0.0.schema.json')
+EXPLORATION = load(SCHEMAS, 'exploration-1.1.0.schema.json')
+PUBLISHED_EXPLORATION = load(SCHEMAS, 'exploration-1.0.0.schema.json')
 DISTRIBUTION = load(SCHEMAS, 'distribution-1.0.0.schema.json')
-REQUEST, RESPONSE = load(SCHEMAS, 'interface-request-1.1.0.schema.json'), load(SCHEMAS, 'interface-response-1.1.0.schema.json')
+REQUEST, RESPONSE = (load(SCHEMAS, 'interface-request-1.2.0.schema.json'),
+                     load(SCHEMAS, 'interface-response-1.2.0.schema.json'))
+REQUEST_1_1, RESPONSE_1_1 = (load(SCHEMAS, 'interface-request-1.1.0.schema.json'),
+                             load(SCHEMAS, 'interface-response-1.1.0.schema.json'))
 OLD_REQUEST = load(SCHEMAS, 'interface-request-1.0.0.schema.json')
 ROLES = ('identifier', 'measurement', 'category', 'outcome', 'time', None)
 CELLS = ('1', '2', '2', '-3.5', '1,5', '1.234', '1e3', '1e500', '0', '', ' ', 'NA', '#N/A', '$5', '€6', '7%', 'x',
@@ -57,6 +62,22 @@ def random_table(generator):
     if grouping and generator.random() < 0.6:
         options['group_by'] = generator.choice(grouping)
     return '\n'.join(lines).encode('utf-8') + b'\n', options
+
+
+def random_reporting_mode(generator, roles):
+    """A random reporting mode and random authorized label columns. They come from a generator of their own, so
+    that a seed gives the same tables as before the reporting modes were added."""
+    chosen = dict(disclosure_mode=generator.choice(disclosure.MODES))
+    labelled = [name for name, role in roles.items() if role in disclosure.LABEL_ROLES]
+    if chosen['disclosure_mode'] != 'privacy_preserving' and labelled:
+        chosen['authorized_label_columns'] = generator.sample(labelled, generator.randrange(0, len(labelled) + 1))
+    return chosen
+
+
+def as_published(report):
+    """A report of contract 1.1.0 in the detailed_local mode with every label column authorized, as 1.0.0."""
+    return {name: '1.0.0' if name == 'contract_version' else value for name, value in report.items()
+            if name != 'disclosure'}
 
 
 class ExplorationSchema(unittest.TestCase):
@@ -98,10 +119,11 @@ class ExplorationSchema(unittest.TestCase):
                 self.assertEqual(schema_errors(explore(data)), [])
 
     def test_reports_of_random_tables_match_the_schema(self):
-        generator = random.Random(20261216)
+        generator, modes = random.Random(20261216), random.Random(1217)
         statuses = set()
         for _ in range(300):
             data, options = random_table(generator)
+            options.update(random_reporting_mode(modes, options['roles']))
             with self.subTest(data=data, options=options):
                 report = explore(data, **options)
                 statuses.add(report['status'])
@@ -120,9 +142,24 @@ class ExplorationSchema(unittest.TestCase):
         self.assertEqual(schema_errors(explore(workbook(('Data', table(['a'])), macro=True,
                                                          extra={'xl/vbaProject.bin': b'\x00'}), 'book.xlsm')), [])
 
+    def test_reports_with_nothing_withheld_still_match_the_published_contract(self):
+        """Backward compatibility: the 1.0.0 schema stays as published and still describes these reports."""
+        generator = random.Random(1216)
+        for _ in range(150):
+            data, options = random_table(generator)
+            labelled = [name for name, role in options['roles'].items() if role in disclosure.LABEL_ROLES]
+            options.update(disclosure_mode='detailed_local', authorized_label_columns=labelled)
+            if options.get('group_by') and options['roles'][options['group_by']] == 'identifier':
+                del options['group_by']  # 1.0.0 showed identifier values as group labels; 1.1.0 never does
+            with self.subTest(data=data, options=options):
+                report = explore(data, **options)
+                self.assertEqual(report['disclosure']['withheld'], [])
+                self.assertEqual(errors(as_published(report), PUBLISHED_EXPLORATION, SCHEMAS), [])
+
     def test_a_changed_report_does_not_match(self):
         report = explore(b'id,amount,channel\nc1,1,a\nc2,2,b\n',
-                         roles=dict(id='identifier', amount='measurement', channel='category'), group_by='channel')
+                         roles=dict(id='identifier', amount='measurement', channel='category'), group_by='channel',
+                         disclosure_mode='detailed_local', authorized_label_columns=['channel'])
         self.assertEqual(schema_errors(report), [])
         changes = (lambda r: r.update(extra=1), lambda r: r.update(status='ok'), lambda r: r.pop('scope'),
                    lambda r: r['columns'][1]['summary']['statistics'].update(mean='1'),
@@ -174,6 +211,9 @@ class DistributionSchema(unittest.TestCase):
                 self.assertNotEqual(schema_errors(dict(report, **change), DISTRIBUTION), [])
 
 
+COUNTS = dict(method='one_proportion', successes=26, trials=200, null_value=0.1, independence_confirmed=True)
+
+
 def content_request(operation, data=b'id,amount\nc1,10\nc2,12\n', **options):
     return dict(operation=operation, options=options,
                 input=dict(content_base64=base64.b64encode(data).decode('ascii'), file_name='data.csv'))
@@ -202,6 +242,10 @@ class InterfaceSchemas(unittest.TestCase):
                          options=dict(distribution='binomial', function='quantile', value=0.5,
                                       parameters=dict(trials=100_001, probability=0.5))),
                     dict(operation='probability_distribution', options=dict(distribution='normal')),
+                    content_request('statistical_inference', roles={'amount': 'measurement'},
+                                    analyses=[dict(method='one_mean', column='amount', independence_confirmed=True)]),
+                    dict(operation='statistical_inference', options=dict(analyses=[COUNTS])),
+                    dict(operation='statistical_inference', options=dict(analyses=[COUNTS], adjustment='holm')),
                     dict(operation='other'), [])
         for given in requests:
             with self.subTest(given=given):
@@ -212,8 +256,13 @@ class InterfaceSchemas(unittest.TestCase):
         valid = (content_request('data_quality_profile', key=['id']),
                  content_request('exploratory_analysis', roles={'amount': 'measurement'}, missing_codes={'amount': ['NA']},
                                  percentiles=[50], max_groups=None),
-                 dict(operation='probability_distribution', options=distribution))
+                 dict(operation='probability_distribution', options=distribution),
+                 dict(operation='statistical_inference', options=dict(analyses=[COUNTS], significance_level=0.1)),
+                 content_request('exploratory_analysis', disclosure_mode='detailed_local', disclosure_threshold=12))
         invalid = (content_request('data_quality_profile', group_by='id'),
+                   dict(operation='statistical_inference', options=dict(analyses=[COUNTS], group_by='x')),
+                   dict(operation='statistical_inference', options=dict(analyses=[COUNTS], significance_level='0.1')),
+                   content_request('exploratory_analysis', disclosure_threshold='12'),
                    content_request('exploratory_analysis', rare_count='5'),
                    dict(content_request('exploratory_analysis'), input=dict(path='')),
                    dict(operation='probability_distribution', options=dict(distribution, value='0.975')),
@@ -238,9 +287,24 @@ class InterfaceSchemas(unittest.TestCase):
                 self.assertEqual(errors(given, OLD_REQUEST, SCHEMAS), [])
                 self.assertEqual(errors(given, REQUEST, SCHEMAS), [])
                 response = handle(given)
-                self.assertEqual(response['interface_version'], '1.1.0')
+                self.assertEqual(response['interface_version'], INTERFACE_VERSION)
                 self.assertEqual(errors(dict(response, interface_version='1.0.0'),
                                         load(SCHEMAS, 'interface-response-1.0.0.schema.json'), SCHEMAS), [])
+
+    def test_requests_of_interface_1_1_0_stay_valid(self):
+        """Backward compatibility: a profile or a distribution gives the same result; an exploration gives contract
+        1.1.0 of its report, which matches 1.0.0 when nothing is withheld (see ExplorationSchema)."""
+        same = (content_request('data_quality_profile', key=['id']),
+                dict(operation='probability_distribution', options=dict(distribution='normal', function='quantile',
+                                                                       value=0.975)))
+        for given in (*same, content_request('exploratory_analysis', roles={'amount': 'measurement'}, group_by=None)):
+            with self.subTest(given=given):
+                self.assertEqual(errors(given, REQUEST_1_1, SCHEMAS), [])
+                self.assertEqual(errors(given, REQUEST, SCHEMAS), [])
+                self.assertTrue(handle(given)['ok'])
+        for given in same:
+            with self.subTest(given=given):
+                self.assertEqual(errors(dict(handle(given), interface_version='1.1.0'), RESPONSE_1_1, SCHEMAS), [])
 
 
 if __name__ == '__main__':

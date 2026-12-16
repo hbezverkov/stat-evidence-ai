@@ -5,8 +5,9 @@ import unittest
 from urllib.parse import urlparse
 
 from support import ROOT, engine
-from statevidence import categorical, comparison, descriptive, distributions, proportions
+from statevidence import categorical, comparison, descriptive, distributions, inference_methods, proportions
 from statevidence.exact_numbers import read_decimal
+from statevidence.inference import infer_bytes, infer_without_file
 
 SKILL = ROOT / '.claude/skills/statistical-evidence'
 INDEX = json.loads((SKILL / 'references/methods_index.json').read_text(encoding='utf-8'))
@@ -23,7 +24,40 @@ CALCULATIONS = {
     'category_summary': lambda labels: [item['share'] for item in categorical.summarize_labels(labels)['frequencies']],
     'outlier_rule': lambda values: outlier_numbers(summary(values, records=range(2, len(values) + 2))['outliers']),
     'probability_distribution': lambda *arguments: [distributions.evaluate(*arguments)['result']],
+    'one_sample_t_test': lambda values, null: t_numbers(
+        inference_methods.one_mean(sample(values), null, 'two_sided', 0.05)),
+    'welch_two_sample_t': lambda first, second, null: t_numbers(
+        inference_methods.welch(sample(first), sample(second), null, 'two_sided', 0.05), degrees=True),
+    'paired_t': lambda before, after: paired_report(before, after),
+    'one_proportion_exact_test': lambda k, n, null: [
+        inference_methods.one_proportion(k, n, null, 'greater', 0.05, 'exact')['p_value']],
+    'one_proportion_score_test': lambda k, n, null: [
+        inference_methods.one_proportion(k, n, null, 'two_sided', 0.05, 'score')[name]
+        for name in ('statistic', 'p_value')],
+    'bonferroni_adjustment': lambda *counts: [result['test']['adjusted_p_value'] for result in infer_without_file(
+        analyses=[dict(method='one_proportion', successes=k, trials=n, null_value=null, test='exact',
+                       independence_confirmed=True) for k, n, null in counts], adjustment='bonferroni')['results']],
 }
+
+
+def sample(values):
+    return inference_methods.Sample.from_readings([read_decimal(str(value), 'decimal_point') for value in values])
+
+
+def t_numbers(result, degrees=False):
+    return [result['statistic'], *([result['degrees_of_freedom']] if degrees else []), result['p_value'],
+            result['interval']['lower'], result['interval']['upper']]
+
+
+def paired_report(before, after):
+    """Through the whole report, so that the differences are taken record by record as in a file."""
+    data = ('before,after\n' + ''.join(f'{x},{y}\n' for x, y in zip(before, after))).encode()
+    result = infer_bytes(data, 'pairs.csv', roles={'before': 'measurement', 'after': 'measurement'},
+                         disclosure_mode='standard_analytical',
+                         analyses=[dict(method='paired_means', columns=['before', 'after'], null_value=0,
+                                        independence_confirmed=True)])['results'][0]
+    return [result['test']['statistic'], result['test']['p_value'], result['confidence_interval']['lower'],
+            result['confidence_interval']['upper']]
 
 
 def summary(values, records=None):
@@ -39,6 +73,21 @@ def outlier_numbers(outliers):
 class MethodsIndex(unittest.TestCase):
     def test_covers_exactly_the_implemented_methods(self):
         self.assertEqual({method['id'] for method in INDEX['methods']}, set(CALCULATIONS))
+
+    def test_every_method_an_inference_result_names_has_its_entry(self):
+        """A result's method id leads to its entry; an interval-only mean is described under the t test."""
+        from statevidence.inference import REFERENCES
+        self.assertEqual(set(REFERENCES) - {method['id'] for method in INDEX['methods']}, {'one_mean_t_interval'})
+
+    def test_an_inference_result_cites_the_sections_of_its_entry(self):
+        """The section and link a report gives are one of the sources its method's entry was checked against."""
+        from statevidence.inference import BONFERRONI_REFERENCE, REFERENCES
+        entries = {method['id']: method for method in INDEX['methods']}
+        for method, references in [*REFERENCES.items(), ('bonferroni_adjustment', (BONFERRONI_REFERENCE,))]:
+            sources = entries['one_sample_t_test' if method == 'one_mean_t_interval' else method]['sources']
+            for _, section, url in references:
+                with self.subTest(method=method, section=section):
+                    self.assertIn((section, url), {(source['section'], source['url']) for source in sources})
 
     def test_engine_reproduces_every_worked_example(self):
         """The expected values come from exact arithmetic, NumPy 2.5.5, SciPy 1.17.0 and Statsmodels 0.14.6."""

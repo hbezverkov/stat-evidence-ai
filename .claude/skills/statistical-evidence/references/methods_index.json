@@ -4,7 +4,7 @@
     {
       "id": "wilson_interval",
       "name": "Wilson 95% interval for one proportion",
-      "report_fields": ["overall.observed_rate_wilson_95", "groups.*.observed_rate_wilson_95", "a.wilson_95", "b.wilson_95"],
+      "report_fields": ["overall.observed_rate_wilson_95", "groups.*.observed_rate_wilson_95", "a.wilson_95", "b.wilson_95", "results.*.confidence_interval"],
       "use_when": "One rate needs a range that reflects its sample size, including small samples and rates near 0% or 100%.",
       "do_not_use_when": "Judging the difference between two rates. Use the Newcombe interval for that.",
       "assumptions": ["The units are independent.", "The units are a random sample of the group the rate describes.", "Every unit has the same yes/no outcome definition."],
@@ -251,6 +251,429 @@
         "expected": [2.228138851986275],
         "expected_from": "SciPy 1.17.0, t.isf(0.025, 10); the NIST table in section 1.3.6.7.2 gives 2.228.",
         "answer": "2.228 (2.228138851986275 to the precision of the engine)."
+      }
+    },
+    {
+      "id": "one_sample_t_test",
+      "name": "One-sample t interval and t test for a mean",
+      "report_fields": [
+        "results.*.test",
+        "results.*.confidence_interval",
+        "results.*.effect_size",
+        "results.*.assumptions"
+      ],
+      "use_when": "One measurement column, or its count, mean and standard deviation, and a question about its mean: a range of plausible values, or a test against a stated value. Run the infer command with the one_mean method; without a null value the result is the interval only, with the method one_mean_t_interval.",
+      "do_not_use_when": "The values are not independent, such as repeated measurements of the same unit, or a small sample has clear outliers. Two measurements of the same units call for the paired t test.",
+      "assumptions": [
+        "The values are independent: the user confirms it; without that the result is withheld as a decision.",
+        "The values are a random sample of the population the mean describes.",
+        "The mean is approximately normal: from a file, no value beyond the quartile fences at 1.5 interquartile ranges below 30 values, or at 3 from 30 values (D-120); otherwise the user reviews the flagged values first. For summary statistics the user confirms it."
+      ],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.2.2. Are the data consistent with the assumed process mean?",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm",
+          "expected_text": [
+            "7.2.2.",
+            "Are the data consistent with the assumed process mean?",
+            "An illustrative example of the t-test"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "1.3.5.2. Confidence Limits for the Mean",
+          "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm",
+          "expected_text": [
+            "1.3.5.2.",
+            "Confidence Limits for the Mean",
+            "Interval Estimate for Mean"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "19.2 Mathematical model for a mean",
+          "url": "https://openintrostat.github.io/ims/inference-one-mean.html",
+          "expected_text": [
+            "19.2",
+            "Mathematical model for a mean",
+            "One sample t-tests"
+          ],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "A bakery sells 500 g loaves. Ten loaves weigh 498.2, 501.5, 497.9, 499.4, 500.8, 496.7, 499.1, 498.5, 500.2 and 497.6 g. Does the mean weight differ from 500 g?",
+        "inputs": [
+          [
+            498.2,
+            501.5,
+            497.9,
+            499.4,
+            500.8,
+            496.7,
+            499.1,
+            498.5,
+            500.2,
+            497.6
+          ],
+          500
+        ],
+        "expected": [
+          -2.1188811188809775,
+          0.06315227136846949,
+          497.91170508573293,
+          500.0682949142672
+        ],
+        "expected_from": "SciPy 1.17.0, ttest_1samp and its confidence_interval(0.95)",
+        "answer": "Mean 498.99 g, t = -2.12 with 9 degrees of freedom, p = 0.063, 95% interval 497.91 to 500.07 g. Not significant at the 5% level, which does not show that the mean is 500 g: the interval holds values up to 2.1 g below it."
+      }
+    },
+    {
+      "id": "welch_two_sample_t",
+      "name": "Welch's t interval and t test for the difference of two independent means",
+      "report_fields": [
+        "results.*.test",
+        "results.*.confidence_interval",
+        "results.*.effect_size",
+        "results.*.assumptions"
+      ],
+      "use_when": "Two independent groups of a measurement: one column split by a category, or each group's count, mean and standard deviation. The variances need not be equal. Run the infer command with the two_means method.",
+      "do_not_use_when": "The same units are measured twice (use the paired t test), the units are clustered, or a small group has clear outliers.",
+      "assumptions": [
+        "The values are independent within each group, and the groups are independent of each other: the user confirms it.",
+        "The groups are random samples, or the units were assigned to them at random; only random assignment supports a causal reading.",
+        "The mean of each group is approximately normal, by the rule of the one-sample t test.",
+        "The degrees of freedom are the Welch-Satterthwaite value, not the smaller sample size minus 1 (D-119)."
+      ],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "1.3.5.3. Two-Sample t-Test for Equal Means",
+          "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm",
+          "expected_text": [
+            "1.3.5.3.",
+            "Test for Equal Means",
+            "Welch-Satterthwaite"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "20.3 Mathematical model for testing the difference in means; 20.4 Mathematical model for estimating the difference in means",
+          "url": "https://openintrostat.github.io/ims/inference-two-means.html",
+          "expected_text": [
+            "20.3",
+            "Mathematical model for testing the difference in means",
+            "Mathematical model for estimating the difference in means"
+          ],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "Eight bolts from supplier A have tensile strengths of 812, 798, 825, 806, 819, 801, 830 and 815 MPa; ten from supplier B have 790, 842, 768, 811, 856, 779, 801, 823, 795 and 834 MPa. Do the mean strengths differ?",
+        "inputs": [
+          [
+            812,
+            798,
+            825,
+            806,
+            819,
+            801,
+            830,
+            815
+          ],
+          [
+            790,
+            842,
+            768,
+            811,
+            856,
+            779,
+            801,
+            823,
+            795,
+            834
+          ],
+          0
+        ],
+        "expected": [
+          0.3397584589389356,
+          12.265124704175678,
+          0.7397859145654669,
+          -18.081585368148254,
+          24.7815853681483
+        ],
+        "expected_from": "SciPy 1.17.0, ttest_ind(equal_var=False) with its df and confidence_interval(0.95)",
+        "answer": "A minus B is 3.35 MPa, t = 0.34 with 12.27 degrees of freedom, p = 0.74, 95% interval -18.1 to 24.8 MPa. The data cannot tell which supplier is stronger; the interval is wide because B varies much more."
+      }
+    },
+    {
+      "id": "paired_t",
+      "name": "Paired t interval and t test for a mean difference",
+      "report_fields": [
+        "results.*.test",
+        "results.*.confidence_interval",
+        "results.*.effect_size",
+        "results.*.assumptions"
+      ],
+      "use_when": "Two measurement columns of the same units, such as before and after. The differences are the first column minus the second within each record. Run the infer command with the paired_means method.",
+      "do_not_use_when": "The two columns are written in different units, percentages or currencies (the engine asks first), or the pairs are not independent of each other.",
+      "assumptions": [
+        "The pairs are independent of each other: the user confirms it.",
+        "A record with a value missing in either column is left out and counted as pair_incomplete.",
+        "The mean difference is approximately normal, by the rule of the one-sample t test applied to the differences."
+      ],
+      "sources": [
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "21.3 Mathematical model for the mean paired difference",
+          "url": "https://openintrostat.github.io/ims/inference-paired-means.html",
+          "expected_text": [
+            "21.3",
+            "Mathematical model for the mean paired difference",
+            "paired"
+          ],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.2.2. Are the data consistent with the assumed process mean?",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm",
+          "expected_text": [
+            "7.2.2.",
+            "Are the data consistent with the assumed process mean?",
+            "An illustrative example of the t-test"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "Ten runners timed a 5 km run before and after a training block: 27.4, 31.2, 25.8, 29.9, 33.5, 28.1, 30.6, 26.7, 32.0 and 29.3 minutes before; 26.9, 30.1, 25.9, 28.7, 32.4, 27.6, 30.2, 26.1, 31.1 and 28.8 after. Did their times change?",
+        "inputs": [
+          [
+            27.4,
+            31.2,
+            25.8,
+            29.9,
+            33.5,
+            28.1,
+            30.6,
+            26.7,
+            32.0,
+            29.3
+          ],
+          [
+            26.9,
+            30.1,
+            25.9,
+            28.7,
+            32.4,
+            27.6,
+            30.2,
+            26.1,
+            31.1,
+            28.8
+          ]
+        ],
+        "expected": [
+          5.258609836518689,
+          0.0005216959776892807,
+          0.38177833187978316,
+          0.9582216681202167
+        ],
+        "expected_from": "SciPy 1.17.0, ttest_rel and its confidence_interval(0.95)",
+        "answer": "Before minus after is 0.67 minutes on average, t = 5.26 with 9 degrees of freedom, p = 0.0005, 95% interval 0.38 to 0.96 minutes. Times fell, but without a comparison group the training cannot be named as the cause."
+      }
+    },
+    {
+      "id": "one_proportion_exact_test",
+      "name": "Exact binomial test for one proportion",
+      "report_fields": [
+        "results.*.test",
+        "results.*.confidence_interval",
+        "results.*.effect_size"
+      ],
+      "use_when": "A count of successes out of trials is compared with a stated proportion, above all when fewer than 10 successes or failures are expected under it. Up to 10,000 trials.",
+      "do_not_use_when": "More than 10,000 trials: the test is refused; use the score test if its condition holds. The trials are not independent.",
+      "assumptions": [
+        "The trials are independent, with the same probability of success: the user confirms independence.",
+        "The two-sided p-value adds the probabilities of every count no more likely than the one observed, compared as exact integers. Neither indexed source states this rule: it is this project's convention (D-119), the same as SciPy's binomtest, against which it is validated.",
+        "The test is conservative: at the 5% level it rejects a true null value at most 5% of the time, often less."
+      ],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.2.4.1. Confidence intervals",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+          "expected_text": [
+            "7.2.4.1.",
+            "Confidence intervals",
+            "Binomial confidence interval example"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "16.2 Mathematical model for a proportion",
+          "url": "https://openintrostat.github.io/ims/inference-one-prop.html",
+          "expected_text": [
+            "16.2",
+            "Mathematical model for a proportion",
+            "success-failure condition"
+          ],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "A supplier promises at most 2% defective parts. An inspection finds 7 defective among 120 parts. Is that more than the promise would usually give?",
+        "counts": [
+          7,
+          120,
+          0.02
+        ],
+        "expected": [
+          0.010733784668150035
+        ],
+        "expected_from": "SciPy 1.17.0, binomtest(7, 120, 0.02, alternative='greater')",
+        "answer": "5.8% defective (7/120). If the true rate were 2%, 7 or more defectives would occur in 1.1% of such inspections (p = 0.011, one-sided). The expected count is 2.4, too few for the score test."
+      }
+    },
+    {
+      "id": "one_proportion_score_test",
+      "name": "Score test for one proportion",
+      "report_fields": [
+        "results.*.test",
+        "results.*.confidence_interval",
+        "results.*.effect_size"
+      ],
+      "use_when": "A count of successes out of trials is compared with a stated proportion, with at least 10 expected successes and 10 expected failures under that proportion.",
+      "do_not_use_when": "Fewer expected successes or failures: the engine refuses and suggests the exact test.",
+      "assumptions": [
+        "The trials are independent: the user confirms it.",
+        "The condition and the standard error use the stated proportion, not the observed one.",
+        "Its interval is the Wilson interval, the interval that agrees with this test."
+      ],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.2.4. Does the proportion of defectives meet requirements?",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm",
+          "expected_text": [
+            "7.2.4.",
+            "Does the proportion of defectives meet requirements?",
+            "Test statistic based on a normal approximation"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "Introduction to Modern Statistics, 2nd edition (Cetinkaya-Rundel and Hardin)",
+          "section": "16.2 Mathematical model for a proportion",
+          "url": "https://openintrostat.github.io/ims/inference-one-prop.html",
+          "expected_text": [
+            "16.2",
+            "Hypothesis test for a proportion",
+            "success-failure condition"
+          ],
+          "licence": "CC BY-SA 3.0 US. Adapted text must keep that licence, so none is copied here.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "Of 400 customers asked, 172 prefer the new packaging. Does the share differ from 40%?",
+        "counts": [
+          172,
+          400,
+          0.4
+        ],
+        "expected": [
+          1.224744871391588,
+          0.22067136191984715
+        ],
+        "expected_from": "Statsmodels 0.14.6, proportions_ztest(172, 400, 0.4, prop_var=0.4)",
+        "answer": "43% (172/400), z = 1.22, p = 0.22. Not significant at the 5% level, which does not show that the share is 40%."
+      }
+    },
+    {
+      "id": "bonferroni_adjustment",
+      "name": "Bonferroni adjustment of the analyses of one request",
+      "report_fields": [
+        "multiple_comparisons",
+        "results.*.test.adjusted_p_value",
+        "results.*.significance_level",
+        "results.*.confidence_level"
+      ],
+      "use_when": "The user chooses it for a request with several analyses, so that the chance of any false positive among them stays at most the family significance level.",
+      "do_not_use_when": "Power matters more than that guarantee, for example with many tests: Bonferroni is conservative. Holm and false discovery rate methods are not implemented.",
+      "assumptions": [
+        "It holds whatever the dependence between the analyses.",
+        "It counts only the analyses of one request, not other analyses the user has run.",
+        "Each analysis uses the family level divided by the number of analyses; the adjusted p-value is that number times the p-value, at most 1."
+      ],
+      "sources": [
+        {
+          "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+          "section": "7.4.7.3. Bonferroni's method",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm",
+          "expected_text": [
+            "7.4.7.3.",
+            "Bonferroni",
+            "Formula for Bonferroni confidence interval"
+          ],
+          "licence": "No handbook-specific statement found. Joint work of NIST and SEMATECH: cite and paraphrase, do not copy.",
+          "read_for_this_project": true,
+          "checked": "2026-12-16"
+        }
+      ],
+      "worked_example": {
+        "problem": "Three production lines are each checked against a 10% defect rate in one request, with the exact test and the Bonferroni adjustment: 31 of 200, 18 of 150 and 25 of 220 parts are defective. Which lines differ from 10% at a family level of 5%?",
+        "inputs": [
+          [
+            31,
+            200,
+            0.1
+          ],
+          [
+            18,
+            150,
+            0.1
+          ],
+          [
+            25,
+            220,
+            0.1
+          ]
+        ],
+        "expected": [
+          0.039110632469834206,
+          1.0,
+          1.0
+        ],
+        "expected_from": "SciPy 1.17.0, 3 times binomtest(k, n, 0.1).pvalue, at most 1",
+        "answer": "Each test uses the level 0.05/3 = 0.0167. The first line has p = 0.013, adjusted 0.039, below 0.05: evidence that its rate is not 10%. The other two have adjusted p-values of 1."
       }
     }
   ]

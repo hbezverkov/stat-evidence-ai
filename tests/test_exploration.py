@@ -13,6 +13,11 @@ READER = importlib.util.find_spec('openpyxl') is not None or bool(os.environ.get
 
 
 def explore(text_, name='data.csv', **options):
+    """These tests check what is calculated, so they ask for every value: the detailed_local mode with every
+    label column authorized. What each reporting mode withholds is tested in test_disclosure."""
+    labelled = [column for column, role in (options.get('roles') or {}).items() if role in ('category', 'outcome')]
+    options.setdefault('disclosure_mode', 'detailed_local')
+    options.setdefault('authorized_label_columns', labelled)
     return explore_bytes(text_.encode('utf-8'), name, **options)
 
 
@@ -312,7 +317,8 @@ class Workbooks(unittest.TestCase):
                                        row(2, number('A2', '0.1'), text('B2', '7')),
                                        row(3, number('A3', '0.2'), number('B3', '7')),
                                        row(4, number('A4', '0.3'), text('B4', '07')))))
-        report = explore_bytes(data, 'data.xlsx', roles=dict(x='measurement', g='category'))
+        report = explore_bytes(data, 'data.xlsx', roles=dict(x='measurement', g='category'),
+                               disclosure_mode='detailed_local', authorized_label_columns=['g'])
         self.assertEqual(column(report, 'x')['summary']['statistics']['sum'], 0.6)
         labels = column(report, 'g')['summary']
         self.assertEqual(labels['categories'], 2)  # 7 as text and as a number are the same text; 07 is not

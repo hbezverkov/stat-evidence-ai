@@ -244,6 +244,42 @@ Quantile sketches, such as t-digest or KLL, give percentiles within a stated err
 
 Any change of this kind must keep the report identical: the same reports for the measured files and the validation datasets before and after, the limits still checked before the work, and record numbers unchanged. None was made in M2.
 
+## Inference and the reporting modes (M3)
+
+Measured on 2026-12-16 on the machine described in [how it was measured](#how-it-was-measured), with Python 3.14.11, openpyxl 3.1.5 and defusedxml 0.7.1, and the measuring script of M3. That script adds one kind, `infer_large`: three analyses (one mean, two means of two segments, paired means) on the large sales table of 333,332 records, with independence confirmed and outliers reviewed. The existing kinds are unchanged.
+
+**Against the accepted M2 engine.** v0.2.0, the last release, has no `profile`, `explore` or `infer`, so its peaks cannot be measured for these kinds. The comparison is with the engine accepted in M2: commit `0b247cb`, whose skill and engine are identical to the functional baseline `50bcf70` (D-117). The M2 engine and the M3 working tree were measured in turn, M2, M3, M2, M3. Only light work ran on the machine meanwhile, such as test runs of a few seconds. In M3 the exploration runs in the privacy-preserving mode, its new default. The script's four outputs are kept unchanged below a one-line heading: [M2 engine, run 1](../validation/inference-results/m3-performance-head-1.md), [M3, run 1](../validation/inference-results/m3-performance-now-1.md), [M2 engine, run 2](../validation/inference-results/m3-performance-head-2.md) and [M3, run 2](../validation/inference-results/m3-performance-now-2.md).
+
+| Kind | M2 engine: peaks | M3: peaks | M2 engine: times | M3: times |
+|---|---|---|---|---|
+| numbers | 317, 317 MiB | 317, 317 MiB | 9.87, 9.65 s | 9.75, 9.77 s |
+| distinct_text | 270, 269 MiB | 270, 268 MiB | 7.22, 7.31 s | 7.24, 7.30 s |
+| many_columns | 153, 153 MiB | 154, 153 MiB | 8.09, 8.16 s | 8.03, 8.25 s |
+| mixed | 226, 226 MiB | 226, 226 MiB | 8.02, 8.01 s | 7.97, 8.03 s |
+| workbook_numbers | 410, 408 MiB | 408, 408 MiB | 20.15, 20.21 s | 20.36, 20.43 s |
+| workbook_distinct_text | 270, 269 MiB | 270, 269 MiB | 21.47, 23.32 s | 21.44, 21.38 s |
+| workbook_many_columns | 195, 195 MiB | 195, 195 MiB | 15.94, 15.48 s | 15.41, 15.48 s |
+| styles part, default limits (refused) | 50, 50 MiB | 50, 50 MiB | 0.01, 0.01 s | 0.01, 0.01 s |
+| styles part at the element limit | 345, 345 MiB | 345, 345 MiB | 3.56, 3.58 s | 3.54, 3.58 s |
+| styles part beyond the element limit (refused) | 50, 50 MiB | 50, 50 MiB | 0.27, 0.28 s | 0.27, 0.28 s |
+| shared strings at the limit | 356, 357 MiB | 356, 357 MiB | 8.61, 8.67 s | 8.69, 8.91 s |
+| shared strings beyond the limit (refused) | 50, 50 MiB | 50, 50 MiB | 1.15, 1.17 s | 1.15, 1.15 s |
+| all limits at once | 516, 516 MiB | 516, 516 MiB | 40.57, 40.85 s | 41.09, 40.79 s |
+| explore_small | 51, 50 MiB | 50, 51 MiB | 0.01, 0.01 s | 0.01, 0.01 s |
+| explore_medium | 50, 50 MiB | 50, 50 MiB | 0.44, 0.45 s | 0.44, 0.44 s |
+| explore_large | 304, 304 MiB | 304, 304 MiB | 14.99, 15.11 s | 15.01, 17.70 s |
+| explore_wide | 291, 291 MiB | 291, 291 MiB | 20.97, 20.87 s | 21.04, 20.96 s |
+| explore_high_cardinality | 269, 269 MiB | 269, 268 MiB | 15.58, 15.77 s | 15.73, 15.68 s |
+| explore_grouped | 304, 304 MiB | 304, 304 MiB | 16.46, 16.44 s | 16.42, 16.39 s |
+| explore_missing_heavy | 346, 347 MiB | 346, 347 MiB | 12.47, 12.46 s | 12.40, 12.34 s |
+| explore_workbook | 381, 380 MiB | 381, 381 MiB | 34.09, 34.19 s | 34.25, 33.95 s |
+| infer_large (new) | – | 315, 314 MiB | – | 12.62, 12.49 s |
+
+- **Criterion 1, memory regression: met** against the M2 engine. No peak of M3 exceeds the M2 engine's by more than 1 MiB, within the spread of 2 MiB.
+- **Criterion 3, time compared: no slowdown beyond the spread.** With two runs each, the median is their mean. The largest difference, explore_large, is 1.3 s, less than the 2.7 s between M3's own two runs of that file. Two runs are few; this comparison would not detect a small slowdown.
+- **Criterion 2** is still not met, by the two refusals that M3 did not change (D-114).
+- **Inference.** Three analyses of a table of 2,000,000 cells take 12.5 s at a peak of 315 MiB, about 10 MiB above the exploration of the same table. Most of the time is reading and profiling the file. Without a file, an analysis of summaries or counts takes milliseconds. The exception is the exact binomial test, whose exact sums grow with the number of trials and the digits of the null value: 2.16 s for 10,000 trials and a null value of 17 digits, and 43 s for a request of 20 such analyses (K-51). With a null value of 0.5 or 0.3, the same test took 0.015 s and 0.056 s.
+
 ## Limits
 
 | Limit | Default | Why this value |

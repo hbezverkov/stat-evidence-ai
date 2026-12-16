@@ -24,7 +24,7 @@ The code to review is the proposed M2 functional baseline, commit [`50bcf705ab7d
 | 7 | **The statistical assumptions** of each implemented method: the definitions of percentiles, standard deviations and outlier fences in the exploration report; the conditions of the tests of v0.2.0 | [Method registry](../v0.3.0/method-registry.md); `.claude/skills/statistical-evidence/references/methods.md` | Are the definitions stated and conventional? Does the engine say which assumptions it checked and which only the user can confirm? |
 | 8 | **The numerical tolerances**: 1e-12 relative against exact or 50-digit references; 1e-9 relative against another library, or 1e-12 absolute near zero; a third reference decides when two disagree; steps back between neighbouring doubles of at most 9.6e-14 | `validate_statistics.py`; [verification strategy](../v0.3.0/verification-strategy.md) | Are these tolerances appropriate for business and engineering use? Are any too loose for a value the product reports? |
 | 9 | **The security controls**: limits checked before work, workbook inspection without opening, refusal of macros, external links, data connections and embedded objects (K-40), formula-like cells, encodings never guessed | [Security verification](../v0.3.0/security-verification.md), including what is not verified | Are the controls complete for a file uploaded by an untrusted person? What should a penetration test or fuzzing cover? |
-| 10 | **The residual risks** | [Risk register](../v0.3.0/risk-register.md), K-19 to K-46 | Is any risk missing or rated too low? |
+| 10 | **The residual risks** | [Risk register](../v0.3.0/risk-register.md), K-19 to K-51 | Is any risk missing or rated too low? |
 
 ## How to reproduce the evidence
 
@@ -51,15 +51,17 @@ Python 3.14 from the repository root, on the commit under review. `requirements/
 
 ### Added for M3 (D-115)
 
-The package is prepared as the development goes, not only before a release. The review's scope also covers the following, and the evidence for each is added here as M3 builds it:
+The package is prepared as the development goes, not only before a release. The review's scope also covers the following. M3 is built; the evidence is on the branch in local commits, and CI has not run it yet:
 
-| # | Item | Evidence, once built |
+| # | Item | Evidence |
 |---|---|---|
-| 11 | **Statistical method correctness** of every M3 method: the t intervals and tests for one mean, two independent means (Welch) and paired means; the exact and score methods for one proportion; the effect sizes | The M3 validation record and its references |
-| 12 | **Numerical stability**: the t quantiles at small degrees of freedom, the Welch–Satterthwaite degrees of freedom, cancellation in variances and differences | The M3 validation record |
-| 13 | **Confidence intervals**: coverage and the definition of each interval | The M3 validation record |
-| 14 | **Hypothesis tests**: hypotheses, sidedness, p-values and the rule at the significance level | The M3 validation record |
-| 15 | **Statistical interpretation**: what each report says and never says, such as treating a failure to reject as equality, significance as importance, or association as cause | The interpretation rules of the skill and the report contract |
+| 11 | **Statistical method correctness** of every M3 method: the t intervals and tests for one mean, two independent means (Welch) and paired means; the exact and score methods for one proportion; the effect sizes | [M3 inference validation](m3-inference-validation.md); the methods' entries in `references/methods_index.json` and their sources; `inference_methods.py` |
+| 12 | **Numerical stability**: the t quantiles at small degrees of freedom, the Welch–Satterthwaite degrees of freedom, cancellation in variances and differences | [M3 inference validation](m3-inference-validation.md): exact fractions for every mean, variance and degree of freedom, and 62 cases where SciPy lost digits and the engine did not ([run 2](m3-inference-validation.md#run-2-no-failures)) |
+| 13 | **Confidence intervals**: coverage and the definition of each interval | [M3 inference validation](m3-inference-validation.md): t coverage simulations against criteria set before the run; Wilson coverage reported, not judged |
+| 14 | **Hypothesis tests**: hypotheses, sidedness, p-values and the rule at the significance level | [M3 inference validation](m3-inference-validation.md): the exact test's size over every count; the score test's size, which exceeds 5% in 7 of 21 cells; the two-sided rule of the exact test, a convention of this project (D-119) |
+| 15 | **Statistical interpretation**: what each report says and never says, such as treating a failure to reject as equality, significance as importance, or association as cause | The interpretation rules of the skill and the report contract: `interpretation` in `inference-1.0.0.schema.json`, `tests/test_inference.py`, the `infer` step of `SKILL.md`. Not evaluated with Claude |
+| 16 | **The reporting modes of ADR-17** (added by engineering in M3, D-121): what the privacy-preserving mode withholds, the threshold of 10, complementary suppression, and the eight limits the report states | [ADR-17](../v0.3.0/architecture.md#adr-17-labels-and-statistics-in-exploration-reports), `disclosure.py`, `tests/test_disclosure.py`, risk K-50. Is any disclosure route missing from the stated limits? |
+| 17 | **The 69 equivalence arguments added in M3** (D-126): 39 for `inference.py`, 21 `inference_methods.py`, 5 `disclosure.py`, 2 `interface.py`, 2 `analyze.py`, all `equivalent`. 3 earlier entries were removed as stale, 2 of `interface.py` and 1 of `analyze.py`, and the arguments of 2 other entries of `analyze.py` were corrected; the file holds 269. 34 rest on a closed set of values, such as the methods or the alternatives, of which the mutated comparison selects the same members; four rest on the rounding of the ends of the Wilson interval, and two on the zero weights of the exact test; the rest on the identity of types, lists of one element, values never read, counts of at least one, and ranges checked earlier | `equivalent_mutants.json`; the [M3 mutation records](mutation-records.md#m3-risk-based-round). Is each argument true for every input the engine accepts? Review the six arithmetic arguments in full |
 
 ## Effort
 

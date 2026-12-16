@@ -1,0 +1,962 @@
+{
+  "environment": {
+    "python": "3.14.11",
+    "system": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.17.0",
+    "statsmodels": "0.14.6"
+  },
+  "seed": 20261216,
+  "seconds": 251.2,
+  "seconds_by_step": {
+    "one mean": 1.3,
+    "paired": 1.7,
+    "Welch": 2.0,
+    "summaries": 2.3,
+    "one proportion": 27.2,
+    "t coverage": 216.5,
+    "exact and score sizes": 0.2,
+    "Wilson coverage": 0.0
+  },
+  "result_statuses": {
+    "reported": 1550,
+    "not_computable": 1
+  },
+  "comparisons": 15116,
+  "comparisons_by_family": {
+    "one mean estimate vs exact": 250,
+    "one mean standard error vs exact": 250,
+    "one mean degrees of freedom vs exact": 250,
+    "one mean statistic vs exact": 250,
+    "one mean critical value vs SciPy": 250,
+    "one mean p-value vs SciPy": 244,
+    "one mean interval lower vs SciPy quantile": 250,
+    "one mean interval upper vs SciPy quantile": 250,
+    "one mean p-value end to end vs SciPy": 223,
+    "one mean interval lower end to end vs SciPy": 223,
+    "one mean interval upper end to end vs SciPy": 223,
+    "one mean p-value below the smallest double": 6,
+    "paired estimate vs exact": 250,
+    "paired standard error vs exact": 250,
+    "paired degrees of freedom vs exact": 250,
+    "paired statistic vs exact": 250,
+    "paired critical value vs SciPy": 250,
+    "paired p-value vs SciPy": 245,
+    "paired interval lower vs SciPy quantile": 250,
+    "paired interval upper vs SciPy quantile": 250,
+    "paired p-value end to end vs SciPy": 232,
+    "paired interval lower end to end vs SciPy": 232,
+    "paired interval upper end to end vs SciPy": 232,
+    "paired p-value below the smallest double": 5,
+    "Welch degrees of freedom end to end vs SciPy": 248,
+    "Welch estimate vs exact": 250,
+    "Welch standard error vs exact": 250,
+    "Welch degrees of freedom vs exact": 250,
+    "Welch statistic vs exact": 250,
+    "Welch critical value vs SciPy": 250,
+    "Welch p-value vs SciPy": 248,
+    "Welch interval lower vs SciPy quantile": 250,
+    "Welch interval upper vs SciPy quantile": 250,
+    "Welch p-value end to end vs SciPy": 235,
+    "Welch interval lower end to end vs SciPy": 235,
+    "Welch interval upper end to end vs SciPy": 235,
+    "Welch p-value below the smallest double": 2,
+    "Welch from summaries estimate vs exact": 250,
+    "Welch from summaries standard error vs exact": 250,
+    "Welch from summaries degrees of freedom vs exact": 250,
+    "Welch from summaries statistic vs exact": 250,
+    "Welch from summaries critical value vs SciPy": 250,
+    "Welch from summaries p-value vs SciPy": 247,
+    "Welch from summaries interval lower vs SciPy quantile": 250,
+    "Welch from summaries interval upper vs SciPy quantile": 250,
+    "Welch from summaries p-value end to end vs SciPy": 250,
+    "one mean from a summary estimate vs exact": 249,
+    "one mean from a summary standard error vs exact": 249,
+    "one mean from a summary degrees of freedom vs exact": 249,
+    "one mean from a summary statistic vs exact": 249,
+    "one mean from a summary critical value vs SciPy": 249,
+    "one mean from a summary p-value vs SciPy": 244,
+    "one mean from a summary interval lower vs SciPy quantile": 249,
+    "one mean from a summary interval upper vs SciPy quantile": 249,
+    "Welch from summaries p-value below the smallest double": 3,
+    "one mean from a summary p-value below the smallest double": 5,
+    "score test refusal below 10 expected": 199,
+    "proportion estimate vs exact": 301,
+    "Wilson critical value vs SciPy": 301,
+    "Wilson lower limit vs 60-digit reference": 198,
+    "Wilson lower limit vs Statsmodels": 198,
+    "Wilson upper limit vs 60-digit reference": 200,
+    "Wilson upper limit vs Statsmodels": 200,
+    "exact test p-value vs exact sums": 240,
+    "exact test p-value vs SciPy": 240,
+    "Wilson upper limit left out of a one-sided interval": 101,
+    "Wilson lower limit left out of a one-sided interval": 103,
+    "score statistic vs exact": 56,
+    "score statistic vs Statsmodels": 56,
+    "score p-value vs SciPy": 54,
+    "score p-value vs Statsmodels": 54,
+    "exact test p-value below the smallest double": 5,
+    "score p-value below the smallest double": 2,
+    "exact test size at most 0.05": 48
+  },
+  "largest_difference": {
+    "Welch critical value vs SciPy": {
+      "difference": "6.09e-15",
+      "case": "Welch, n=(14, 3), case 64"
+    },
+    "Welch degrees of freedom end to end vs SciPy": {
+      "difference": "7.47e-10",
+      "case": "Welch, n=(4, 4), case 76"
+    },
+    "Welch degrees of freedom vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch, n=(154, 2), case 0"
+    },
+    "Welch estimate vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch, n=(154, 2), case 0"
+    },
+    "Welch from summaries critical value vs SciPy": {
+      "difference": "4.52e-15",
+      "case": "Welch summaries [{'n': 37, 'mean': -20.8563, 'standard_deviation': 2.9}, {'n': 18, 'mean': 0.89, 'standard_deviation': 7.25}], case 11"
+    },
+    "Welch from summaries degrees of freedom vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch summaries [{'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, {'n': 4, 'mean': -27.21, 'standard_deviation': 19.557}], case 0"
+    },
+    "Welch from summaries estimate vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch summaries [{'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, {'n': 4, 'mean': -27.21, 'standard_deviation': 19.557}], case 0"
+    },
+    "Welch from summaries interval lower vs SciPy quantile": {
+      "difference": "1.14e-15",
+      "case": "Welch summaries [{'n': 2, 'mean': -11.93, 'standard_deviation': 14.3}, {'n': 5, 'mean': 0.05, 'standard_deviation': 7.5}], case 85"
+    },
+    "Welch from summaries interval upper vs SciPy quantile": {
+      "difference": "2.51e-15",
+      "case": "Welch summaries [{'n': 13, 'mean': 28.8, 'standard_deviation': 12.8}, {'n': 5, 'mean': 25.01, 'standard_deviation': 9.4}], case 15"
+    },
+    "Welch from summaries p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "Welch summaries [{'n': 265, 'mean': 25.7, 'standard_deviation': 0.14}, {'n': 330, 'mean': -37.7957, 'standard_deviation': 3.7788}], case 6"
+    },
+    "Welch from summaries p-value end to end vs SciPy": {
+      "difference": "1.08e-13",
+      "case": "Welch summaries [{'n': 166, 'mean': 50.61, 'standard_deviation': 12.2717}, {'n': 208, 'mean': -9.0, 'standard_deviation': 0.5696}], case 227"
+    },
+    "Welch from summaries p-value vs SciPy": {
+      "difference": "3.24e-14",
+      "case": "Welch summaries [{'n': 226, 'mean': 37.901, 'standard_deviation': 18.5646}, {'n': 26, 'mean': -35.67, 'standard_deviation': 1.7}], case 186"
+    },
+    "Welch from summaries standard error vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch summaries [{'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, {'n': 4, 'mean': -27.21, 'standard_deviation': 19.557}], case 0"
+    },
+    "Welch from summaries statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch summaries [{'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, {'n': 4, 'mean': -27.21, 'standard_deviation': 19.557}], case 0"
+    },
+    "Welch interval lower end to end vs SciPy": {
+      "difference": "1.10e-12",
+      "case": "Welch, n=(285, 2), case 233"
+    },
+    "Welch interval lower vs SciPy quantile": {
+      "difference": "6.23e-15",
+      "case": "Welch, n=(14, 3), case 64"
+    },
+    "Welch interval upper end to end vs SciPy": {
+      "difference": "1.82e-13",
+      "case": "Welch, n=(3, 4), case 201"
+    },
+    "Welch interval upper vs SciPy quantile": {
+      "difference": "3.74e-15",
+      "case": "Welch, n=(3, 15), case 122"
+    },
+    "Welch p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "Welch, n=(285, 2), case 233"
+    },
+    "Welch p-value end to end vs SciPy": {
+      "difference": "2.78e-10",
+      "case": "Welch, n=(209, 34), case 137"
+    },
+    "Welch p-value vs SciPy": {
+      "difference": "2.52e-14",
+      "case": "Welch, n=(13, 4), case 162"
+    },
+    "Welch standard error vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch, n=(154, 2), case 0"
+    },
+    "Welch statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "Welch, n=(154, 2), case 0"
+    },
+    "Wilson critical value vs SciPy": {
+      "difference": "1.91e-16",
+      "case": "exact, k=0, n=12, p0=0.62, greater, alpha=0.01, case 6"
+    },
+    "Wilson lower limit vs 60-digit reference": {
+      "difference": "2.16e-16",
+      "case": "exact, k=4, n=5, p0=0.5, greater, alpha=0.1, case 97"
+    },
+    "Wilson lower limit vs Statsmodels": {
+      "difference": "5.08e-16",
+      "case": "exact, k=4, n=5, p0=0.5, greater, alpha=0.01, case 353"
+    },
+    "Wilson upper limit vs 60-digit reference": {
+      "difference": "1.54e-16",
+      "case": "score, k=54, n=90, p0=0.5, two_sided, alpha=0.01, case 197"
+    },
+    "Wilson upper limit vs Statsmodels": {
+      "difference": "4.48e-16",
+      "case": "exact, k=0, n=82, p0=0.03, less, alpha=0.01, case 61"
+    },
+    "exact test p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "exact, k=0, n=588, p0=0.97, less, alpha=0.1, case 30"
+    },
+    "exact test p-value vs SciPy": {
+      "difference": "1.91e-13",
+      "case": "exact, k=231, n=438, p0=0.97, two_sided, alpha=0.05, case 382"
+    },
+    "exact test p-value vs exact sums": {
+      "difference": "0.00e+00",
+      "case": "exact, k=2, n=2, p0=0.97, two_sided, alpha=0.01, case 2"
+    },
+    "one mean critical value vs SciPy": {
+      "difference": "2.01e-15",
+      "case": "one mean, n=115, case 75"
+    },
+    "one mean degrees of freedom vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean, n=3, case 0"
+    },
+    "one mean estimate vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean, n=3, case 0"
+    },
+    "one mean from a summary critical value vs SciPy": {
+      "difference": "6.39e-15",
+      "case": "one mean summary {'n': 13, 'mean': 28.8, 'standard_deviation': 12.8}, case 15"
+    },
+    "one mean from a summary degrees of freedom vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean summary {'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, case 0"
+    },
+    "one mean from a summary estimate vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean summary {'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, case 0"
+    },
+    "one mean from a summary interval lower vs SciPy quantile": {
+      "difference": "1.19e-15",
+      "case": "one mean summary {'n': 2, 'mean': -21.68, 'standard_deviation': 18.14}, case 44"
+    },
+    "one mean from a summary interval upper vs SciPy quantile": {
+      "difference": "1.62e-15",
+      "case": "one mean summary {'n': 7, 'mean': -17.0, 'standard_deviation': 5.3}, case 243"
+    },
+    "one mean from a summary p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "one mean summary {'n': 265, 'mean': 25.7, 'standard_deviation': 0.14}, case 6"
+    },
+    "one mean from a summary p-value vs SciPy": {
+      "difference": "8.34e-14",
+      "case": "one mean summary {'n': 290, 'mean': 0.0, 'standard_deviation': 4.748}, case 229"
+    },
+    "one mean from a summary standard error vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean summary {'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, case 0"
+    },
+    "one mean from a summary statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean summary {'n': 5, 'mean': -17.6, 'standard_deviation': 7.545}, case 0"
+    },
+    "one mean interval lower end to end vs SciPy": {
+      "difference": "1.59e-15",
+      "case": "one mean, n=115, case 75"
+    },
+    "one mean interval lower vs SciPy quantile": {
+      "difference": "1.72e-15",
+      "case": "one mean, n=115, case 75"
+    },
+    "one mean interval upper end to end vs SciPy": {
+      "difference": "1.25e-15",
+      "case": "one mean, n=2, case 60"
+    },
+    "one mean interval upper vs SciPy quantile": {
+      "difference": "1.15e-15",
+      "case": "one mean, n=2, case 152"
+    },
+    "one mean p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "one mean, n=377, case 38"
+    },
+    "one mean p-value end to end vs SciPy": {
+      "difference": "1.95e-11",
+      "case": "one mean, n=23, case 92"
+    },
+    "one mean p-value vs SciPy": {
+      "difference": "8.62e-14",
+      "case": "one mean, n=78, case 203"
+    },
+    "one mean standard error vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean, n=3, case 0"
+    },
+    "one mean statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "one mean, n=3, case 0"
+    },
+    "paired critical value vs SciPy": {
+      "difference": "6.39e-15",
+      "case": "paired, n=13, case 193"
+    },
+    "paired degrees of freedom vs exact": {
+      "difference": "0.00e+00",
+      "case": "paired, n=4, case 0"
+    },
+    "paired estimate vs exact": {
+      "difference": "0.00e+00",
+      "case": "paired, n=4, case 0"
+    },
+    "paired interval lower end to end vs SciPy": {
+      "difference": "1.65e-13",
+      "case": "paired, n=126, case 138"
+    },
+    "paired interval lower vs SciPy quantile": {
+      "difference": "5.15e-15",
+      "case": "paired, n=20, case 167"
+    },
+    "paired interval upper end to end vs SciPy": {
+      "difference": "8.66e-13",
+      "case": "paired, n=3, case 62"
+    },
+    "paired interval upper vs SciPy quantile": {
+      "difference": "1.73e-15",
+      "case": "paired, n=265, case 158"
+    },
+    "paired p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "paired, n=392, case 15"
+    },
+    "paired p-value end to end vs SciPy": {
+      "difference": "1.64e-12",
+      "case": "paired, n=3, case 62"
+    },
+    "paired p-value vs SciPy": {
+      "difference": "8.14e-14",
+      "case": "paired, n=116, case 146"
+    },
+    "paired standard error vs exact": {
+      "difference": "0.00e+00",
+      "case": "paired, n=4, case 0"
+    },
+    "paired statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "paired, n=4, case 0"
+    },
+    "score p-value below the smallest double": {
+      "difference": "0.00e+00",
+      "case": "score, k=203, n=418, p0=0.03, two_sided, alpha=0.05, case 92"
+    },
+    "score p-value vs SciPy": {
+      "difference": "1.51e-13",
+      "case": "score, k=98, n=391, p0=0.03, two_sided, alpha=0.01, case 204"
+    },
+    "score p-value vs Statsmodels": {
+      "difference": "2.46e-13",
+      "case": "score, k=89, n=89, p0=0.123456789, two_sided, alpha=0.1, case 295"
+    },
+    "score statistic vs Statsmodels": {
+      "difference": "8.17e-16",
+      "case": "score, k=261, n=554, p0=0.5, two_sided, alpha=0.1, case 50"
+    },
+    "score statistic vs exact": {
+      "difference": "0.00e+00",
+      "case": "score, k=0, n=572, p0=0.123456789, less, alpha=0.1, case 13"
+    }
+  },
+  "scipy_disagreements_decided_by_reference": [
+    {
+      "case": "one mean end to end: one mean, n=4, case 9",
+      "scipy_statistic_vs_exact": 2.5841339763083603e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=4, case 18",
+      "scipy_statistic_vs_exact": 1.7986851390033633e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=4, case 33",
+      "scipy_statistic_vs_exact": 7.889741772966011e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=23, case 34",
+      "scipy_statistic_vs_exact": 6.158223634841445e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=3, case 48",
+      "scipy_statistic_vs_exact": 5.8307569740546336e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 68",
+      "scipy_statistic_vs_exact": 3.496439710043323e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=3, case 72",
+      "scipy_statistic_vs_exact": 2.8016403185073675e-08,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 87",
+      "scipy_statistic_vs_exact": 3.688716235812905e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 88",
+      "scipy_statistic_vs_exact": 1.1008612746382261e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 101",
+      "scipy_statistic_vs_exact": 1.405883934418063e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=3, case 104",
+      "scipy_statistic_vs_exact": 4.107649135733408e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=17, case 105",
+      "scipy_statistic_vs_exact": 1.7145342137742675e-07,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=3, case 117",
+      "scipy_statistic_vs_exact": 7.657102393899902e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=5, case 133",
+      "scipy_statistic_vs_exact": 3.1653055601893466e-08,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=35, case 137",
+      "scipy_statistic_vs_exact": 1.4577304651155808e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=4, case 145",
+      "scipy_statistic_vs_exact": 5.5185210739537135e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=90, case 151",
+      "scipy_statistic_vs_exact": 6.446279194579595e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=4, case 156",
+      "scipy_statistic_vs_exact": 4.735472665397933e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 159",
+      "scipy_statistic_vs_exact": 3.3475070378711234e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=26, case 175",
+      "scipy_statistic_vs_exact": 6.186926952551875e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=5, case 186",
+      "scipy_statistic_vs_exact": 2.938755993492104e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=176, case 202",
+      "scipy_statistic_vs_exact": 3.176833667496045e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=25, case 213",
+      "scipy_statistic_vs_exact": 8.506351128540543e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=5, case 217",
+      "scipy_statistic_vs_exact": 1.1712435296280398e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 238",
+      "scipy_statistic_vs_exact": 2.1737063317138938e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=4, case 245",
+      "scipy_statistic_vs_exact": 1.4139988704502013e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "one mean end to end: one mean, n=2, case 248",
+      "scipy_statistic_vs_exact": 2.360318696805155e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 30",
+      "scipy_statistic_vs_exact": 4.0407278418941336e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 43",
+      "scipy_statistic_vs_exact": 3.142776546880489e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=22, case 44",
+      "scipy_statistic_vs_exact": 1.2961188166233744e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=23, case 49",
+      "scipy_statistic_vs_exact": 6.844724163682661e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=4, case 54",
+      "scipy_statistic_vs_exact": 1.0528929918196199e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 70",
+      "scipy_statistic_vs_exact": 6.824756809631534e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=4, case 73",
+      "scipy_statistic_vs_exact": 5.1696101166585704e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=4, case 94",
+      "scipy_statistic_vs_exact": 5.76620159086398e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 102",
+      "scipy_statistic_vs_exact": 1.8579486543202047e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 105",
+      "scipy_statistic_vs_exact": 2.5624833402572597e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=179, case 132",
+      "scipy_statistic_vs_exact": 3.55190568004827e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=3, case 155",
+      "scipy_statistic_vs_exact": 4.7244357103442804e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=38, case 165",
+      "scipy_statistic_vs_exact": 1.4970730905067547e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 197",
+      "scipy_statistic_vs_exact": 5.52124091847624e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=4, case 201",
+      "scipy_statistic_vs_exact": 4.896980635922124e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=5, case 207",
+      "scipy_statistic_vs_exact": 4.888809255195407e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=2, case 237",
+      "scipy_statistic_vs_exact": 1.1447898028057538e-11,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "paired end to end: paired, n=4, case 245",
+      "scipy_statistic_vs_exact": 1.4616562070825584e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 5), case 8",
+      "scipy_statistic_vs_exact": 5.4544902937505425e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(5, 4), case 47",
+      "scipy_statistic_vs_exact": 1.6788582399584953e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 3), case 61",
+      "scipy_statistic_vs_exact": 7.184204904450529e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 227), case 71",
+      "scipy_statistic_vs_exact": 3.2648855541880353e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 4), case 76",
+      "scipy_statistic_vs_exact": 5.535532511584155e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(5, 3), case 133",
+      "scipy_statistic_vs_exact": 1.0729240400933302e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(2, 2), case 136",
+      "scipy_statistic_vs_exact": 1.2471656145449313e-10,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch degrees of freedom end to end: Welch, n=(4, 5), case 142",
+      "engine_vs_scipy": 2.534629748984052e-09,
+      "engine_vs_reference": 0.0,
+      "scipy_vs_reference": 2.5346297554084e-09
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 5), case 142",
+      "scipy_statistic_vs_exact": 2.4080551235196686e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 2), case 148",
+      "scipy_statistic_vs_exact": 1.6023667168860945e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(2, 5), case 149",
+      "scipy_statistic_vs_exact": 5.541885245713252e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(13, 4), case 162",
+      "scipy_statistic_vs_exact": 1.0137683500260644e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch degrees of freedom end to end: Welch, n=(4, 5), case 189",
+      "engine_vs_scipy": 1.460827610209884e-09,
+      "engine_vs_reference": 0.0,
+      "scipy_vs_reference": 1.4608276123439012e-09
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 5), case 189",
+      "scipy_statistic_vs_exact": 2.550778795471548e-09,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(2, 4), case 199",
+      "scipy_statistic_vs_exact": 8.090272699882859e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(4, 4), case 236",
+      "scipy_statistic_vs_exact": 1.1548841431035987e-12,
+      "engine_statistic_vs_exact": 0.0
+    },
+    {
+      "case": "Welch end to end: Welch, n=(189, 20), case 248",
+      "scipy_statistic_vs_exact": 1.4534298119113195e-12,
+      "engine_statistic_vs_exact": 0.0
+    }
+  ],
+  "simulations": {
+    "one-sample t, n=3": {
+      "replicates": 10000,
+      "coverage": 0.9486,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "one-sample t, n=10": {
+      "replicates": 10000,
+      "coverage": 0.9498,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "one-sample t, n=30": {
+      "replicates": 10000,
+      "coverage": 0.9512,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "Welch, n=5 and 15, sd=1 and 3": {
+      "replicates": 10000,
+      "coverage": 0.9494,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "Welch, n=10 and 10, sd=1 and 1": {
+      "replicates": 10000,
+      "coverage": 0.9485,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "Welch, n=30 and 8, sd=1 and 4": {
+      "replicates": 10000,
+      "coverage": 0.951,
+      "monte_carlo_standard_error": 0.00218,
+      "allowed_distance": 0.00654,
+      "interval_and_test_disagree": 0,
+      "passed": true
+    },
+    "test sizes at the 5% level, exact over every count": {
+      "n=10, p0=0.05, two_sided": {
+        "exact": 0.0115,
+        "score": null
+      },
+      "n=10, p0=0.05, greater": {
+        "exact": 0.0115,
+        "score": null
+      },
+      "n=10, p0=0.05, less": {
+        "exact": 0.0,
+        "score": null
+      },
+      "n=10, p0=0.2, two_sided": {
+        "exact": 0.03279,
+        "score": null
+      },
+      "n=10, p0=0.2, greater": {
+        "exact": 0.03279,
+        "score": null
+      },
+      "n=10, p0=0.2, less": {
+        "exact": 0.0,
+        "score": null
+      },
+      "n=10, p0=0.5, two_sided": {
+        "exact": 0.02148,
+        "score": null
+      },
+      "n=10, p0=0.5, greater": {
+        "exact": 0.01074,
+        "score": null
+      },
+      "n=10, p0=0.5, less": {
+        "exact": 0.01074,
+        "score": null
+      },
+      "n=10, p0=0.73, two_sided": {
+        "exact": 0.02872,
+        "score": null
+      },
+      "n=10, p0=0.73, greater": {
+        "exact": 0.04298,
+        "score": null
+      },
+      "n=10, p0=0.73, less": {
+        "exact": 0.02872,
+        "score": null
+      },
+      "n=25, p0=0.05, two_sided": {
+        "exact": 0.03409,
+        "score": null
+      },
+      "n=25, p0=0.05, greater": {
+        "exact": 0.03409,
+        "score": null
+      },
+      "n=25, p0=0.05, less": {
+        "exact": 0.0,
+        "score": null
+      },
+      "n=25, p0=0.2, two_sided": {
+        "exact": 0.04472,
+        "score": null
+      },
+      "n=25, p0=0.2, greater": {
+        "exact": 0.04677,
+        "score": null
+      },
+      "n=25, p0=0.2, less": {
+        "exact": 0.02739,
+        "score": null
+      },
+      "n=25, p0=0.5, two_sided": {
+        "exact": 0.04329,
+        "score": 0.04329
+      },
+      "n=25, p0=0.5, greater": {
+        "exact": 0.02164,
+        "score": 0.05388
+      },
+      "n=25, p0=0.5, less": {
+        "exact": 0.02164,
+        "score": 0.05388
+      },
+      "n=25, p0=0.73, two_sided": {
+        "exact": 0.03958,
+        "score": null
+      },
+      "n=25, p0=0.73, greater": {
+        "exact": 0.01964,
+        "score": null
+      },
+      "n=25, p0=0.73, less": {
+        "exact": 0.01994,
+        "score": null
+      },
+      "n=60, p0=0.05, two_sided": {
+        "exact": 0.02969,
+        "score": null
+      },
+      "n=60, p0=0.05, greater": {
+        "exact": 0.02969,
+        "score": null
+      },
+      "n=60, p0=0.05, less": {
+        "exact": 0.04607,
+        "score": null
+      },
+      "n=60, p0=0.2, two_sided": {
+        "exact": 0.03417,
+        "score": 0.03417
+      },
+      "n=60, p0=0.2, greater": {
+        "exact": 0.0427,
+        "score": 0.0427
+      },
+      "n=60, p0=0.2, less": {
+        "exact": 0.03084,
+        "score": 0.03084
+      },
+      "n=60, p0=0.5, two_sided": {
+        "exact": 0.02734,
+        "score": 0.05189
+      },
+      "n=60, p0=0.5, greater": {
+        "exact": 0.04623,
+        "score": 0.04623
+      },
+      "n=60, p0=0.5, less": {
+        "exact": 0.04623,
+        "score": 0.04623
+      },
+      "n=60, p0=0.73, two_sided": {
+        "exact": 0.04074,
+        "score": 0.05785
+      },
+      "n=60, p0=0.73, greater": {
+        "exact": 0.04389,
+        "score": 0.04389
+      },
+      "n=60, p0=0.73, less": {
+        "exact": 0.03672,
+        "score": 0.06472
+      },
+      "n=150, p0=0.05, two_sided": {
+        "exact": 0.03684,
+        "score": null
+      },
+      "n=150, p0=0.05, greater": {
+        "exact": 0.03852,
+        "score": null
+      },
+      "n=150, p0=0.05, less": {
+        "exact": 0.01815,
+        "score": null
+      },
+      "n=150, p0=0.2, two_sided": {
+        "exact": 0.04105,
+        "score": 0.05166
+      },
+      "n=150, p0=0.2, greater": {
+        "exact": 0.04458,
+        "score": 0.04458
+      },
+      "n=150, p0=0.2, less": {
+        "exact": 0.03722,
+        "score": 0.03722
+      },
+      "n=150, p0=0.5, two_sided": {
+        "exact": 0.04087,
+        "score": 0.04087
+      },
+      "n=150, p0=0.5, greater": {
+        "exact": 0.04304,
+        "score": 0.04304
+      },
+      "n=150, p0=0.5, less": {
+        "exact": 0.04304,
+        "score": 0.04304
+      },
+      "n=150, p0=0.73, two_sided": {
+        "exact": 0.04252,
+        "score": 0.04252
+      },
+      "n=150, p0=0.73, greater": {
+        "exact": 0.04612,
+        "score": 0.04612
+      },
+      "n=150, p0=0.73, less": {
+        "exact": 0.03514,
+        "score": 0.05115
+      }
+    },
+    "Wilson 95% coverage, p from 0.01 to 0.99, reported only": {
+      "n=10": {
+        "mean": 0.9553,
+        "lowest": 0.9044,
+        "at_p": 0.01
+      },
+      "n=30": {
+        "mean": 0.9524,
+        "lowest": 0.9298,
+        "at_p": 0.3
+      },
+      "n=100": {
+        "mean": 0.9492,
+        "lowest": 0.9206,
+        "at_p": 0.99
+      },
+      "n=400": {
+        "mean": 0.9499,
+        "lowest": 0.9318,
+        "at_p": 0.01
+      }
+    }
+  },
+  "failures": [],
+  "failure_count": 0
+}

@@ -1,0 +1,2021 @@
+{
+  "mutants": 12408,
+  "killed": 12054,
+  "survived": 354,
+  "documented_equivalent": 279,
+  "documented_by_category": {
+    "equivalent": 254,
+    "nonfunctional": 18,
+    "platform_dependent": 7
+  },
+  "killed_by_timeout": 90,
+  "raw_score_percent": 97.15,
+  "score_without_equivalents_percent": 99.38,
+  "by_file": {
+    "amounts.py": {
+      "killed": 183,
+      "survived": 3
+    },
+    "analyze.py": {
+      "killed": 129,
+      "survived": 11
+    },
+    "campaign_audit.py": {
+      "killed": 57,
+      "survived": 2
+    },
+    "campaign_file.py": {
+      "killed": 14,
+      "survived": 1
+    },
+    "categorical.py": {
+      "killed": 80,
+      "survived": 3
+    },
+    "cell_values.py": {
+      "killed": 110,
+      "survived": 9
+    },
+    "column_profile.py": {
+      "killed": 88,
+      "survived": 5
+    },
+    "column_roles.py": {
+      "killed": 12
+    },
+    "comparison.py": {
+      "killed": 318,
+      "survived": 3
+    },
+    "customer_ids.py": {
+      "killed": 74,
+      "survived": 3
+    },
+    "data_quality.py": {
+      "killed": 339,
+      "survived": 8
+    },
+    "delimited_table.py": {
+      "killed": 139,
+      "survived": 12
+    },
+    "descriptive.py": {
+      "killed": 1044,
+      "survived": 15
+    },
+    "disclosure.py": {
+      "killed": 134,
+      "survived": 5
+    },
+    "distributions.py": {
+      "killed": 3557,
+      "survived": 118
+    },
+    "duplicate_records.py": {
+      "killed": 87,
+      "survived": 5
+    },
+    "exact_numbers.py": {
+      "killed": 317,
+      "survived": 14
+    },
+    "exploration.py": {
+      "killed": 452,
+      "survived": 14
+    },
+    "inference.py": {
+      "killed": 1168,
+      "survived": 45
+    },
+    "inference_methods.py": {
+      "killed": 1348,
+      "survived": 23
+    },
+    "input_file.py": {
+      "killed": 48,
+      "survived": 1
+    },
+    "interface.py": {
+      "killed": 144,
+      "survived": 2
+    },
+    "outcomes.py": {
+      "killed": 108
+    },
+    "personal_data.py": {
+      "killed": 82,
+      "survived": 1
+    },
+    "proportions.py": {
+      "killed": 899,
+      "survived": 4
+    },
+    "quality_findings.py": {
+      "killed": 4
+    },
+    "untrusted_text.py": {
+      "killed": 46
+    },
+    "workbook_archive.py": {
+      "killed": 191,
+      "survived": 18
+    },
+    "workbook_check.py": {
+      "killed": 141,
+      "survived": 3
+    },
+    "workbook_reader.py": {
+      "killed": 375,
+      "survived": 13
+    },
+    "workbook_sheet.py": {
+      "killed": 366,
+      "survived": 13
+    }
+  },
+  "unexplained_survivors": [
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|159",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "NumberReplacer",
+      "occurrence": 159,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a + 0:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|1",
+      "file": "distributions.py",
+      "line": 154,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM and b >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM and b >= STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|4",
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) >= tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_NotEq|5",
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) != tiny else tiny"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|3",
+      "file": "distributions.py",
+      "line": 271,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < NEAR_ZERO:  # P(a, x / 2) = (x / 2)**a / Gamma(a + 1) (DLMF 8.7.1); x / 2 itself could be rounded",
+      "mutant": "if x <= NEAR_ZERO:  # P(a, x / 2) = (x / 2)**a / Gamma(a + 1) (DLMF 8.7.1); x / 2 itself could be rounded"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|19",
+      "file": "distributions.py",
+      "line": 42,
+      "operator": "NumberReplacer",
+      "occurrence": 19,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "EPSILON = 2.0 ** -53",
+      "mutant": "EPSILON = 2.0 ** - 52"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|147",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 147,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 0) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|5",
+      "file": "distributions.py",
+      "line": 217,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|8",
+      "file": "distributions.py",
+      "line": 260,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 8,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(x) > FAR_T:  # the beta argument nu / (nu + t**2) is nu / t**2",
+      "mutant": "if abs(x) >= FAR_T:  # the beta argument nu / (nu + t**2) is nu / t**2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_IsNot|0",
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) is not tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/analyze.py|core/NumberReplacer|3",
+      "file": "analyze.py",
+      "line": 171,
+      "operator": "NumberReplacer",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "analyses=[parse_analysis(text, number) for number, text in enumerate(options.analysis, start=1)],",
+      "mutant": "analyses=[parse_analysis(text, number) for number, text in enumerate(options.analysis, start= 0)],"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|23",
+      "file": "distributions.py",
+      "line": 44,
+      "operator": "NumberReplacer",
+      "occurrence": 23,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "FRACTION_DIGITS = 40",
+      "mutant": "FRACTION_DIGITS = 39"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|103",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 103,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 14)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Mul_Mod|9",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Mod",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) % 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_IsNot|4",
+      "file": "distributions.py",
+      "line": 245,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) is not TINY else TINY"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/analyze.py|core/NumberReplacer|7",
+      "file": "analyze.py",
+      "line": 189,
+      "operator": "NumberReplacer",
+      "occurrence": 7,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "raise ValueError(f'Analysis {number} names {repeated[0]!r} more than once')",
+      "mutant": "raise ValueError(f'Analysis {number} names {repeated[ -1]!r} more than once')"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|11",
+      "file": "distributions.py",
+      "line": 39,
+      "operator": "NumberReplacer",
+      "occurrence": 11,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "MAX_ITERATIONS = 100_000",
+      "mutant": "MAX_ITERATIONS = 99999"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|27",
+      "file": "distributions.py",
+      "line": 46,
+      "operator": "NumberReplacer",
+      "occurrence": 27,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "STIRLING_FROM = 10.0",
+      "mutant": "STIRLING_FROM = 9.0"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|0",
+      "file": "distributions.py",
+      "line": 115,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(u) > 0.2:",
+      "mutant": "if abs(u) >= 0.2:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|2",
+      "file": "distributions.py",
+      "line": 154,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM and b >= STIRLING_FROM:",
+      "mutant": "if a >= STIRLING_FROM and b > STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|5",
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) >= tiny else tiny"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_NotEq|6",
+      "file": "distributions.py",
+      "line": 243,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) != TINY else TINY)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|4",
+      "file": "distributions.py",
+      "line": 281,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio < 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio",
+      "mutant": "if ratio <= 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/analyze.py|core/ReplaceComparisonOperator_Eq_GtE|2",
+      "file": "analyze.py",
+      "line": 136,
+      "operator": "ReplaceComparisonOperator_Eq_GtE",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if options.command == 'infer':",
+      "mutant": "if options.command >= 'infer':"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|100",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 100,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal( 11) ** -(FRACTION_DIGITS - 15)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|148",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 148,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 1) / (a + b + 3):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|9",
+      "file": "distributions.py",
+      "line": 278,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio > FAR_RATIO:  # the beta argument of the upper tail, 1 / (1 + ratio), is 1 / ratio",
+      "mutant": "if ratio >= FAR_RATIO:  # the beta argument of the upper tail, 1 / (1 + ratio), is 1 / ratio"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_IsNot|1",
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) is not tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|232",
+      "file": "distributions.py",
+      "line": 281,
+      "operator": "NumberReplacer",
+      "occurrence": 232,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if ratio < 1 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio",
+      "mutant": "if ratio < 2 / FAR_RATIO:  # that of the lower tail, ratio / (1 + ratio), is the ratio"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|1",
+      "file": "distributions.py",
+      "line": 170,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "return math.log1p(-y) if x > 0.5 else math.log(x)",
+      "mutant": "return math.log1p(-y) if x >= 0.5 else math.log(x)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|0",
+      "file": "distributions.py",
+      "line": 130,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "return math.log(ratio) - difference if ratio < 0.5 else log1pmx(difference)",
+      "mutant": "return math.log(ratio) - difference if ratio <= 0.5 else log1pmx(difference)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Mul_FloorDiv|9",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_FloorDiv",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) // 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|3",
+      "file": "distributions.py",
+      "line": 160,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM or b >= STIRLING_FROM:",
+      "mutant": "if a > STIRLING_FROM or b >= STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|6",
+      "file": "distributions.py",
+      "line": 243,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) >= TINY else TINY)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_NotEq|7",
+      "file": "distributions.py",
+      "line": 245,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 7,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) != TINY else TINY"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Lt|4",
+      "file": "distributions.py",
+      "line": 232,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if term <= total * EPSILON:",
+      "mutant": "if term < total * EPSILON:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|101",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 101,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal( 9) ** -(FRACTION_DIGITS - 15)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|149",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 149,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 1) / (a + b + 1):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_IsNot|2",
+      "file": "distributions.py",
+      "line": 194,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > tiny else tiny",
+      "mutant": "c = c if abs(c) is not tiny else tiny"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/NumberReplacer|74",
+      "file": "inference_methods.py",
+      "line": 168,
+      "operator": "NumberReplacer",
+      "occurrence": 74,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "p_value = min(1.0, 2 * min(lower, upper)) if alternative == 'two_sided' else \\",
+      "mutant": "p_value = min( 2.0, 2 * min(lower, upper)) if alternative == 'two_sided' else \\"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Pow|29",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a ** 1) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference.py|core/ZeroIterationForLoop|4",
+      "file": "inference.py",
+      "line": 423,
+      "operator": "ZeroIterationForLoop",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "for requested in self.analyses:",
+      "mutant": "for requested in []:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceComparisonOperator_Eq_LtE|3",
+      "file": "inference_methods.py",
+      "line": 174,
+      "operator": "ReplaceComparisonOperator_Eq_LtE",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if p_value == 0:",
+      "mutant": "if p_value <= 0:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|301",
+      "file": "distributions.py",
+      "line": 327,
+      "operator": "NumberReplacer",
+      "occurrence": 301,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "low_key = float_key(-LARGEST if name in ('normal', 't') else 0.0)",
+      "mutant": "low_key = float_key(-LARGEST if name in ('normal', 't') else -1.0)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Pow|33",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a ** 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|2",
+      "file": "distributions.py",
+      "line": 182,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "y = Decimal(y) if x > 0.5 else 1 - Decimal(x)",
+      "mutant": "y = Decimal(y) if x >= 0.5 else 1 - Decimal(x)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_NotEq|3",
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) != tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|1",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x <= (a + 1) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|146",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 146,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a + 2) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|4",
+      "file": "distributions.py",
+      "line": 160,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if a >= STIRLING_FROM or b >= STIRLING_FROM:",
+      "mutant": "if a >= STIRLING_FROM or b > STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|7",
+      "file": "distributions.py",
+      "line": 245,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 7,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "c = c if abs(c) > TINY else TINY",
+      "mutant": "c = c if abs(c) >= TINY else TINY"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|6",
+      "file": "distributions.py",
+      "line": 320,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 6,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "use_upper = upper if probability < 0.5 else not upper",
+      "mutant": "use_upper = upper if probability <= 0.5 else not upper"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/analyze.py|core/NumberReplacer|2",
+      "file": "analyze.py",
+      "line": 171,
+      "operator": "NumberReplacer",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "analyses=[parse_analysis(text, number) for number, text in enumerate(options.analysis, start=1)],",
+      "mutant": "analyses=[parse_analysis(text, number) for number, text in enumerate(options.analysis, start= 2)],"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|22",
+      "file": "distributions.py",
+      "line": 44,
+      "operator": "NumberReplacer",
+      "occurrence": 22,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "FRACTION_DIGITS = 40",
+      "mutant": "FRACTION_DIGITS = 41"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|102",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "NumberReplacer",
+      "occurrence": 102,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 16)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Mul|29",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a * 1) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_BitXor|20",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceBinaryOperator_Sub_BitXor",
+      "occurrence": 20,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS ^ 15)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|11",
+      "file": "distributions.py",
+      "line": 352,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 11,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(tail - probability) > TIE_TOLERANCE * probability:",
+      "mutant": "if abs(tail - probability) >= TIE_TOLERANCE * probability:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_IsNot|3",
+      "file": "distributions.py",
+      "line": 243,
+      "operator": "ReplaceComparisonOperator_Gt_IsNot",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > TINY else TINY)",
+      "mutant": "d = 1 / (d if abs(d) is not TINY else TINY)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceUnaryOperator_USub_Invert|5",
+      "file": "distributions.py",
+      "line": 184,
+      "operator": "ReplaceUnaryOperator_USub_Invert",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "tiny, tolerance = Decimal(TINY), Decimal(10) ** -(FRACTION_DIGITS - 15)",
+      "mutant": "tiny, tolerance = Decimal(TINY), Decimal(10) ** ~(FRACTION_DIGITS - 15)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/analyze.py|core/ReplaceComparisonOperator_Gt_NotEq|0",
+      "file": "analyze.py",
+      "line": 187,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "repeated = sorted({name for name in names if names.count(name) > 1})",
+      "mutant": "repeated = sorted({name for name in names if names.count(name) != 1})"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|10",
+      "file": "distributions.py",
+      "line": 39,
+      "operator": "NumberReplacer",
+      "occurrence": 10,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "MAX_ITERATIONS = 100_000",
+      "mutant": "MAX_ITERATIONS = 100001"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|26",
+      "file": "distributions.py",
+      "line": 46,
+      "operator": "NumberReplacer",
+      "occurrence": 26,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "STIRLING_FROM = 10.0",
+      "mutant": "STIRLING_FROM = 11.0"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Div|29",
+      "file": "distributions.py",
+      "line": 208,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 29,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < (a + 1) / (a + b + 2):",
+      "mutant": "if x < (a / 1) / (a + b + 2):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Mul|33",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a * 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference.py|core/ZeroIterationForLoop|5",
+      "file": "inference.py",
+      "line": 425,
+      "operator": "ZeroIterationForLoop",
+      "occurrence": 5,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "for column in (*requested.measurement_columns(), requested.given.get('group_column')):",
+      "mutant": "for column in []:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|78",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "NumberReplacer",
+      "occurrence": 78,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) * 1.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|158",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "NumberReplacer",
+      "occurrence": 158,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a + 2:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Div|33",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 33,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x < a / 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Mul_Div|9",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Div",
+      "occurrence": 9,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) / 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_GtE_Gt|0",
+      "file": "distributions.py",
+      "line": 141,
+      "operator": "ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 0,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if b >= STIRLING_FROM:",
+      "mutant": "if b > STIRLING_FROM:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|3",
+      "file": "distributions.py",
+      "line": 186,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 3,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) >= tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_NotEq|4",
+      "file": "distributions.py",
+      "line": 192,
+      "operator": "ReplaceComparisonOperator_Gt_NotEq",
+      "occurrence": 4,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "d = 1 / (d if abs(d) > tiny else tiny)",
+      "mutant": "d = 1 / (d if abs(d) != tiny else tiny)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Lt|1",
+      "file": "distributions.py",
+      "line": 196,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 1,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if abs(c * d - 1) <= tolerance:",
+      "mutant": "if abs(c * d - 1) < tolerance:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Lt_LtE|2",
+      "file": "distributions.py",
+      "line": 227,
+      "operator": "ReplaceComparisonOperator_Lt_LtE",
+      "occurrence": 2,
+      "outcome": "survived",
+      "timed_out": false,
+      "original": "if x < a + 1:",
+      "mutant": "if x <= a + 1:"
+    }
+  ],
+  "stale_explanations": [
+    [
+      "analyze.py",
+      "if options.command == 'explore':",
+      "if options.command >= 'explore':"
+    ]
+  ],
+  "killed_by_timeout_mutants": [
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/comparison.py|core/ReplaceBinaryOperator_Div_Pow|5",
+      "file": "comparison.py",
+      "line": 51,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 5,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na/(a*nb))",
+      "mutant": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na**(a*nb))"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|22",
+      "file": "descriptive.py",
+      "line": 231,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 22,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return 2 * ordered[middle] if odd else ordered[middle - 1] + ordered[middle]",
+      "mutant": "return 2 ** ordered[middle] if odd else ordered[middle - 1] + ordered[middle]"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|79",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "NumberReplacer",
+      "occurrence": 79,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) * -0.99:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|303",
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "NumberReplacer",
+      "occurrence": 303,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key - low_key > 0:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_FloorDiv|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key // high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_RShift|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low >> high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Mod|0",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mod",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) % 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Mul_Pow|8",
+      "file": "inference_methods.py",
+      "line": 228,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 8,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+      "mutant": "observed = math.comb(trials, successes) ** a ** successes * b ** (trials - successes)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/AddNot|3",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "AddNot",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if not abs(term) <= EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitAnd|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key & high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_LShift|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_LShift",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low << high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Mul|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mul",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) * 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Is|0",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Is",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) is EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|14",
+      "file": "descriptive.py",
+      "line": 172,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 14,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+      "mutant": "squared_skewness = Fraction(n * third ** third, second ** 3)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|311",
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "NumberReplacer",
+      "occurrence": 311,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high - low > 0:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitOr|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low | high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_BitXor|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitXor",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) ^ 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_BitAnd|51",
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Sub_BitAnd",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high & low > 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|18",
+      "file": "descriptive.py",
+      "line": 195,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 18,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.doubled_deviations = [abs(2 * value - self.doubled_median) for value in scaled.integers]",
+      "mutant": "self.doubled_deviations = [abs(2 ** value - self.doubled_median) for value in scaled.integers]"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Pow|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key ** high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Sub|0",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Sub",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) - 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_BitOr|48",
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Sub_BitOr",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key | low_key > 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/workbook_reader.py|core/NumberReplacer|51",
+      "file": "workbook_reader.py",
+      "line": 264,
+      "operator": "NumberReplacer",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "width -= 1",
+      "mutant": "width -= 0"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|23",
+      "file": "descriptive.py",
+      "line": 255,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 23,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor * spread))}",
+      "mutant": "for side, edge in (('lower', first - factor ** spread), ('upper', third + factor * spread))}"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|304",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "NumberReplacer",
+      "occurrence": 304,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) // 3"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_FloorDiv|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low // high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_BitAnd|0",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitAnd",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) & 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Mod|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Mod",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) % 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Mul_Sub|9",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceBinaryOperator_Mul_Sub",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) <= EPSILON * abs(total) - 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_Add|51",
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 51,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high + low > 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Eq|0",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Eq",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) == EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Mul_Pow|9",
+      "file": "inference_methods.py",
+      "line": 228,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+      "mutant": "observed = math.comb(trials, successes) * a ** successes ** b ** (trials - successes)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitAnd|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low & high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_BitOr|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitOr",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) | 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/proportions.py|core/ReplaceBinaryOperator_Div_Pow|9",
+      "file": "proportions.py",
+      "line": 57,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return as_extreme/math.comb(na + nb, drawn)",
+      "mutant": "return as_extreme**math.comb(na + nb, drawn)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|312",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "NumberReplacer",
+      "occurrence": 312,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) // 3"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_RShift|0",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_FloorDiv_RShift",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) >> 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|13",
+      "file": "distributions.py",
+      "line": 363,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 13,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high - low > 1:",
+      "mutant": "while high - low >= 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/workbook_reader.py|core/ReplaceAndWithOr|3",
+      "file": "workbook_reader.py",
+      "line": 263,
+      "operator": "ReplaceAndWithOr",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while width and row[width - 1].value in (None, ''):",
+      "mutant": "while width or row[width - 1].value in (None, ''):"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Sub_Pow|12",
+      "file": "descriptive.py",
+      "line": 220,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 12,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "record('range', to_float(scaled.value(values[-1] - values[0])))",
+      "mutant": "record('range', to_float(scaled.value(values[-1] ** values[0])))"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Pow|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low ** high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Sub|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Sub",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) - 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_LShift|53",
+      "file": "distributions.py",
+      "line": 381,
+      "operator": "ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 53,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = term * (n - j) * a // ((j + 1) * b)",
+      "mutant": "term = term * (n << j) * a // ((j + 1) * b)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/exact_numbers.py|core/ReplaceBinaryOperator_Mod_Pow|0",
+      "file": "exact_numbers.py",
+      "line": 71,
+      "operator": "ReplaceBinaryOperator_Mod_Pow",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "shift += shift % 2",
+      "mutant": "shift += shift ** 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_LShift|14",
+      "file": "descriptive.py",
+      "line": 172,
+      "operator": "ReplaceBinaryOperator_Mul_LShift",
+      "occurrence": 14,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+      "mutant": "squared_skewness = Fraction(n * third << third, second ** 3)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|24",
+      "file": "descriptive.py",
+      "line": 255,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 24,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor * spread))}",
+      "mutant": "for side, edge in (('lower', first - factor * spread), ('upper', third + factor ** spread))}"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Sub_Pow|1",
+      "file": "descriptive.py",
+      "line": 110,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "deviation = self.n * value - self.total",
+      "mutant": "deviation = self.n * value ** self.total"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|305",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "NumberReplacer",
+      "occurrence": 305,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key + high_key) // 1"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Sub|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key - high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_BitAnd|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_BitAnd",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) & 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Gt|0",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Gt",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) > EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Mul_Pow|10",
+      "file": "inference_methods.py",
+      "line": 234,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 10,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "weight = weight * (trials - count) * a // ((count + 1) * b)",
+      "mutant": "weight = weight ** (trials - count) * a // ((count + 1) * b)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/proportions.py|core/ReplaceBinaryOperator_Mul_Pow|8",
+      "file": "proportions.py",
+      "line": 50,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 8,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed_weight = math.comb(marked, observed)*math.comb(unmarked, drawn - observed)",
+      "mutant": "observed_weight = math.comb(marked, observed)**math.comb(unmarked, drawn - observed)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Mod|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key % high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_Gt_GtE|10",
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceComparisonOperator_Gt_GtE",
+      "occurrence": 10,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key - low_key >= 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Div_Pow|12",
+      "file": "inference_methods.py",
+      "line": 235,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 12,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return total / d ** trials  # one correctly rounded division of two integers",
+      "mutant": "return total ** d ** trials  # one correctly rounded division of two integers"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Sub_Pow|16",
+      "file": "inference_methods.py",
+      "line": 228,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 16,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+      "mutant": "observed = math.comb(trials, successes) * a ** successes * b ** (trials ** successes)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/NumberReplacer|313",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "NumberReplacer",
+      "occurrence": 313,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) // 1"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitXor|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key ^ high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Mul|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low * high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_RShift|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_RShift",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) >> 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/exact_numbers.py|core/ReplaceBinaryOperator_Mul_Pow|2",
+      "file": "exact_numbers.py",
+      "line": 77,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 2,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if remainder or root * root != whole:",
+      "mutant": "if remainder or root ** root != whole:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Mul_Pow|2",
+      "file": "inference_methods.py",
+      "line": 88,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 2,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return cls(n, given_number(mean, 'The mean'), deviation ** 2 * max(n - 1, 0))",
+      "mutant": "return cls(n, given_number(mean, 'The mean'), deviation ** 2 ** max(n - 1, 0))"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/inference_methods.py|core/ReplaceBinaryOperator_Sub_LShift|16",
+      "file": "inference_methods.py",
+      "line": 228,
+      "operator": "ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 16,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "observed = math.comb(trials, successes) * a ** successes * b ** (trials - successes)",
+      "mutant": "observed = math.comb(trials, successes) * a ** successes * b ** (trials << successes)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Add_Pow|3",
+      "file": "descriptive.py",
+      "line": 231,
+      "operator": "ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return 2 * ordered[middle] if odd else ordered[middle - 1] + ordered[middle]",
+      "mutant": "return 2 * ordered[middle] if odd else ordered[middle - 1] ** ordered[middle]"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|4",
+      "file": "descriptive.py",
+      "line": 114,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 4,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.fourth += square * square",
+      "mutant": "self.fourth += square ** square"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Div|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_Div",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low / high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_BitAnd_Pow|0",
+      "file": "distributions.py",
+      "line": 309,
+      "operator": "ReplaceBinaryOperator_BitAnd_Pow",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return bits if bits >= 0 else -(bits & 0x7FFFFFFFFFFFFFFF)",
+      "mutant": "return bits if bits >= 0 else -(bits ** 0x7FFFFFFFFFFFFFFF)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_LShift|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_LShift",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) << 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_Add|48",
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key + low_key > 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_Lt|0",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_Lt",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) < EPSILON * abs(total) * 0.01:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|25",
+      "file": "descriptive.py",
+      "line": 265,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 25,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "threshold = MODIFIED_Z['cut_off'] * ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])",
+      "mutant": "threshold = MODIFIED_Z['cut_off'] ** ordered.doubled_median_deviation / (2 * MODIFIED_Z['constant'])"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Sub|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low - high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Sub_BitXor|48",
+      "file": "distributions.py",
+      "line": 332,
+      "operator": "ReplaceBinaryOperator_Sub_BitXor",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "while high_key - low_key > 1:",
+      "mutant": "while high_key ^ low_key > 1:"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/proportions.py|core/ReplaceBinaryOperator_Mul_Pow|9",
+      "file": "proportions.py",
+      "line": 56,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 9,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "weight = weight*(marked - x)*(drawn - x)//((x + 1)*(unmarked - drawn + x + 1))",
+      "mutant": "weight = weight**(marked - x)*(drawn - x)//((x + 1)*(unmarked - drawn + x + 1))"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/workbook_sheet.py|core/NumberReplacer|64",
+      "file": "workbook_sheet.py",
+      "line": 208,
+      "operator": "NumberReplacer",
+      "occurrence": 64,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "number, remainder = divmod(number - 1, 26)",
+      "mutant": "number, remainder = divmod(number - 2, 26)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|13",
+      "file": "descriptive.py",
+      "line": 172,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 13,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "squared_skewness = Fraction(n * third * third, second ** 3)",
+      "mutant": "squared_skewness = Fraction(n ** third * third, second ** 3)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Sub_Pow|6",
+      "file": "descriptive.py",
+      "line": 195,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 6,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "self.doubled_deviations = [abs(2 * value - self.doubled_median) for value in scaled.integers]",
+      "mutant": "self.doubled_deviations = [abs(2 * value ** self.doubled_median) for value in scaled.integers]"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitOr|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key | high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_Mod|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low % high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Pow|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Pow",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) ** 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Mul_Pow|17",
+      "file": "descriptive.py",
+      "line": 178,
+      "operator": "ReplaceBinaryOperator_Mul_Pow",
+      "occurrence": 17,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "kurtosis = Fraction(n * fourth, second ** 2)",
+      "mutant": "kurtosis = Fraction(n ** fourth, second ** 2)"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/descriptive.py|core/ReplaceBinaryOperator_Sub_Pow|10",
+      "file": "descriptive.py",
+      "line": 207,
+      "operator": "ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 10,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return values[k - 1] + (position - k) * (values[k] - values[k - 1]), False",
+      "mutant": "return values[k - 1] + (position - k) * (values[k] ** values[k - 1]), False"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_BitXor|48",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 48,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low ^ high) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Div_Sub|3",
+      "file": "distributions.py",
+      "line": 119,
+      "operator": "ReplaceBinaryOperator_Div_Sub",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = power / k",
+      "mutant": "term = power - k"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/comparison.py|core/ReplaceBinaryOperator_Div_Pow|4",
+      "file": "comparison.py",
+      "line": 51,
+      "operator": "ReplaceBinaryOperator_Div_Pow",
+      "occurrence": 4,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "return effect | dict(change_percent=100*(b*na - a*nb)/(a*nb), rate_ratio=b*na/(a*nb))",
+      "mutant": "return effect | dict(change_percent=100*(b*na - a*nb)**(a*nb), rate_ratio=b*na/(a*nb))"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Add_RShift|47",
+      "file": "distributions.py",
+      "line": 333,
+      "operator": "ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 47,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low_key + high_key) // 2",
+      "mutant": "middle = (low_key >> high_key) // 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_Div_Add|3",
+      "file": "distributions.py",
+      "line": 119,
+      "operator": "ReplaceBinaryOperator_Div_Add",
+      "occurrence": 3,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "term = power / k",
+      "mutant": "term = power + k"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceBinaryOperator_FloorDiv_Add|1",
+      "file": "distributions.py",
+      "line": 364,
+      "operator": "ReplaceBinaryOperator_FloorDiv_Add",
+      "occurrence": 1,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "middle = (low + high) // 2",
+      "mutant": "middle = (low + high) + 2"
+    },
+    {
+      "id": ".claude/skills/statistical-evidence/scripts/statevidence/distributions.py|core/ReplaceComparisonOperator_LtE_NotEq|0",
+      "file": "distributions.py",
+      "line": 121,
+      "operator": "ReplaceComparisonOperator_LtE_NotEq",
+      "occurrence": 0,
+      "outcome": "killed",
+      "timed_out": true,
+      "original": "if abs(term) <= EPSILON * abs(total) * 0.01:",
+      "mutant": "if abs(term) != EPSILON * abs(total) * 0.01:"
+    }
+  ],
+  "run": {
+    "commit": null,
+    "source_digest": "973f1eeb24b6f9c7b18796546bf463424883762d1a58508af411270a7dc95116",
+    "inventory_digest": "0d0d3220f0d8bd9de1326a34dd58f6b0bc363aa486213a6b3f1f4289226cdeee",
+    "shards": [
+      {
+        "shard": 0,
+        "mutants": 3102,
+        "workers": 4,
+        "started_utc": "2026-12-16T12:25:36+00:00",
+        "seconds": 4184.4,
+        "memory": {
+          "largest_process_gib": null,
+          "memory_total_gib": null,
+          "lowest_memory_available_gib": null,
+          "lowest_swap_free_gib": null
+        }
+      },
+      {
+        "shard": 1,
+        "mutants": 3102,
+        "workers": 4,
+        "started_utc": "2026-12-16T12:25:36+00:00",
+        "seconds": 4246.8,
+        "memory": {
+          "largest_process_gib": null,
+          "memory_total_gib": null,
+          "lowest_memory_available_gib": null,
+          "lowest_swap_free_gib": null
+        }
+      },
+      {
+        "shard": 2,
+        "mutants": 3102,
+        "workers": 4,
+        "started_utc": "2026-12-16T12:25:36+00:00",
+        "seconds": 4213.2,
+        "memory": {
+          "largest_process_gib": null,
+          "memory_total_gib": null,
+          "lowest_memory_available_gib": null,
+          "lowest_swap_free_gib": null
+        }
+      },
+      {
+        "shard": 3,
+        "mutants": 3102,
+        "workers": 4,
+        "started_utc": "2026-12-16T12:25:36+00:00",
+        "seconds": 4168.4,
+        "memory": {
+          "largest_process_gib": null,
+          "memory_total_gib": null,
+          "lowest_memory_available_gib": null,
+          "lowest_swap_free_gib": null
+        }
+      }
+    ]
+  }
+}

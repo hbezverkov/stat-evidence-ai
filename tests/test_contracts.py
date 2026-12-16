@@ -111,7 +111,7 @@ class ReportSchema(unittest.TestCase):
 
 
 class InterfaceSchemas(unittest.TestCase):
-    """The schemas of interface 1.0.0 stay as they were published; test_analysis_contracts checks 1.1.0."""
+    """The schemas of interface 1.0.0 stay as they were published; test_analysis_contracts checks 1.1.0 and 1.2.0."""
 
     def test_the_1_0_0_schemas_still_describe_the_profile_operation(self):
         given, answer = load(SCHEMAS, 'interface-request-1.0.0.schema.json'), load(SCHEMAS, 'interface-response-1.0.0.schema.json')
@@ -130,7 +130,7 @@ class InterfaceSchemas(unittest.TestCase):
         for given in requests:
             with self.subTest(given=given):
                 response = handle(given)
-                self.assertEqual(response['interface_version'], '1.1.0')
+                self.assertEqual(response['interface_version'], '1.2.0')
                 self.assertEqual(errors(dict(response, interface_version='1.0.0'),
                                         load(SCHEMAS, 'interface-response-1.0.0.schema.json'), SCHEMAS), [])
 

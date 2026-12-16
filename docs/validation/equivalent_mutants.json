@@ -136,7 +136,7 @@
     "file": "analyze.py",
     "original": "if options.command == 'profile':",
     "mutant": "if options.command >= 'profile':",
-    "reason": "The command names are ab, audit and profile; none sorts after profile.",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; none sorts after profile.",
     "category": "equivalent"
   },
   {
@@ -784,31 +784,24 @@
     "category": "equivalent"
   },
   {
-    "file": "interface.py",
-    "original": "if operation == 'probability_distribution':",
-    "mutant": "if operation >= 'probability_distribution':",
-    "reason": "operation is one of OPERATIONS, and only 'probability_distribution' sorts at or after it.",
-    "category": "equivalent"
-  },
-  {
-    "file": "interface.py",
-    "original": "by_path, by_content = (profile_file, profile_bytes) if operation == 'data_quality_profile' else \\",
-    "mutant": "by_path, by_content = (profile_file, profile_bytes) if operation <= 'data_quality_profile' else \\",
-    "reason": "operation is 'data_quality_profile' or 'exploratory_analysis' here, and only the first sorts at or before 'data_quality_profile'.",
-    "category": "equivalent"
-  },
-  {
-    "file": "analyze.py",
-    "original": "if options.command == 'explore':",
-    "mutant": "if options.command >= 'explore':",
-    "reason": "argparse admits only the commands audit, ab, profile, explore and distribution; profile has returned, and of the rest only 'explore' sorts at or after 'explore'.",
-    "category": "equivalent"
-  },
-  {
     "file": "analyze.py",
     "original": "if options.command == 'distribution':",
     "mutant": "if options.command >= 'distribution':",
-    "reason": "argparse admits only the commands audit, ab, profile, explore and distribution; profile and explore have returned, and of the rest only 'distribution' sorts at or after 'distribution'.",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; profile, explore and infer have returned, and of the rest only 'distribution' sorts at or after 'distribution'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "if options.command == 'infer':",
+    "mutant": "if options.command >= 'infer':",
+    "reason": "argparse admits only the commands audit, ab, profile, explore, infer and distribution; profile and explore have returned, and of the rest only 'infer' sorts at or after 'infer'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "analyze.py",
+    "original": "repeated = sorted({name for name in names if names.count(name) > 1})",
+    "mutant": "repeated = sorted({name for name in names if names.count(name) != 1})",
+    "reason": "Every name in names occurs in it at least once, so names.count(name) != 1 holds exactly when names.count(name) > 1.",
     "category": "equivalent"
   },
   {
@@ -1418,6 +1411,475 @@
     "original": "return 1 - upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
     "mutant": "return 1 ** upper, upper  # upper is below 1e-73 here, so 1 - upper is 1.0",
     "reason": "In the far branches of tails() the smaller tail is below 1e-73 (at most 2.9e-74 where the branches begin), so 1 - upper, 1 + upper and 1 ** upper are all 1.0 as doubles.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "if type(disclosure_threshold) is not int or disclosure_threshold < DEFAULT_THRESHOLD:",
+    "mutant": "if type(disclosure_threshold) != int or disclosure_threshold < DEFAULT_THRESHOLD:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "return self.mode == 'detailed_local'",
+    "mutant": "return self.mode <= 'detailed_local'",
+    "reason": "mode is one of MODES, checked in __init__, and only 'detailed_local' sorts at or before 'detailed_local'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "reasons[min(others, key=lambda index: (counts[index], -index))] = 'complementary'",
+    "mutant": "reasons[min(others, key=lambda index: (counts[index], ~index))] = 'complementary'",
+    "reason": "~index is -index - 1, so the keys sort in the same order.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "ends = {statistics['minimum'], statistics['maximum']} - {None}",
+    "mutant": "ends = {statistics['minimum'], statistics['maximum']} | {None}",
+    "reason": "ends is compared only with percentile values that are not None, and the operator changes only whether None is in it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "disclosure.py",
+    "original": "ends = {statistics['minimum'], statistics['maximum']} - {None}",
+    "mutant": "ends = {statistics['minimum'], statistics['maximum']} ^ {None}",
+    "reason": "ends is compared only with percentile values that are not None, and the operator changes only whether None is in it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "COLUMN_REASONS = tuple(sorted(set(exploration.RESOLUTIONS) - {'too_many_groups', TABLE_DECISION}))",
+    "mutant": "COLUMN_REASONS = tuple(sorted(set(exploration.RESOLUTIONS) ^ {'too_many_groups', TABLE_DECISION}))",
+    "reason": "'too_many_groups' and TABLE_DECISION are both keys of exploration.RESOLUTIONS, so the symmetric difference equals the difference.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if any(finding['severity'] == 'decision' and finding['code'] not in exploration.COLUMN_DECISIONS",
+    "mutant": "if any(finding['severity'] <= 'decision' and finding['code'] not in exploration.COLUMN_DECISIONS",
+    "reason": "A finding's severity is one of SEVERITIES ('decision', 'review', 'info'), and only 'decision' sorts at or before 'decision'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if len(used) != 1 or any(key not in given for key in forms[used[0]]):",
+    "mutant": "if len(used) != 1 or any(key not in given for key in forms[used[ -1]]):",
+    "reason": "used is indexed only when len(used) == 1 (the or stops at any other length), where used[-1] is used[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "self.source = used[0]",
+    "mutant": "self.source = used[ -1]",
+    "reason": "This line is reached only when used holds exactly one form, so used[-1] is used[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if type(given.get(flag, False)) is not bool:",
+    "mutant": "if type(given.get(flag, False)) != bool:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if type(given.get(flag, False)) is not bool:",
+    "mutant": "if type(given.get(flag, True)) is not bool:",
+    "reason": "The default is taken only for an absent flag, and only its type is read: True and False are both bool.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if self.method == 'two_means':",
+    "mutant": "if self.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif self.source == 'summary':",
+    "mutant": "elif self.source >= 'summary':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'summary' sorts at or after 'summary'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "self.level = self.family_level / len(self.analyses) if adjustment == 'bonferroni' else self.family_level",
+    "mutant": "self.level = self.family_level / len(self.analyses) if adjustment <= 'bonferroni' else self.family_level",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and declared.get(requested.given['group_column'].strip()) \\",
+    "mutant": "if requested.method >= 'two_means' and declared.get(requested.given['group_column'].strip()) \\",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source == 'summary':",
+    "mutant": "if requested.source >= 'summary':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'summary' sorts at or after 'summary'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "names = ('first_group', 'second_group') if requested.method == 'two_means' else \\",
+    "mutant": "names = ('first_group', 'second_group') if requested.method >= 'two_means' else \\",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "('differences',) if requested.method == 'paired_means' else ('sample',)",
+    "mutant": "('differences',) if requested.method >= 'paired_means' else ('sample',)",
+    "reason": "This branch is reached for one_mean or paired_means only, and of these only 'paired_means' sorts at or after 'paired_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source == 'counts':",
+    "mutant": "if requested.source <= 'counts':",
+    "reason": "source is 'counts', 'file' or 'summary', and only 'counts' sorts at or before 'counts'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "counted = Part('sample', methods.Sample(trials, None, Fraction(0)), successes=requested.given['successes'])",
+    "mutant": "counted = Part('sample', methods.Sample(trials, None, Fraction( 1)), successes=requested.given['successes'])",
+    "reason": "The squares of a counted sample are never read: a standard deviation is described only for a sample without successes, and only the means methods compute a variance.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "counted = Part('sample', methods.Sample(trials, None, Fraction(0)), successes=requested.given['successes'])",
+    "mutant": "counted = Part('sample', methods.Sample(trials, None, Fraction( -1)), successes=requested.given['successes'])",
+    "reason": "The squares of a counted sample are never read: a standard deviation is described only for a sample without successes, and only the means methods compute a variance.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'one_mean':",
+    "mutant": "if requested.method <= 'one_mean':",
+    "reason": "method is a key of SOURCES, and only 'one_mean' sorts at or before 'one_mean'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means':",
+    "mutant": "if requested.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if plan.adjustment == 'bonferroni':",
+    "mutant": "if plan.adjustment <= 'bonferroni':",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif count > 1:",
+    "mutant": "elif count != 1:",
+    "reason": "count is the number of analyses, at least 1 because an empty request is refused, so count > 1 is count != 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "reference=reference(BONFERRONI_REFERENCE) if plan.adjustment == 'bonferroni' else None)",
+    "mutant": "reference=reference(BONFERRONI_REFERENCE) if plan.adjustment <= 'bonferroni' else None)",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method != 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "mutant": "if requested.method != 'two_means' or requested.source > 'file' or table is None or plan.disclosure.privacy:",
+    "reason": "This operand is evaluated only for two_means, whose source is 'file' or 'summary', and only 'summary' sorts after 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method != 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "mutant": "if requested.method < 'two_means' or requested.source != 'file' or table is None or plan.disclosure.privacy:",
+    "reason": "method is a key of SOURCES, and every method other than 'two_means' sorts before it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return repr(value) if isinstance(value, float) else str(value)",
+    "mutant": "return repr(value) if not isinstance(value, float) else str(value)",
+    "reason": "number_text receives only the null value as given, an int or a float (given_number refuses other types), and str and repr give the same text for both.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if not quality or table is None:",
+    "mutant": "if not quality and table is None:",
+    "reason": "quality is never None when a table exists, and column_findings gets no table only for summaries and counts (an analysis of the file stops earlier without a usable table), whose positions are empty: the mutant then finds no column names and returns [] as well.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and requested.source == 'file' and not shown:",
+    "mutant": "if requested.method >= 'two_means' and requested.source == 'file' and not shown:",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.method == 'two_means' and requested.source == 'file' and not shown:",
+    "mutant": "if requested.method == 'two_means' and requested.source <= 'file' and not shown:",
+    "reason": "This operand is evaluated only for two_means, whose source is 'file' or 'summary', and only 'file' sorts at or before 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_proportion(parts[0].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "mutant": "return methods.one_proportion(parts[ -1].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_proportion(parts[0].successes, parts[0].sample.n, requested.given.get('null_value'),",
+    "mutant": "return methods.one_proportion(parts[0].successes, parts[ -1].sample.n, requested.given.get('null_value'),",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return methods.one_mean(parts[0].sample, requested.given.get('null_value'), requested.alternative, level)",
+    "mutant": "return methods.one_mean(parts[ -1].sample, requested.given.get('null_value'), requested.alternative, level)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.test == 'score' and requested.null is not None:",
+    "mutant": "if requested.test >= 'score' and requested.null is not None:",
+    "reason": "This line is reached only for one proportion, whose test is 'exact' or 'score' (checked when the analysis is read), and only 'score' sorts at or after 'score'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "if requested.source != 'file':",
+    "mutant": "if requested.source > 'file':",
+    "reason": "normality is called only for the means methods, whose source is 'file' or 'summary', and only 'summary' sorts after 'file'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "statistic_name='number_of_successes' if requested.method_id == 'one_proportion_exact_test' else",
+    "mutant": "statistic_name='number_of_successes' if requested.method_id <= 'one_proportion_exact_test' else",
+    "reason": "This line is reached only with a null value, so method_id is one_sample_t_test, welch_two_sample_t, paired_t or a one-proportion test, and of these only 'one_proportion_exact_test' sorts at or before it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "adjusted_p_value=min(1.0, len(plan.analyses) * p_value) if plan.adjustment == 'bonferroni' and",
+    "mutant": "adjusted_p_value=min(1.0, len(plan.analyses) * p_value) if plan.adjustment <= 'bonferroni' and",
+    "reason": "adjustment is one of ADJUSTMENTS ('none', 'bonferroni'), checked when the request is read, and only 'bonferroni' sorts at or before 'bonferroni'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "return (lower or upper) != rejected",
+    "mutant": "return (lower or upper) is not rejected",
+    "reason": "lower, upper and rejected are booleans, and True and False are each a single object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = Fraction(parts[0].successes, parts[0].sample.n)",
+    "mutant": "estimate = Fraction(parts[ -1].successes, parts[0].sample.n)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = Fraction(parts[0].successes, parts[0].sample.n)",
+    "mutant": "estimate = Fraction(parts[0].successes, parts[ -1].sample.n)",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "elif requested.method == 'two_means':",
+    "mutant": "elif requested.method >= 'two_means':",
+    "reason": "method is a key of SOURCES (one_mean, one_proportion, paired_means, two_means), checked when the analysis is read, and only 'two_means' sorts at or after 'two_means'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference.py",
+    "original": "estimate = parts[0].sample.mean",
+    "mutant": "estimate = parts[ -1].sample.mean",
+    "reason": "An analysis of one proportion, of one mean or of paired means has exactly one part, so parts[-1] is parts[0].",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "return Fraction(repr(value)) if type(value) is float else Fraction(value)",
+    "mutant": "return Fraction(repr(value)) if type(value) == float else Fraction(value)",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(alpha) is Fraction and 0 < alpha <= HIGHEST_SIGNIFICANCE_LEVEL:",
+    "mutant": "if type(alpha) == Fraction and 0 < alpha <= HIGHEST_SIGNIFICANCE_LEVEL:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(n) is not int or n < 0:",
+    "mutant": "if type(n) != int or n < 0:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "return level / 2 if alternative == 'two_sided' else level",
+    "mutant": "return level / 2 if alternative >= 'two_sided' else level",
+    "reason": "alternative is one of ALTERNATIVES, checked by every method before this line, and only 'two_sided' sorts at or after 'two_sided'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = as_float(estimate + margin) if alternative != 'greater' else None",
+    "mutant": "upper = as_float(estimate + margin) if alternative > 'greater' else None",
+    "reason": "alternative is one of ALTERNATIVES, and every alternative other than 'greater' sorts after it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "p_value = min(1.0, 2 * min(lower, upper)) if alternative == 'two_sided' else \\",
+    "mutant": "p_value = min(1.0, 2 * min(lower, upper)) if alternative >= 'two_sided' else \\",
+    "reason": "alternative is one of ALTERNATIVES, checked by every method before this line, and only 'two_sided' sorts at or after 'two_sided'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper if alternative == 'greater' else lower",
+    "mutant": "upper if alternative <= 'greater' else lower",
+    "reason": "Here alternative is 'greater' or 'less', and only 'greater' sorts at or before 'greater'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper if alternative != 'greater' else None, alternative, level))",
+    "mutant": "upper if alternative > 'greater' else None, alternative, level))",
+    "reason": "alternative is one of ALTERNATIVES, and every alternative other than 'greater' sorts after it.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if test == 'exact':",
+    "mutant": "if test <= 'exact':",
+    "reason": "test is one of TESTS ('exact', 'score'), checked above, and only 'exact' sorts at or before 'exact'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(successes) is not int or type(trials) is not int or not 0 <= successes <= trials:",
+    "mutant": "if type(successes) != int or type(trials) is not int or not 0 <= successes <= trials:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if type(successes) is not int or type(trials) is not int or not 0 <= successes <= trials:",
+    "mutant": "if type(successes) is not int or type(trials) != int or not 0 <= successes <= trials:",
+    "reason": "Two types are equal only if they are the same object.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "for count in range(trials + 1):",
+    "mutant": "for count in range(trials + 2):",
+    "reason": "Every term above trials successes has weight 0 (the recurrence multiplies by trials - count, which is 0 at count = trials), so more iterations add 0; trials is at least 1 here, since 0 trials are refused before.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "for count in range(trials + 1):",
+    "mutant": "for count in range(trials << 1):",
+    "reason": "Every term above trials successes has weight 0 (the recurrence multiplies by trials - count, which is 0 at count = trials), so more iterations add 0; trials is at least 1 here, since 0 trials are refused before, and trials << 1 is then at least trials + 1.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if (count >= successes if alternative == 'greater' else count <= successes if alternative == 'less'",
+    "mutant": "if (count >= successes if alternative <= 'greater' else count <= successes if alternative == 'less'",
+    "reason": "alternative is one of ALTERNATIVES, and only 'greater' sorts at or before 'greater'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "if (count >= successes if alternative == 'greater' else count <= successes if alternative == 'less'",
+    "mutant": "if (count >= successes if alternative == 'greater' else count <= successes if alternative <= 'less'",
+    "reason": "Here alternative is 'less' or 'two_sided', and only 'less' sorts at or before 'less'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "lower = 0.0 if successes == 0 else max(0.0, float(centre - half))",
+    "mutant": "lower = 0.0 if successes == 0 else max( -1.0, float(centre - half))",
+    "reason": "From 1 success on, the computed centre - half is above 0: the exact lower limit is at least about 0.006 times half for every critical value the engine uses (up to about 4.06), and half has a relative error of at most 2**-53, since sqrt_to_float rounds correctly. Checked for 11 critical values and n up to 10**8.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "lower = 0.0 if successes == 0 else max(0.0, float(centre - half))",
+    "mutant": "lower = 0.0 if successes <= 0 else max(0.0, float(centre - half))",
+    "reason": "successes is 0 or more (check_counts), so successes <= 0 is successes == 0.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes == trials else min( 2.0, float(centre + half))",
+    "reason": "Below all successes the computed centre + half is below 1: the upper limit at k successes is 1 minus the lower limit at n - k, so the argument for the lower limit applies. Checked as for the lower limit.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes >= trials else min(1.0, float(centre + half))",
+    "reason": "successes is at most trials (check_counts), so successes >= trials is successes == trials.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes > trials else min(1.0, float(centre + half))",
+    "reason": "At all successes the formula gives exactly 1.0 too: centre + half is 1 + (round(h) - h) with h = z**2 / (2 (n + z**2)) below 1/2, and sqrt_to_float rounds correctly, so it is within 2**-54 of 1 and rounds to 1.0. Below all successes the condition is false in both.",
+    "category": "equivalent"
+  },
+  {
+    "file": "inference_methods.py",
+    "original": "upper = 1.0 if successes == trials else min(1.0, float(centre + half))",
+    "mutant": "upper = 1.0 if successes is trials else min(1.0, float(centre + half))",
+    "reason": "Whether equal counts are the same object or not, the result is 1.0 at all successes: the formula gives exactly 1.0 there (see the record for successes > trials). Below all successes the condition is false.",
+    "category": "equivalent"
+  },
+  {
+    "file": "interface.py",
+    "original": "if operation == 'statistical_inference' and source is None:",
+    "mutant": "if operation >= 'statistical_inference' and source is None:",
+    "reason": "operation is one of OPERATIONS and 'probability_distribution' has returned above; only 'statistical_inference' sorts at or after 'statistical_inference'.",
+    "category": "equivalent"
+  },
+  {
+    "file": "interface.py",
+    "original": "if operation == 'statistical_inference' and source is None:",
+    "mutant": "if operation <= 'statistical_inference' and source is None:",
+    "reason": "Here operation is 'data_quality_profile', 'exploratory_analysis' or 'statistical_inference', and source is None only for statistical_inference: the other two always take a file (check_request).",
     "category": "equivalent"
   }
 ]

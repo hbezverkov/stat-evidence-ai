@@ -1,6 +1,6 @@
 # Capability matrix: v0.3.0
 
-Prepared 2026-12-15 for milestone M0 and updated at the end of M1. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 and approved at the M2 closure as planned extensions (D-92). At the closure verification, eleven commercial use cases were added as a [backlog](#commercial-use-cases-backlog) (D-110); they are not capabilities of any milestone yet. Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
+Prepared 2026-12-15 for milestone M0 and updated at the end of M1, in M2 and in M3. **Status: planning record.** It describes 30 capabilities of a general statistical engine: the 28 of M0, and XML and JSON reading (C-29, C-30), added as optional extensions of M1 and approved at the M2 closure as planned extensions (D-92). At the closure verification, eleven commercial use cases were added as a [backlog](#commercial-use-cases-backlog) (D-110); they are not capabilities of any milestone yet. Most capabilities are planned, not built. The status words are defined in the [overview](README.md#status-words).
 
 Each capability has the same 14 attributes. Priorities follow the [backlog of 2026-12-14](../backlog-v0.3.0.md#priorities): P0 makes v0.3.0, P1 belongs in v0.3.0 but may move, P2 comes later. Complexity is an estimate: S is under half a day, M about a day, L several days, XL more than a week. **Commercial relevance is a hypothesis.** No customers were interviewed, and there is no market, adoption or willingness-to-pay data.
 
@@ -19,12 +19,12 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-07 | Descriptive statistics | Implemented and tested in M2: summaries of measurements, with every convention named, and of categories ([method registry](method-registry.md#implemented-and-tested-in-m2-not-released)) | P0 | S | v0.3.0, M2 |
 | C-08 | Probability distributions | Implemented and tested in M2: normal, t, chi-square, F and binomial, in the standard library ([SciPy assessment](architecture.md#scipy-for-distributions)). Poisson is deferred unless an approved method needs it (D-93; backlog SE-50) | P0 | M | v0.3.0, M2, as a [stretch capability](#stretch-capabilities) since decision F |
 | C-09 | Sampling distributions | Planned | P1 | S | Explanations in v0.3.0; no separate command |
-| C-10 | Point estimation | Planned | P0 | S | v0.3.0, M3 |
-| C-11 | Confidence intervals | Wilson and Newcombe released in v0.2.0; others planned | P0 | M | v0.3.0, M3 |
-| C-12 | One-sample tests | Planned | P0 | M | v0.3.0, M3 |
-| C-13 | Independent two-sample tests | Two proportions released in v0.2.0; averages planned | P0 | M | v0.3.0, M3 |
-| C-14 | Paired tests | Planned | P0 | S | v0.3.0, M3 |
-| C-15 | Proportion tests | Two proportions released in v0.2.0; one proportion planned | P0 | S | v0.3.0, M3 |
+| C-10 | Point estimation | Implemented, tested and validated in M3, not released: the mean, the difference of two means, the mean paired difference and a proportion, each with its interval; a standard error for the means, not for a proportion, whose Wilson interval needs none ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)) | P0 | S | v0.3.0, M3 |
+| C-11 | Confidence intervals | Wilson and Newcombe released in v0.2.0. In M3, implemented, tested and validated, not released: t intervals for one mean, two means (Welch) and paired means, and the Wilson interval at any level and one-sided ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)). Exact (Clopper–Pearson) intervals and intervals for a ratio are not built (S4, S5, not approved) | P0 | M | v0.3.0, M3 |
+| C-12 | One-sample tests | In M3, not released: the one-sample t test and the exact binomial and score tests for one proportion are implemented, tested and validated; the Bonferroni adjustment, the user's option, is implemented and tested ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)) | P0 | M | v0.3.0, M3 |
+| C-13 | Independent two-sample tests | Two proportions released in v0.2.0. Welch's t test for two means implemented, tested and validated in M3, not released ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)). The pooled-variance test is not built (S1, not approved) | P0 | M | v0.3.0, M3 |
+| C-14 | Paired tests | Implemented, tested and validated in M3, not released: paired t test and interval, on pairs of one record ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)) | P0 | S | v0.3.0, M3 |
+| C-15 | Proportion tests | Two proportions released in v0.2.0. One proportion implemented, tested and validated in M3, not released ([method registry](method-registry.md#implemented-tested-and-validated-in-m3-not-released)) | P0 | S | v0.3.0, M3 |
 | C-16 | Chi-square tests | Planned | P1 | M | After v0.3.0 if M3 runs late |
 | C-17 | ANOVA | Planned | P2 | M | Defer to v0.4.0 |
 | C-18 | Nonparametric tests | Planned; no source found yet | P2 | M | Defer to v0.4.0 |
@@ -35,9 +35,9 @@ References are limited to pages whose titles were checked online on 2026-12-14 o
 | C-23 | Power analysis | Planned | P0 | M | v0.3.0, M4 |
 | C-24 | Visualizations | Planned | P2 | L | Defer. The engine may return chart data earlier |
 | C-25 | Method selection | Planned | P1 | M | v0.3.0 for the methods it contains, M5 |
-| C-26 | Assumption checking | Partly in v0.2.0 (independence must be stated) | P0 | M | Part of every method in M2 to M4 |
-| C-27 | Interpretation and limitations | Partly in v0.2.0 (fixed limitations, skill text) | P0 | M | Part of every method; evaluated separately |
-| C-28 | Academic reference traceability | Released in v0.2.0 for 4 methods | P0 | S | An entry for every new method |
+| C-26 | Assumption checking | Partly in v0.2.0 (independence must be stated). In M3, not released: every inference result lists its assumptions with what the engine checked and what the user confirmed (E7, D-120) | P0 | M | Part of every method in M2 to M4 |
+| C-27 | Interpretation and limitations | Partly in v0.2.0 (fixed limitations, skill text). In M3, not released: each inference result has an interpretation that applies the four rules of the M3 approval, and its limitations; not evaluated with Claude | P0 | M | Part of every method; evaluated separately |
+| C-28 | Academic reference traceability | Released in v0.2.0 for 4 methods; entries for 4 M2 methods and 6 M3 methods are not released | P0 | S | An entry for every new method |
 | C-29 | XML ingestion | Approved as a planned extension (D-92); not built | P2 | L | Milestone M3X proposed after M3 and before the release; [scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone) |
 | C-30 | JSON ingestion | Approved as a planned extension (D-92); not built | P2 | M | Milestone M3X proposed after M3 and before the release; [scope](xml-json-ingestion-assessment.md#approved-scope-and-proposed-milestone) |
 
@@ -55,8 +55,8 @@ The ten priorities of decision F, in their order. v0.3.0 is not released without
 | 2. Data quality | C-03, C-04, C-05 | Implemented and tested |
 | 3. Exploratory data analysis | C-06 | Implemented and tested (M2) |
 | 4. Descriptive statistics | C-07 | Implemented and tested (M2) |
-| 5. Confidence intervals | C-10, C-11 | Wilson and Newcombe released in v0.2.0; the rest planned |
-| 6. Hypothesis testing | C-12 to C-15 | Two proportions released in v0.2.0; the rest planned |
+| 5. Confidence intervals | C-10, C-11 | Wilson and Newcombe released in v0.2.0; t intervals and the Wilson interval at any level implemented, tested and validated in M3, not released |
+| 6. Hypothesis testing | C-12 to C-15 | Two proportions released in v0.2.0; t tests for one, two and paired means and tests for one proportion implemented, tested and validated in M3, not released |
 | 7. Method selection | C-25 | Planned |
 | 8. Assumption assessment | C-26 | Partly in v0.2.0 |
 | 9. Structured evidence and reporting | C-27 and the contracts of ADR-02 | Data quality contract and schemas implemented and tested; method results planned |

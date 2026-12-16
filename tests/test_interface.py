@@ -28,7 +28,8 @@ class Success(unittest.TestCase):
     def test_a_profile_of_content(self):
         response = handle(request(key=['id'], roles={'amount': 'measurement'}))
         self.assertEqual((response['ok'], response['error'], response['operation'], response['interface_version']),
-                         (True, None, 'data_quality_profile', '1.1.0'))
+                         (True, None, 'data_quality_profile', interface.INTERFACE_VERSION))
+        self.assertEqual(interface.INTERFACE_VERSION, '1.2.0')
         report = response['result']
         self.assertEqual((report['status'], report['input']['file_name'], report['decisions']['key']),
                          ('no_findings', 'data.csv', ['id']))
@@ -134,7 +135,8 @@ class Operations(unittest.TestCase):
     """Interface 1.1.0 adds an exploratory analysis of a file and a probability distribution without a file."""
 
     def test_an_exploration_of_content(self):
-        response = handle(exploration(roles={'amount': 'measurement', 'id': 'identifier'}, missing_codes={'amount': ['NA']}))
+        response = handle(exploration(roles={'amount': 'measurement', 'id': 'identifier'},
+                                      missing_codes={'amount': ['NA']}, disclosure_mode='standard_analytical'))
         report = response['result']
         self.assertEqual((response['ok'], response['operation'], report['report'], report['status']),
                          (True, 'exploratory_analysis', 'exploration', 'summaries_available'))
@@ -183,6 +185,64 @@ class Operations(unittest.TestCase):
                 response = handle(distribution(**options))
                 self.assertEqual((response['ok'], error_of(response)), (False, expected))
         self.assertIn('too close to call', handle(distribution(**cases[-1][0]))['error']['message'])
+
+
+def inference(content=CSV, **options):
+    if content is None:
+        return dict(operation='statistical_inference', options=options)
+    return dict(request(content, **options), operation='statistical_inference')
+
+
+COUNTS = dict(method='one_proportion', successes=26, trials=200, null_value=0.1, alternative='greater', test='score',
+              independence_confirmed=True)
+
+
+class Inference(unittest.TestCase):
+    """Interface 1.2.0 adds statistical_inference, with a file or, for summaries and counts, without one, and the
+    reporting modes of exploratory_analysis. A request of 1.1.0 is still valid."""
+
+    def test_an_inference_of_content_is_the_engine_s_report(self):
+        from statevidence.inference import infer_bytes
+        options = dict(roles={'amount': 'measurement'}, disclosure_mode='standard_analytical',
+                       analyses=[dict(method='one_mean', column='amount', null_value=10, independence_confirmed=True)])
+        response = handle(inference(**options))
+        self.assertEqual((response['ok'], response['operation'], response['result']['report']),
+                         (True, 'statistical_inference', 'inference'))
+        self.assertEqual(response['result'], infer_bytes(CSV, 'data.csv', **options))
+        json.dumps(response, allow_nan=False)
+
+    def test_summaries_and_counts_need_no_file(self):
+        response = handle(inference(None, analyses=[COUNTS], significance_level=0.05, adjustment='bonferroni'))
+        self.assertEqual((response['ok'], response['result']['results'][0]['status']), (True, 'reported'))
+
+    def test_a_request_read_from_json_text_is_handled_alike(self):
+        """Names read from JSON are new strings, so the operation must be compared by value."""
+        response = handle(json.loads(json.dumps(inference(None, analyses=[COUNTS]))))
+        self.assertEqual((response['ok'], response['result']['results'][0]['status']), (True, 'reported'))
+
+    def test_inference_requests_the_engine_refuses(self):
+        cases = ((inference(None, analyses=[COUNTS], significance_level='0.05'), ('invalid_request',
+                                                                                  'options.significance_level')),
+                 (inference(None, analyses=COUNTS), ('invalid_request', 'options.analyses')),
+                 (inference(None, analyses=[COUNTS], group_by='x'), ('invalid_request', 'options.group_by')),
+                 (inference(None, analyses=[]), ('invalid_option', 'options')),
+                 (inference(None, analyses=[dict(COUNTS, method='regression')]), ('invalid_option', 'options')),
+                 (inference(None, analyses=[dict(method='one_mean', column='amount')]), ('invalid_option', 'options')),
+                 (inference(None, analyses=[COUNTS], disclosure_threshold=5), ('invalid_option', 'options')))
+        for given, expected in cases:
+            with self.subTest(given=given):
+                response = handle(given)
+                self.assertEqual((response['ok'], error_of(response)), (False, expected))
+
+    def test_the_reporting_modes_of_an_exploration(self):
+        table = b'id,channel\n' + b''.join(b'c%d,%s\n' % (n, b'a' if n % 2 else b'b') for n in range(30))
+        private = handle(exploration(table, roles={'channel': 'category'}))['result']
+        shown = handle(exploration(table, roles={'channel': 'category'}, disclosure_mode='standard_analytical',
+                                   authorized_label_columns=['channel']))['result']
+        self.assertEqual([item['label'] for item in private['columns'][1]['summary']['frequencies']], [None, None])
+        self.assertEqual([item['label'] for item in shown['columns'][1]['summary']['frequencies']], ['a', 'b'])
+        self.assertEqual(error_of(handle(exploration(table, disclosure_threshold='10'))),
+                         ('invalid_request', 'options.disclosure_threshold'))
 
 
 if __name__ == '__main__':

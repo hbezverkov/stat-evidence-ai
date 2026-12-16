@@ -1,6 +1,6 @@
 # Statistical method registry: v0.3.0
 
-Prepared 2026-12-15 for milestone M0 and updated in M2. One row per method that the engine has or may get. **The first four methods were released in v0.2.0. Four more were implemented and tested in M2 and are not released.** Everything else is planned and may change when its source is read.
+Prepared 2026-12-15 for milestone M0 and updated in M2 and M3. One row per method that the engine has or may get. **The first four methods were released in v0.2.0. Four more were implemented and tested in M2, and seven in M3; none of these is released.** Everything else is planned and may change when its source is read.
 
 A method enters the engine only with: an ID that its results carry, a source that a person has read, the assumptions it needs, a reference for verification that does not share code with the implementation, a stated tolerance and an entry in `references/methods_index.json`. The verification approach is in the [verification strategy](verification-strategy.md).
 
@@ -26,18 +26,27 @@ Each method has an entry in `methods_index.json`, with sources whose text was ch
 | `outlier_rule` | Quartile fences (1.5 and 3 interquartile ranges) and the modified z-score above 3.5; flagged, never removed | C-06 | NIST [7.1.6](https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm), [1.3.5.17](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) | Constructed data; NumPy percentiles with the same definition | Implemented, tested |
 | `probability_distribution` | Normal, t, chi-square, F, binomial: cumulative and upper tail probability, quantile, upper quantile, binomial probability | C-08 | NIST [1.3.6.6](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm), [1.3.6.7](https://www.itl.nist.gov/div898/handbook/eda/section3/eda367.htm) | 50-digit references from the DLMF formulas; SciPy 1.17.0; closed forms; published table values | Implemented, tested |
 
+## Implemented, tested and validated in M3, not released
+
+Each method has an entry in `methods_index.json` under the id that its results carry, with sources whose cited sections Claude read for this project, not a person, checked online on 2026-12-16 (`check_sources.py`), and a worked example that the engine reproduces. "Validated" means agreement with independent references on the development machine, recorded in [M3 inference validation](../validation/m3-inference-validation.md); CI has not run these checks yet.
+
+| ID | Method | Capability | Source | Independent verification | Status |
+|---|---|---|---|---|---|
+| `one_mean_t_interval`, `one_sample_t_test` | t interval for one mean, and the one-sample t test, two- or one-sided (E1, E2) | C-10, C-11, C-12 | NIST [7.2.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm), [1.3.5.2](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm); IMS 2e [19.2](https://openintrostat.github.io/ims/inference-one-mean.html) | Exact fractions; SciPy `ttest_1samp`; coverage simulation | Implemented, tested, validated |
+| `welch_two_sample_t` | Welch t test and interval for two independent means, from a file or from summaries (E3) | C-13 | NIST [1.3.5.3](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm); IMS 2e [20.3, 20.4](https://openintrostat.github.io/ims/inference-two-means.html) | Exact fractions; SciPy `ttest_ind` and `ttest_ind_from_stats`; coverage simulation | Implemented, tested, validated |
+| `paired_t` | Paired t test and interval for the mean difference (E4) | C-14 | IMS 2e [21.3](https://openintrostat.github.io/ims/inference-paired-means.html); NIST [7.2.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm) | Exact fractions; SciPy `ttest_1samp` on the differences | Implemented, tested, validated |
+| `one_proportion_exact_test` | Exact binomial test, two-sided by the rule of D-119 (E5) | C-12, C-15 | NIST [7.2.4.1](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm); IMS 2e [16.2](https://openintrostat.github.io/ims/inference-one-prop.html) | Exact integer sums; SciPy `binomtest`; exact size over every count | Implemented, tested, validated |
+| `one_proportion_score_test` | Score test for one proportion, with the null value in the standard error (E5) | C-12, C-15 | NIST [7.2.4](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm); IMS 2e [16.2](https://openintrostat.github.io/ims/inference-one-prop.html) | Exact score statistic; Statsmodels `proportions_ztest`; SciPy | Implemented, tested, validated |
+| `wilson_interval` | The released Wilson interval, now also at the chosen level and one-sided (E5) | C-11 | NIST [7.2.4.1](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) | 60-digit limits at the engine's critical value; Statsmodels `proportion_confint` | Released at 95%; the other levels implemented, tested, validated |
+| `bonferroni_adjustment` | Bonferroni adjustment of the analyses of one request, chosen by the user (E10) | C-12 | NIST [7.4.7.3](https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm) | Unit and property tests of the divided level and the adjusted p-value | Implemented, tested |
+
 ## Planned
 
 | ID (proposed) | Method | Capability | Source | Independent verification | Milestone |
 |---|---|---|---|---|---|
 | `data_quality_profile` | Data quality report (not a statistical method) | C-01 to C-05 | [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180); [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection) | Generated tables, independent counts, random input | M1: implemented and tested |
 | `poisson_distribution` | Poisson: probability, cumulative probability, quantile | C-08 | NIST [1.3.6.6.19](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm) | Exact sums; published table values | After M2 (D-83) |
-| `one_mean_t_interval` | t interval for one mean | C-10, C-11 | NIST [1.3.5.2](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm); IMS 2e [chapter 19](https://openintrostat.github.io/ims/inference-one-mean.html) | Published examples; coverage simulation | M3 |
-| `one_sample_t_test` | One-sample t test | C-12 | NIST [7.2.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm) | Published examples | M3 |
-| `one_proportion_test` | Exact binomial test and score test for one proportion | C-12, C-15 | NIST [7.2.4](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm); IMS 2e [chapter 16](https://openintrostat.github.io/ims/inference-one-prop.html) | Exact binomial sums | M3 |
-| `welch_two_sample_t` | Welch t test and interval for two independent means | C-13 | NIST [1.3.5.3](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm); IMS 2e [chapter 20](https://openintrostat.github.io/ims/inference-two-means.html) | Published examples; another implementation on random cases | M3 |
-| `paired_t` | Paired t test and interval | C-14 | IMS 2e [chapter 21](https://openintrostat.github.io/ims/inference-paired-means.html) | Equals `one_sample_t_test` on the differences; published example | M3 |
-| `ratio_and_percent_change_interval` | Interval for the ratio and percent change of two proportions (SE-16) | C-11, C-15 | None found | – | M3, once a source is read |
+| `ratio_and_percent_change_interval` | Interval for the ratio and percent change of two proportions (SE-16) | C-11, C-15 | None found | – | Not in M3: stretch item S5, not approved; backlog |
 | `sample_size_proportions` | Sample size for one and two proportions | C-22 | NIST [7.2.4.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc242.htm) | Published examples; simulation | M4 |
 | `sample_size_means` | Sample size for one and two means | C-22 | NIST [7.2.2.2](https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm) | Published examples; simulation | M4 |
 | `power` | Power and smallest detectable effect for the tests above | C-23 | NIST pages as above; IMS 2e [chapter 14](https://openintrostat.github.io/ims/foundations-errors.html) | Simulation; agreement with the sample-size methods | M4 |
